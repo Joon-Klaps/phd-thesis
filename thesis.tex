@@ -1,0 +1,259 @@
+\documentclass[final,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+% \documentclass[showinstructions,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+%\documentclass[showinstructions,showlabels,coverfontpercent=100,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+%\documentclass[croppedpdf,showinstructions,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+%\documentclass[online,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+%\documentclass[print,bleed,cropmarks,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd} % include bleed for the print service
+%\documentclass[print,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+%\documentclass[final,faculty=med,department=rega,phddegree=bms,doctoralschool=bms]{kulphd}
+%\documentclass[showinstructions,faculty=med,department=rega,phddegree=bms,doctoralschool=bms,epub]{kulphd}
+
+% !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+% !!                                                               !!
+% !!  WARNING: do not remove the following lines between           !!
+% !!  "%%% COVER: Settings %%%" and "%%% COVER: End settings %%%"  !!
+% !!                                                               !!
+% !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+%%% COVER: Settings %%%
+\title{Lassa Virus Virulence}
+\subtitle{From Clinical and Genomic Data to Identifying Molecular Determinants}
+
+\author{Joon}{Klaps}
+
+\supervisor{Prof.~Dr.~Philippe Lemey}{}
+\cosupervisor{~Dr.~Liana M. Kafetzopoulou}{}
+\president{Prof.~Dr.~[President]}
+\jury{Prof.~Dr.~Simon Dellicour\\
+      Prof.~Dr.~Kai Dallmeier\\
+}
+\externaljurymember{[External Jury Member 1]}{\textit{[Affiliation]}}
+\externaljurymember{[External Jury Member 2]}{\textit{[Affiliation]}}
+
+% Your research group within the department
+% e.g. iMinds-DistriNet, Scientific Computing Group, ...
+\researchgroup{Laboratory of Evolutionary and Computational Virology}
+\website{} % Leave empty to hide
+\email{} % Leave empty to hide
+
+\address{Herestraat 49}
+\addresscity{3000 Leuven} % This is the default value. Note
+                              % that 'B-3001 Heverlee' is _incorrect_!!
+                              % /[https://www.kuleuven.be/communicatie/marketing/intranet/huisstijl/taalgebruik.html]
+
+\date{[Month] [Year]}
+\copyyear{[Year]}
+%\udc{XXX.XX}            % UDC, deposit number and ISBN are no longer necessary.
+%\depot{XXXX/XXXX/XX}    % Leave out the initial D/ (it is added
+                         % automatically)
+%\isbn{XXX-XX-XXXX-XXX-X}
+
+
+% Set spine width:
+\setlength{\kulphdspinewidth}{9mm}
+
+%% Set bleeds
+%\setlength{\defaultlbleed}{7mm}
+%\setlength{\defaultrbleed}{7mm}
+
+% Set custom cover page
+% \setcustomcoverpage{mycoverpage.tex} % mycoverpage.tex is the default
+
+%%% COVER: End settings %%%
+
+% for the nomenclature (comment out if you do not use the nomencl package
+\usepackage{nomencl}   % For nomenclature
+\renewcommand{\nomname}{List of Symbols}
+\newcommand{\myprintnomenclature}{%
+  \cleardoublepage%
+  \printnomenclature%
+  \chaptermark{\nomname}
+  \addcontentsline{toc}{chapter}{\nomname} %% comment to exclude from TOC
+}
+\makenomenclature%
+
+% for the glossary (comment out if you do not use the glossaries package)
+\usepackage{glossaries} % For list of abbreviations
+% \usepackage[automake]{glossaries-extra}
+\newcommand{\glossname}{List of Abbreviations}
+\newcommand{\myprintglossary}{%
+  \renewcommand{\glossaryname}{\glossname}
+  \cleardoublepage%
+  \printglossary[title=\glossname]
+  \chaptermark{\glossname}
+  \addcontentsline{toc}{chapter}{\glossname} %% comment to exclude from TOC
+}
+\makeglossary%
+
+% For highlighting comments in red so that they are easily seen/removed later:
+\newcommand{\bip}[1]{\textcolor{blue}{#1}}
+\newcommand{\gb}[1]{\textcolor{red}{#1}}
+\newcommand{\msg}[1]{\textcolor{orange}{#1}}
+
+% BibLaTeX
+%\usepackage[utf8]{inputenc}
+%\usepackage{csquotes}
+%\usepackage[
+  %hyperref=auto,
+  %mincrossrefs=999,
+  %backend=biber,
+  %style=authoryear-icomp
+%]{biblatex}
+%\addbibresource{allpapers.bib}
+
+% Fonts
+\usepackage{textcomp} % nice greek alphabet
+\usepackage{pifont}   % Dingbats
+\usepackage{booktabs}
+\usepackage{amssymb,amsthm}
+\usepackage{amsmath}
+\usepackage[Bjarne]{fncychap}
+
+% Additional packages not part of the template
+\usepackage[super]{nth} % For superscript ordinal numbers
+\usepackage[square,numbers,sort&compress]{natbib} % For more control over bibliography and in-line citation formatting
+
+\usepackage{caption} % For figure caption font size control
+\usepackage{subcaption}
+\captionsetup[figure]{font=small,labelfont=small}
+
+\usepackage{graphicx}%
+\usepackage{pgffor}
+\PassOptionsToPackage{hyphens}{url}\usepackage{hyperref}
+
+\usepackage{changepage}
+\usepackage[page,toc,titletoc,title]{appendix}
+
+\usepackage{listings}
+
+\usepackage{etoolbox} % block quotes
+\AtBeginEnvironment{quote}{\par\singlespacing\small}
+
+\newcommand\xu{\rotatebox[origin=c]{180}{$\pi$}}
+\DeclareMathOperator*{\argmax}{argmax}
+
+\usepackage{rotating}
+\usepackage{multirow}
+\usepackage{longtable}
+
+% This bit helps draft compilation time
+% Remove from final draft or comment any time I want to see the figures included
+% \newif\ifdropfigures  % At the time of definition it is false!
+% \dropfigurestrue % yes, we drop figures
+% % \dropfiguresfalse % LEAVE THIS COMMENTED EVEN IF THE REST IS UNCOMMENTED
+% \ifdropfigures
+% \renewcommand{\includegraphics}[2][]{%
+% }% Ok, `\includegraphics does nothing any longer
+% \fi
+
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{-20\p@}}{}{}
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{-20\p@}}{}{}
+\patchcmd{\DOTI}{\vskip 80\p@}{\vskip 40\p@}{}{}
+\patchcmd{\DOTIS}{\vskip 40\p@}{\vskip 0\p@}{}{}
+\makeatother
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \makefrontcoverXII
+
+\maketitle
+
+\frontmatter % to get \pagenumbering{roman}
+
+\includepreface{00_preface}
+\includeabstract{01_abstract}
+% \includeabstractnl{01_abstract_nl}
+
+% To create a list of abbreviations, there are 2 options
+% 1. manual creation of list of abbreviations and inclusion as a chapter
+%    \includeabbreviations{abbreviations}
+% 2. automatic generation via the glossary package
+%    \glossary{name=MD,description=molecular dynamics}
+\myprintglossary
+
+% To create a list of symbols, there are 2 options
+% 1. include a manually created nomenclature as a chapter
+%    \includenomenclature{nomenclaturechapter}
+% 2. automatic generation via the nomencl package
+%    \nomenclature[cB]{$c_B(\vec{x})$}{Characteristic function of $B$}
+% \myprintnomenclature
+
+\tableofcontents
+\listoffigures
+% \listoftables
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\mainmatter % to get \pagenumbering{arabic}
+
+% Show instructions on a separate page
+% \instructionschapters\cleardoublepage
+
+% Put all glossary definitions in one location
+% NOTE: glossary entries should not end in `.' characters, as those are automatically added by the template
+\newglossaryentry{example}{name={Example},description={This is an example glossary entry}}
+
+% \includechapter{manual} % Remove this chapter
+% Insert here your own chapters
+% Chapters are expected to be in a tex-file with the given name dot
+% tex and in a directory with the given name in the chapters
+% directory.
+\includechapter{02_introduction}
+\includechapter{03_objectives}
+
+% Nested chapters
+\graphicspath{{chapters/04_chapters/chapter1/image/}}
+\include{chapters/04_chapters/chapter1/chapter1}
+
+\graphicspath{{chapters/04_chapters/chapter2/image/}}
+\include{chapters/04_chapters/chapter2/chapter2}
+
+\graphicspath{{chapters/04_chapters/chapter3/image/}}
+\include{chapters/04_chapters/chapter3/chapter3}
+
+\includechapter{05_discussion}
+\includechapter{06_conclusion}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\appendix
+
+\begin{appendices}
+% \includeappendix{appendix_ch1} % double commented because it should be permanently excluded
+\graphicspath{{chapters/07_appendixes/appendix_ch2/image/}}
+\include{chapters/07_appendixes/appendix_ch2/appendix_ch2}
+
+\graphicspath{{chapters/07_appendixes/appendix_ch3/image/}}
+\include{chapters/07_appendixes/appendix_ch3/appendix_ch3}
+
+\graphicspath{{chapters/07_appendixes/appendix_papers/image/}}
+\include{chapters/07_appendixes/appendix_papers/appendix_papers}
+
+\graphicspath{{chapters/07_appendixes/appendix_ai/image/}}
+\include{chapters/07_appendixes/appendix_ai/appendix_ai}
+\end{appendices}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\backmatter
+
+\includebibliography
+% BibTex
+\bibliographystyle{unsrtnat}
+\bibliography{allpapers}
+% BibLatex (comment lines above and comment out biblatex lines in preamble)
+%\printbibliography[title=\bibname]
+% \instructionsbibliography
+
+% \includecv{curriculum}
+
+% \includepublications{publications}
+
+\makebackcoverXII
+
+\end{document}
