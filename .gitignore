@@ -3,6 +3,7 @@ defs.tex
 includeonly.tex
 q.tex
 *.aux
+**/*.aux
 *.bbl
 *.blg
 *.dvi
@@ -39,5 +40,4 @@ thesis.fls
 thesis.fdb_latexmk
 .ipynb_checkpoints
 .DS_Store
-chapters/preface/preface.tex
 data/

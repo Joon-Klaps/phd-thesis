@@ -6,7 +6,7 @@ GLOSSARIES=makeglossaries
 
 all: $(MAIN).pdf
 
-$(MAIN).pdf: $(MAIN).tex chapters/**/*.tex allpapers.bib
+$(MAIN).pdf: $(MAIN).tex allpapers.bib chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript/reference.bib
 	$(LATEX) $(MAIN)
 	-$(BIBTEX) $(MAIN)
 	-$(MAKEINDEX) $(MAIN).nlo -s nomencl.ist -o $(MAIN).nls
@@ -17,7 +17,9 @@ $(MAIN).pdf: $(MAIN).tex chapters/**/*.tex allpapers.bib
 # Quick build targets for individual chapters ONLY
 # Usage: make 2, make 3, make 4.1, make 4.2, make 4.3, make 5, make 6
 
-.PHONY: 2 3 4 4.1 4.2 4.3 5 6
+.PHONY: 2 3 4 4.1 4.2 4.3 5 6 force
+
+force: clean all
 
 2:
 	@echo "Building ONLY Introduction (chapter 02_introduction)..."
