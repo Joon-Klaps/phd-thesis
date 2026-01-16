@@ -1,3 +1,121 @@
-\chapter{Chapter 1}
+\chapter{Establishment of a Harmonized Relational Database for Longitudinal Lassa Fever Surveillance and Clinical Research}
 
-TODO: Write chapter here.
+\begin{abstract}
+    Effective management of viral hemorrhagic fever outbreaks requires high-quality, longitudinal clinical data. In endemic settings, however, data collection often occurs across fragmented studies using disparate formats, leading to significant information silos. This chapter describes the consolidation, cleaning, and standardization of 13 years of Lassa fever surveillance data from the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM). By harmonizing over 50 Excel-based source files, we established a locked, quality-controlled relational database comprising records for over 30,000 patients and 42,000 clinical samples. This infrastructure provides the essential foundation for subsequent genomic and virulence modeling analyses.
+\end{abstract}
+
+\section{Introduction}
+
+Lassa fever (LF), caused by the Lassa virus (LASV), remains a major public health challenge in West Africa. \textbf{Mention Something about Nigeria being the highest occurence rate in all of west africa} Long-term surveillance efforts at the Irrua Specialist Teaching Hospital (ISTH) in Edo State, Nigeria, have generated an unprecedented repository of clinical and laboratory data \textbf{Mention that it's a literall gold mine, that has already been published and several insights been made from - Citing any LASV paper from ISTH in collab with BNITM looking at biochemical data, thesis & main paper of Anke }. However, the utility of this data for large-scale epidemiological and evolutionary modeling has historically been limited by its decentralized and unstanderdised nature, making data integration, querying, and especially analysis challenging.
+
+Since 2009, data collection at ISTH has been fragmented across varying study protocols, resulting in a "schema drift" where identical variables were encoded using different formats across dozens of Excel spreadsheets. The primary data sources included:
+\begin{enumerate}
+    \item \textbf{Diagnostic Linelists:} Annual spreadsheets recording all suspected cases, often containing basic demographics (date of admission, date of release, age, sex, ... ) and PCR results.
+    \item \textbf{Pathogenesis Study Files:} Detailed biochemical and immunological datasets for a subset of admitted patients.
+    \item \textbf{Follow-up Study Files:} Longitudinal records of survivors, often tracking patients for up to 24 months post-discharge.
+    \item \textbf{Sequencing Metadata:} Separate logs kept by the sequencing team, often with varying sample identifiers.
+\end{enumerate}
+
+Compounding this fragmentation was the reliance on manual entry and, in some cases, handwritten logs that required digitization. Critical identifiers (such as the Lassa Virus ID or "LVID") were often duplicated or inconsistently formatted (e.g., "123LV17" vs "LV17/123"), and clinical timelines frequently contained logically impossible sequences due to typo-prone data entry \textbf{Find some manuscripts on data cleaning from written texts, manuel entries}. Unifying this heterogeneous landscape into a single, queriable "Source of Truth" was a prerequisite for the genomic analyses presented in later chapters. When the number of records are small, these issues can be resolved manually, but with over 30,000 patient records spanning more than a decade, a systematic, logical approach was essential.
+
+\section{Methods}
+
+The harmonization workflow proceeded in three distinct phases: (1) extraction and disparate file parsing, (2) programmatic standardization and logic checking, and (3) relational modeling and verification.
+
+\subsection{Data Extraction and Optical Character Recognition}
+
+We aggregated over 50 "master" excel files spanning the years 2009 - 2022. While the majority were digital spreadsheets (CSV/XLSX), a subset of historical records existed only as scanned images of handwritten tables. To digitize these, we utilized the Nanonets AI-based Optical Character Recognition (OCR) platform. Custom models were trained on the specific handwriting styles of the ward clerks to extract tabular data, which was subsequently manually verified against the source images to correct interpretation errors (e.g., distinguishing "5" from "S" in alphanumeric IDs).
+
+\subsection{Standardization Logic}
+
+Once digitized, all data frames were ingested into R (v3.6.3) for cleaning. We developed a unified data dictionary to map the variable column names from the 50+ source files into a standard set of 60 core variables.
+
+\subsubsection{Symptom Normalization via Regular Expressions}
+Clinical symptoms were recorded in free-text fields with high variability (e.g., "weakness", "gen. weakness", "body pain and weakness"). To map these to a binary presence/absence matrix, we constructed complex regular expressions for each symptom category. For example, "Generalized Body Weakness" was identified using the pattern:
+\begin{verbatim}
+w[ea]+k[nes]*|G[EN]+[RA]+L
+\end{verbatim}
+This pattern accounts for common misspellings (e.g., "wakness", "weeknes") and variations in phrasing. Similar regex patterns were applied to standardize comorbidities (e.g., mapping "DM", "Diabetic", "sugar" to "Diabetes").
+
+\subsubsection{Date Logic Verification}
+To ensure temporal consistency, we defined strict biological plausibility thresholds for clinical dates. An automated script flagged records violating rules such as:
+\begin{itemize}
+    \item \textbf{Categorical Normalization:} Outcomes were mapped to a binary "ALIVE" or "DEAD" state (coming from live, died, dead, no, yes, discharged), and sex was encoded consistently (e.g., mapping "M", "1", and "Male" to a single representation).
+    \item \textbf{Temporal Logic:} Dates were converted to ISO 8601 format (YYYY-MM-DD). Any records with impossible temporal logic (e.g., \textit{Date of Discharge < Date of Admission}) were flagged for manual review.
+    \item \textbf{Age Consistency:} Ages were standardized to years, converting months or days into fractional years where necessary (e.g., 6 months = 0.5 years).
+    \item \textbf{Plausibility Windows:} For each patient, we defined a $+/-$ 365-day window around key events (e.g., Date of Admission, Date of Symptom Onset) to validate other dates (e.g., Date of Sample Collection had to fall within this window).
+\end{itemize}
+Records falling outside these windows were flagged as potential typos (e.g., year 2017 mistakenly entered as 2071) and prioritized for manual audit through .
+
+\subsection{Resolving Inconsistencies: The "Batch" Approach}
+
+Inconsistencies were tackled in multiple extensive "Batches":
+\begin{enumerate}
+    \item \textbf{Duplicate ID Conflicts:} Cases where the same identifier was used for different patients.
+    \item \textbf{Inter-ID Conflicts:} Cases when multiple identifiers were given to the same patient, but the clinical data conflicted (e.g., different ages, genders, region of origin).
+    \item \textbf{Inter-file Conflicts:} Discrepancies in core demographic data (e.g., conflicting ages or states of origin) between the Diagnostic surveillance file and the Pathogenesis study file.
+    \item \textbf{Date Conflicts:} Impossible clinical timelines that could not be reconciled automatically.
+\end{enumerate}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapters/04_chapters/chapter1/image/survey-form.pdf}
+    \caption{}
+    \label{fig:batch_audit_workflow}
+\end{figure}
+
+During these audits, physical paper admission forms and laboratory logbooks at ISTH were manually cross-referenced. This process allowed us to correct systemic digitization errors and ensure that the final "locked" dataset possessed a high degree of biological and clinical validity.
+
+\section{Results}
+
+\subsection{Database Composition and Bias Assessment}
+
+The final harmonized database contains records for over 30,000 patients and 42,000 samples. To verify that our cleaning process—specifically the symptom standardization—did not introduce systematic bias across years, we performed a Uniform Manifold Approximation and Projection (UMAP) on the binary symptom matrix. Visual inspection of the UMAP embedding showed no distinct clustering by year, suggesting that our regex-based normalization successfully bridged the formatting differences between the 2009 text-based entries and the 2020 checkbox-based entries.
+
+\subsection{Database Architecture}
+
+The cleaned data was migrated to a MySQL 8.0 relational database. The schema was designed to decouple patient identity from sample events, resolving the "many-to-many" complexity of the raw excels. Key tables included:
+\begin{itemize}
+    \item \textbf{Patients:} The central anchor, storing unique static demographics (Sex, Date of Birth).
+    \item \textbf{Specimens:} Linked to Patients via a foreign key, storing dynamic sample data (Date of Collection, PCR Ct values).
+    \item \textbf{Symptoms:} A distinct table linked to the Patient-Visit event, storing the binary symptom matrix.
+\end{itemize}
+
+\subsection{Data Integrity Improvements}
+
+The "Batch" cleaning process resolved significant error sources:
+\begin{itemize}
+    \item \textbf{Duplicate IDs:} Over 1,200 instances of duplicate LVIDs were resolved, often revealing family clusters (e.g., brothers/sisters admitted on the same day who were accidentally assigned the same ID).
+    \item \textbf{Impossible Dates:} Approximately 5\% of historical records contained year-entry errors (e.g., 2017 written as 2018 in January files) that were corrected via the $+/-$ 25-day logic window.
+\end{itemize}
+One major source file, the "ISTH Irrua Standardized Lab Data 2018", was excluded entirely after discovering systemic misalignment between row IDs and data columns, which was confirmed by the discrepancy analysis in Batch 2.
+
+\textbf{Make some nice exploratory plots & do some PCA analysis or survival analyses to show the utility of the cleaned data, have a look at /Users/joonklaps/Desktop/School/PhD/projects/LVE-BE001-DATABASE/LVE_BE001-supplementary/table_annotations/Supplementary-publications-tables/210414_LASVEdo.docx for }
+
+
+
+\section{Discussion}
+
+\subsection{The Necessity of Retrospective Cleaning}
+The magnitude of inconsistencies resolved in this project—particularly the 5\% date error rate and the extensive duplication of patient IDs—highlights the fragility of spreadsheet-based surveillance for high-consequence pathogens. The "Batch" approach, while labor-intensive, was critical; automation alone would have failed to distinguish between a tyopgraphical error in a name and a legitimate family cluster. The successful UMAP assessment suggests that while data entry formats evolved from 2009 to 2022, the underlying clinical signal remained recoverable through careful regex standardization.
+
+\subsection{Implementation Challenges and Limitations}
+While the relational schema (backend) is fully operational for research purposes, the planned deployment of a live user interface (frontend) for hospital staff encountered significant "last-mile" hurdles.
+\begin{enumerate}
+    \item \textbf{Server Governance:} Deploying the database on local servers at ISTH required physical access and security clearances that were complicated by the remote nature of the collaboration during the pandemic era.
+    \item \textbf{Integration Gaps:} The link between clinical metadata and genomic sequencing data remains static. The original vision of an automated pipeline where a new sequence appearing in the server automatically queries the clinical database was not realized due to the lack of a unified hosting environment.
+\end{enumerate}
+Consequently, this thesis relies on a "frozen" snapshot of the harmonized database, rather than a live system.
+
+\section{Conclusion and Future Perspectives}
+
+The harmonization of this 13-year Lassa fever dataset represents one of the largest clinical repositories of its kind for a high-consequence viral pathogen. By moving beyond disconnected spreadsheets to a rigorous relational model, we have established the necessary data integrity required for meaningful evolutionary and clinical modeling.
+
+Future efforts should focus on:
+\begin{itemize}
+    \item \textbf{Real-time Integration:} Establishing a direct data entry pipeline at ISTH that enforces the relational schema at the point of collection would eliminate the need for future retrospective cleaning.
+    \item \textbf{Public Health Dashboarding:} Once the infrastructure constraints regarding server migration are resolved, the previously designed frontend interface could be deployed to provide real-time epidemiological visualizations to Nigerian health authorities.
+\end{itemize}
+
+The methods developed here serve as a blueprint for handling similarly heterogeneous surveillance data in other endemic settings, proving that even "messy" retrospective data can be salvaged for high-quality research through rigorous, forensic data curation.
+
