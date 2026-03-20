@@ -28,12 +28,13 @@ q.tex
 *.run.xml
 *.synctex.gz
 cover.*
-s
+nf-core-viralmetagenome-manuscript
 .force_rebuild
 *.bbl
 *.blg
 *.tgz
 VERSION
+*-instructions.md
 *.bak
 thesis.tex.bak
 thesis.fls

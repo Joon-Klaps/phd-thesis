@@ -4,9 +4,16 @@ BIBTEX=bibtex
 MAKEINDEX=makeindex
 GLOSSARIES=makeglossaries
 
-all: $(MAIN).pdf
+# Automatically find all .bib files used in the project
+BIB_FILES := $(wildcard allpapers.bib chapters/**/*.bib)
+# Automatically find all .tex files in chapters
+TEX_FILES := $(wildcard chapters/**/*.tex chapters/**/**/*.tex)
 
-$(MAIN).pdf: $(MAIN).tex allpapers.bib chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript/reference.bib
+all: references $(MAIN).pdf
+
+thesis: all
+
+$(MAIN).pdf: $(MAIN).tex $(BIB_FILES) $(TEX_FILES)
 	$(LATEX) $(MAIN)
 	-$(BIBTEX) $(MAIN)
 	-$(MAKEINDEX) $(MAIN).nlo -s nomencl.ist -o $(MAIN).nls
@@ -84,6 +91,11 @@ force: clean all
 	@rm -f includeonly.tex
 	@echo "Done! Opening thesis.pdf"
 	open $(MAIN).pdf
+
+.PHONY: references
+references:
+	@echo "Combining reference files into allpapers.bib..."
+	python3 scripts/combine-references.py
 
 clean:
 	rm -f *.aux *.log *.toc *.out *.bbl *.blg *.nlo *.nls *.gls *.glo *.glg *.ist *.acn *.acr *.alg *.dvi *.ps *.fls *.fdb_latexmk *.lof *.lot

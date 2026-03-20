@@ -136,6 +136,24 @@
 \usepackage{multirow}
 \usepackage{longtable}
 
+% Explanation boxes ("Box 3.1", "Box 4.2", etc.)
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\newtcolorbox[auto counter,number within=chapter]{conceptbox}[2][]{
+  enhanced,
+  colback=blue!3!white,
+  colframe=blue!40!black,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={Box~\thetcbcounter\ifstrempty{#2}{}{:\ #2}},
+  arc=2mm,
+  boxrule=0.8pt,
+  top=4pt, bottom=4pt, left=6pt, right=6pt,
+  before upper={\small},
+  breakable,
+  #1, % optional extra tcolorbox keys
+}
+
 % This bit helps draft compilation time
 % Remove from final draft or comment any time I want to see the figures included
 % \newif\ifdropfigures  % At the time of definition it is false!
@@ -244,8 +262,8 @@
 
 \includebibliography
 % BibTex
-\bibliographystyle{plainnat}
-\bibliography{allpapers,chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript/reference_converted}
+\bibliographystyle{custom-plainnat}
+\bibliography{allpapers,chapters/04_chapters/chapter1/reference,chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript/reference_converted}
 % BibLatex (comment lines above and comment out biblatex lines in preamble)
 %\printbibliography[title=\bibname]
 % \instructionsbibliography
