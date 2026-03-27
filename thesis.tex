@@ -129,8 +129,36 @@
 \usepackage{etoolbox} % block quotes
 \AtBeginEnvironment{quote}{\par\singlespacing\small}
 
+% Redefine abstract environment for chapter-level use.
+% The report class default uses \titlepage which resets the page counter.
+\makeatletter
+\renewenvironment{abstract}{%
+  \small
+  \begin{center}%
+    {\bfseries \abstractname\vspace{-.5em}\vspace{\z@}}%
+  \end{center}%
+  \quotation
+}{\endquotation}
+\makeatother
+
 \newcommand\xu{\rotatebox[origin=c]{180}{$\pi$}}
 \DeclareMathOperator*{\argmax}{argmax}
+
+% Publication info page for published chapters
+% Usage: \chapterpubinfo{title}{authors}{journal}{year}{doi/status}
+\newcommand{\chapterpubinfo}[5]{%
+  \thispagestyle{empty}%
+  \vspace*{\fill}%
+  \begin{center}%
+    {\Large\bfseries #1}\\[2em]%
+    {\normalsize #2}\\[2em]%
+    {\large\itshape #3}\\[0.5em]%
+    {\normalsize #4}\\[0.5em]%
+    {\normalsize #5}%
+  \end{center}%
+  \vspace*{\fill}%
+  \cleardoublepage
+}
 
 \usepackage{rotating}
 \usepackage{multirow}
@@ -263,7 +291,7 @@
 \includebibliography
 % BibTex
 \bibliographystyle{custom-plainnat}
-\bibliography{allpapers,chapters/04_chapters/chapter1/reference,chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript/reference_converted}
+\bibliography{allpapers,chapters/04_chapters/chapter1/reference,chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript/reference_converted,chapters/04_chapters/chapter3/reference}
 % BibLatex (comment lines above and comment out biblatex lines in preamble)
 %\printbibliography[title=\bibname]
 % \instructionsbibliography

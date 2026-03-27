@@ -1,0 +1,71 @@
+\section*{Supplementary Materials}
+
+\subsection*{Materials and methods}
+
+\subsubsection*{Ethical approval and Nagoya permit}
+
+This descriptive research, using anonymized diagnostic surveillance data, has been approved by the National Ethics Committee of Guinea (CNERS) under the number 009/CNERS/25. This work is part of the Nagoya permit number 006/2023/PN.
+
+\subsubsection*{Laboratory investigations}
+
+EDTA-blood was collected from VHFs suspected cases. Real-time reverse transcription polymerase chain reaction (RT-PCR) was performed at the Centre de recherche en Virologie -- Laboratoire des Fi\`evres H\'emorragiques Virales de Guin\'ee (CRV-LFHVG), the Laboratoire des Fi\`evres H\'emorragiques Virales de Gu\'eck\'edou (LFHV-GKD) and Laboratoire des Fi\`evres H\'emorragiques Virales de H\^opital R\'egional de N'Z\'er\'ekor\'e (LFHV-HRNZE). Viral RNA was extracted with the QIAamp viral RNA extraction kit (Qiagen, Germany) using 70~\textmu l of the human plasma (or serum) together with 70~\textmu l of nuclease-free water and processed according to the manufacturer's instructions with the addition of two rounds of buffer AW2 washes and a 10-minute dry spin. RNA extracts were used for RT-PCR on the Rotor-Gene Q platform (Qiagen). Leftover RNAs were stored at $-20$\textdegree C. For Lassa virus diagnostics, the RealStar\textsuperscript{\textregistered} Lassa Virus RT-PCR Kit 2.0 from altona Diagnostics (Germany) was used. A Lassa virus positive RT-PCR result is defined as at least one of the two targets (S or L-segment) being detected as per manufacturer instructions.
+
+\subsubsection*{Metagenomic sequencing}
+
+Leftover RNA extracts or newly extracted RNAs were used for nanopore next generation sequencing on the MinION platform (Oxford Nanopore Technologies (ONT), United Kingdom). RNA extracts and sequencing libraries were prepared as described previously at CRV-LFHVG \citep{Kafetzopoulou2018-metagenomic-nanopore, Kafetzopoulou2019-lassa-metagenomics, Koundouno2022-marburg-guinea}. Briefly, viral RNA was digested with DNase (TURBO DNase, Thermo Fisher Scientific) and then randomly reverse-transcribed, and amplified using a Sequence Independent Single Primer Amplification (SISPA) approach. MinION sequencing libraries were prepared using the Ligation Sequencing Kit (SQK-LSK109) according to manufacturer's instructions. Libraries were loaded onto the R9.4.1 Flow Cells (FLO-MIN106D, ONT) and run on the Mk1C (ONT) device. Sequencing flow cells were reloaded with leftover libraries after 24~hr. Runs were further stopped after ${\sim}$48~hr and fast5 files were transferred to a laptop for basecalling and demultiplexing. Before 2025, a fastq files were generated from the fast5 files using Guppy v5.0.16, and consensus genomes were obtained using minimap2 v.XX and CANU v1.6 \citep{Kafetzopoulou2019-lassa-metagenomics}. For this work, consensus genomes were re-generated using Dorado v0.7.2 and the upgraded metagenomic nanopore pipeline ViMOP \citep{Petersen2026-vimop}. The majority consensus sequence consisted of bases called at a minimum depth of 20x and 70\% base predominance per nucleotide location. The complete sequences have been submitted to GenBank (GenBank IDs: PV847661--68; PX115263--PX115312).
+
+\subsubsection*{Phylogenetic analysis}
+
+All publicly available Lassa virus (LASV) sequences were downloaded from NCBI Virus GenBank on 25 July 2025 (\textit{Mammarenavirus lassaense} species, taxid:3052310). Sequence deduplication was performed using MMseqs2 v14.7e284 \citep{Steinegger2017-mmseqs2} to identify duplicates based on high sequence similarity ($\geq$99.9\% identity and $<$2 mismatches). Sequences shorter than 500bp, sequences associated with patents or vaccines, and sequences lacking sufficient geographic precision were excluded. Only sequences from Guinea, Sierra Leone and Liberia were kept. Genes were extracted and aligned to reference sequences using MAFFT v7.508 \citep{Katoh2013-mafft}, then concatenated in a consistent orientation allowing codon partitioning. To identify potential outliers and validate the alignment, a Maximum Likelihood tree was constructed using IQ-TREE v2.1.4 \citep{Minh2020-iqtree2}. Misaligned regions were manually inspected and corrected.
+
+Time-calibrated phylogenies were estimated in BEAST X v10.5.0 \citep{Baele2025-beastx}, with a chain of $2 \times 500$ billion states using a GTR+$\Gamma$4 substitution model with codon partitions, an uncorrelated lognormal relaxed molecular clock, and a Bayesian SkyGrid coalescent prior for population dynamics. Spatial diffusion was modelled with a Relaxed Random Walk model. Logs were combined with a 10 million burn-in and posterior trees were summarized as Maximum Clade Credibility (MCC) trees and 80\% highest posterior density (HPD) location polygons using TreeAnnotater v10.5.0 \citep{Baele2025-beastx}. Visualization of the spatiotemporal dispersal history was performed using the \texttt{ggphylogeo} v.0.1.2 and \texttt{ggtree} v4.0.4 R packages \citep{Baele2025-beastx, Klaps2026-ggphylogeo}. Reassortment analysis of the concatenated L and S segments in RDP4 \citep{Martin2021-rdp5}, using a full exploratory recombination scan, identified samples G0796, G0797, and G0795 as significant recombinants. These events were strongly supported by five out of nine algorithms: Bootscan ($p = 1.65 \times 10^{-3}$), Maxchi ($p = 4.70 \times 10^{-12}$), Chimaera ($p = 3.33 \times 10^{-7}$), SiSscan ($p = 4.42 \times 10^{-50}$) and 3Seq ($p = 2.83 \times 10^{-19}$), but were not significant by RDP, GENECONV, PhyloPro and LARD \citep{Weiller1998-phylopro, Smith1992-mosaic, Posada2001-recombination, Padidam1999-geneconv, Martin2005-bootscan, Martin2000-rdp, Lam2018-3seq, Holmes1999-recombination-dengue, Gibbs2000-siscan}.
+
+\subsection*{Supplementary Table 1}
+
+\begin{footnotesize}
+\begin{longtable}{@{}c l c l c c c c c c c@{}}
+\caption{Overview of sequenced Lassa fever cases from Guinea (2020--2024). *Confirmed via satellite laboratory in Gu\'eck\'edou. **Nosocomial transmission chain cases from Conakry.}
+\label{tab:ch3_suppl_table1} \\
+\toprule
+Nr & ID & Age, y/sex & Location & Date & Ct S & Ct L & Cov.\ S [\%] & Cov.\ L [\%] & GenBank S & GenBank L \\
+\midrule
+\endfirsthead
+\toprule
+Nr & ID & Age, y/sex & Location & Date & Ct S & Ct L & Cov.\ S [\%] & Cov.\ L [\%] & GenBank S & GenBank L \\
+\midrule
+\endhead
+\midrule
+\multicolumn{11}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+1  & M00008    & 56/M & Gu\'eck\'edou  & 12-Mar-2020 & 36.24 & 31.27 & 72.90 & 60.84 & PX115298 & PX115297 \\
+2  & M00009    & 28/F & Gu\'eck\'edou  & 10-Jul-2020 & 25.63 & 21.67 & 99.76 & 99.57 & PX115300 & PX115299 \\
+3  & G0274     & 25/M & Yomou          & 7-May-2021  & 29.60 & 29.48 & 91.65 & 84.66 & PX115264 & PX115263 \\
+4  & M00542*   & 50/M & Beyla          & 12-May-2021 & 40.41 & 33.45 & 77.90 & 62.95 & PX115311 & PX115312 \\
+5  & G0405     & 65/F & N'Z\'er\'ekor\'e & 15-Jun-2021 & 28.67 & 26.50 & 99.32 & 99.38 & PX115266 & PX115265 \\
+6  & M00541    & 52/M & N'Z\'er\'ekor\'e & 29-Jun-2021 & 31.22 & 34.82 & 88.63 & 88.87 & PX115310 & PX115309 \\
+7  & M00539    & 12/F & N'Z\'er\'ekor\'e & 14-Jul-2021 & 27.27 & 45.00 & 99.82 & 99.33 & PX115307 & PX115308 \\
+8  & M00363    & 30/M & Yomou          & 17-Aug-2021 & 23.42 & 21.97 & 99.82 & 99.57 & PX115304 & PX115303 \\
+9  & M00364    & 40/F & N'Z\'er\'ekor\'e & 20-Aug-2021 & 32.66 & 26.47 & 95.96 & 98.08 & PX115306 & PX115305 \\
+10 & M00362    &  9/F & Faranah        & 18-Sep-2021 & 21.26 & 19.29 & 99.41 & 99.72 & PX115302 & PX115301 \\
+11 & G0683     & 17/F & Gu\'eck\'edou  & 20-Apr-2022 & 33.92 & 30.54 & 62.23 & 69.81 & PX115270 & PX115269 \\
+12 & G0671     & 24/M & Gu\'eck\'edou  & 28-Apr-2022 & 32.28 & 28.98 & 70.58 & 70.91 & PX115267 & PX115268 \\
+13 & G0780**   & 27/F & Conakry        & 9-Aug-2022  & 30.01 & 31.23 & 35.66 & 42.29 & PX115272 & PX115271 \\
+14 & G0795**   & 30/F & Conakry        & 10-Aug-2022 & 26.04 & 23.47 & 95.53 & 94.73 & PV847661 & PV847662 \\
+15 & G0796**   & 25/M & Conakry        & 10-Aug-2022 & 23.29 & 21.03 & 98.31 & 99.72 & PV847663 & PV847664 \\
+16 & G0797**   & 46/M & Conakry        & 11-Aug-2022 & 21.37 & 23.69 & 95.59 & 99.41 & PV847665 & PV847666 \\
+17 & G0870     & 48/M & N'Z\'er\'ekor\'e & 19-Sep-2022 & 31.57 & 28.10 & 43.29 & 67.01 & PX115273 & PX115274 \\
+18 & G0900     & 75/F & Gu\'eck\'edou  & 7-Dec-2022  & 21.72 & 23.47 & 99.76 & 99.65 & PX115276 & PX115275 \\
+19 & G0917     & 35/F & Gu\'eck\'edou  & 25-Jan-2023 & 17.75 & 18.03 & 99.94 & 99.59 & PX115278 & PX115277 \\
+20 & G0920     & 37/M & Gu\'eck\'edou  & 25-Jan-2023 & 30.57 & 27.40 & 72.24 & 62.28 & PX115279 & PX115280 \\
+21 & G0934     &  3/M & N'Z\'er\'ekor\'e & 21-Mar-2023 & 28.01 & 24.18 & 98.18 & 43.71 & PX115282 & PX115281 \\
+22 & G0953     & 20/M & Gu\'eck\'edou  & 9-May-2023  & 23.68 & 19.26 & 99.56 & 99.60 & PX115283 & PX115284 \\
+23 & G0959     & 22/M & Gu\'eck\'edou  & 31-Jul-2023 & 30.62 & 20.23 & 99.56 & 95.44 & PX115286 & PX115285 \\
+24 & G0960     & 27/M & Gu\'eck\'edou  & 4-Aug-2023  & 45.00 & 25.94 & 96.00 & 93.29 & PX115287 & PX115288 \\
+25 & G0984     & 39/M & Gu\'eck\'edou  & 26-Sep-2023 & 22.60 & 24.66 & 99.56 & 99.50 & PX115289 & PX115290 \\
+26 & G1013     & 27/F & Kissidougou    & 31-Jan-2024 & 18.40 & 19.32 & 94.53 & 97.72 & PX115292 & PX115291 \\
+27 & G1021     & 23/M & Gu\'eck\'edou  & 11-Jun-2024 & 20.54 & 19.51 & 98.91 & 98.62 & PX115294 & PX115293 \\
+28 & G1029     & 63/M & Gu\'eck\'edou  & 21-Sep-2024 & 14.50 & 16.24 & 99.53 & 97.28 & PX115296 & PX115295 \\
+\end{longtable}
+\end{footnotesize}

@@ -1,0 +1,85 @@
+"""Shared constants, paths, palettes, and tier thresholds."""
+
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Paths (relative to analyses/ directory; notebooks run from analyses/)
+# ---------------------------------------------------------------------------
+ANALYSES_DIR = Path(__file__).resolve().parent
+CHAPTER_DIR = ANALYSES_DIR.parent
+IMAGE_DIR = CHAPTER_DIR / "image"
+
+_CANDIDATE_DATA_DIRS = [
+    Path("data/chapter1/GWAS-LASV/raw/mysql"),
+    CHAPTER_DIR / "../../../data/chapter1/GWAS-LASV/raw/mysql",
+]
+DATA_DIR = next((p.resolve() for p in _CANDIDATE_DATA_DIRS if p.exists()), None)
+
+SUPPLEMENTARY_XLS_PATH = (
+    CHAPTER_DIR / "../../../data/chapter1/LVE-BE001-DATABASE"
+    "/LVE_BE001-supplementary/ordered_xlsx/all_excels_raw"
+    "/ITH all years_15042020_1.xls"
+)
+
+COLUMN_EXPLANATIONS_PATH = (
+    CHAPTER_DIR / "../../../data/chapter1/LVE-BE001-DATABASE"
+    "/LVE_BE001-supplementary/table_annotations/immuno_patho_selection"
+    "/merged-Col-explanations.tsv"
+)
+
+SYMPTOMS_CSV_PATH = (
+    CHAPTER_DIR / "../../../data/chapter1/GWAS-LASV/raw/mysql/symptomsBinary.csv"
+)
+
+# ---------------------------------------------------------------------------
+# Tier thresholds
+# ---------------------------------------------------------------------------
+TIER_I_THRESHOLD = 0.30
+TIER_II_THRESHOLD = 0.98
+
+# ---------------------------------------------------------------------------
+# Time-to-event bounds (days)
+# ---------------------------------------------------------------------------
+TIME_TO_EVENT_MIN = 0
+TIME_TO_EVENT_MAX = 100
+
+# ---------------------------------------------------------------------------
+# Raw column names from the database
+# ---------------------------------------------------------------------------
+HEMA_COLS_RAW = (
+    "hla gra gra_perc hct hgb lym lym_perc mch mchc mcv "
+    "mon mon_perc mpv pct pdw plt rbc rdw wbc"
+).split()
+
+BIOCHEM_COLS_RAW = (
+    "adamts13 aHL_29_IFN_g1 aHM_CSF alb amy at_III baff bun cfh cre crp "
+    "d_dimer egf ferritin fibrinogen fractalkine gab gcsf glucose gmcsf "
+    "got gpt gro ifn_a2 ifn_beta ifn_y il_10 il_12p40 il_12p70 il_1a il_1b "
+    "il_1ra il_2 il_4 il_5 il_6 il_8 ip_10 l_selectin ldh mcp_1 mcp_2 "
+    "mcp_3 mip_1a mip_1b p_selectin pai_1 pecam_1 pfa_cxcl4 rantes saa "
+    "scD40L se_selectin sfas sfasl sicam_1 sil_1RII sil_2ra stnf_r1 "
+    "stnf_r2 svcam_1 svegfr_1 svegfr_2 svegfr_3 t_cho t_pro tbil "
+    "thrombomodulin tissue_factor tnfa tpa TPO trail vegf vwf"
+).split()
+
+# Mapping from raw database column names to standard clinical abbreviations
+CLINICAL_RENAMES = {
+    "got": "AST",
+    "gpt": "ALT",
+    "cre": "creatinine",
+    "plt": "platelets",
+    "wbc": "WBC",
+}
+
+# ---------------------------------------------------------------------------
+# Plot aesthetics
+# ---------------------------------------------------------------------------
+PALETTE_OUTCOME = {"ALIVE": "#66c2a5", "DEAD": "#fc8d62"}
+
+SNS_RC = {
+    "figure.dpi": 300,
+    "savefig.dpi": 300,
+    "font.size": 10,
+    "axes.titlesize": 12,
+    "axes.labelsize": 11,
+}
