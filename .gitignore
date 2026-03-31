@@ -21,6 +21,7 @@ q.tex
 *.glg
 *.gls
 *.ist
+*.pyc
 *.bcf
 *.glsdefs
 *.idx
@@ -34,7 +35,7 @@ nf-core-viralmetagenome-manuscript
 *.blg
 *.tgz
 VERSION
-*-instructions.md
+.github/**/*.md
 *.bak
 thesis.tex.bak
 thesis.fls
@@ -42,3 +43,4 @@ thesis.fdb_latexmk
 .ipynb_checkpoints
 .DS_Store
 data/
+example/

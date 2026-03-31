@@ -1,4 +1,4 @@
-"""Shared constants, paths, palettes, and tier thresholds."""
+"""Shared constants, paths, palettes, and figure specifications for Chapter 1."""
 
 from pathlib import Path
 
@@ -30,12 +30,6 @@ COLUMN_EXPLANATIONS_PATH = (
 SYMPTOMS_CSV_PATH = (
     CHAPTER_DIR / "../../../data/chapter1/GWAS-LASV/raw/mysql/symptomsBinary.csv"
 )
-
-# ---------------------------------------------------------------------------
-# Tier thresholds
-# ---------------------------------------------------------------------------
-TIER_I_THRESHOLD = 0.30
-TIER_II_THRESHOLD = 0.98
 
 # ---------------------------------------------------------------------------
 # Time-to-event bounds (days)
@@ -74,12 +68,53 @@ CLINICAL_RENAMES = {
 # ---------------------------------------------------------------------------
 # Plot aesthetics
 # ---------------------------------------------------------------------------
-PALETTE_OUTCOME = {"ALIVE": "#66c2a5", "DEAD": "#fc8d62"}
+PALETTE_OUTCOME = {"ALIVE": "#4c72a5", "DEAD": "#48a365"}
+PALETTE_GROUPS = {
+    "Diagnostic": "#d0694a",
+    "Pathogenesis": "#e1c72f",
+}
+# Neutral accent for non-outcome plots (trend lines, CFR bars, map fills)
+COLOR_ACCENT = "#77bedb"       # muted purple — distinct from outcome & group palettes
+COLOR_NEUTRAL = "#555555"      # dark grey for annotations, strip plots
+
+OUTCOME_ORDER = ["ALIVE", "DEAD"]
+
+PREVIEW_DPI = 50  # DPI for quick previews in notebooks; use 300 for final figures
+SAVE_DPI = 300   # DPI for saved figures (300 is standard for publication quality)
+
+PRIMARY_DIAGNOSTIC_VARS = ["age", "ct_gpc", "gender_clean", "state", "days_since_onset"]
+LAB_FIGURE_VARS = ["platelets", "WBC", "AST", "ALT", "creatinine", "bun"]
+PATHOGENESIS_FIGURE_VARS = ["platelets", "WBC", "bun", "AST", "ALT", "creatinine"]
+MISSINGNESS_FIGURE_VARS = [
+    "age",
+    "gender_clean",
+    "state",
+    "ct_gpc",
+    "days_since_onset",
+    "platelets",
+    "WBC",
+    "AST",
+    "ALT",
+    "creatinine",
+    "bun",
+    "ldh",
+    "albumin",
+    "il_6",
+    "il_8",
+]
+
+FIGURE_FORMATS = ("png", "pdf")
 
 SNS_RC = {
     "figure.dpi": 300,
     "savefig.dpi": 300,
+    "font.family": "DejaVu Sans",
     "font.size": 10,
     "axes.titlesize": 12,
+    "axes.titleweight": "bold",
     "axes.labelsize": 11,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": False,
+    "legend.frameon": False,
 }

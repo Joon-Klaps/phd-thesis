@@ -1,8 +1,10 @@
-"""Cohort construction and tier classification.
+"""Cohort construction utilities for Chapter 1.
 
 This module encapsulates all data loading, cleaning, and cohort filtering
 logic that was previously in cells 3-4 and 19-20 of the monolithic notebook.
-Every analysis notebook imports from here via ``get_analysis_ready()``.
+The rewritten Chapter 1 figures use the diagnostic patient cohort as the main
+analysis population and the pathogenesis subgroup as a separate, explicitly
+selected exploratory cohort.
 """
 
 import re
@@ -16,8 +18,6 @@ from .config import (
     HEMA_COLS_RAW,
     BIOCHEM_COLS_RAW,
     CLINICAL_RENAMES,
-    TIER_I_THRESHOLD,
-    TIER_II_THRESHOLD,
     TIME_TO_EVENT_MIN,
     TIME_TO_EVENT_MAX,
 )
@@ -193,9 +193,11 @@ def build_cohort(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, list[str],
         .str.upper()
         .replace({
             "FCT": "ABUJA FEDERAL CAPITAL TERRITORY",
+            "FTC": "ABUJA FEDERAL CAPITAL TERRITORY",
             "ABUJA": "ABUJA FEDERAL CAPITAL TERRITORY",
             "FEDERAL CAPITAL TERRITORY": "ABUJA FEDERAL CAPITAL TERRITORY",
             "CALABAER": "CROSS RIVER",
+            "CALABER": "CROSS RIVER",
         })
     )
 
@@ -264,6 +266,8 @@ def build_cohort(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, list[str],
         | (cohort["ct_gpc"] < 45)
     ).astype(float)
 
+    cohort["year"] = cohort["year"].astype("Int64")
+
     return cohort, hema_cols, biochem_cols, symptom_cols
 
 
@@ -292,6 +296,25 @@ def get_patient_level(cohort: pd.DataFrame) -> pd.DataFrame:
     return patient_level
 
 
+def get_diagnostic_patient_cohort(cohort: pd.DataFrame) -> pd.DataFrame:
+    """One row per patient from the diagnostic study arm only.
+
+    The first diagnostic specimen is retained for each patient, restricted to
+    confirmed-positive patients with a known binary outcome.
+    """
+    diagnostic = get_positive_diagnostic_cohort(cohort)
+    diagnostic_patient = (
+        diagnostic
+        .sort_values("dateOfSampling")
+        .groupby("idPatients", as_index=False)
+        .first()
+    )
+    diagnostic_patient = diagnostic_patient[
+        diagnostic_patient["outcome"].isin(["ALIVE", "DEAD"])
+    ].copy()
+    return diagnostic_patient
+
+
 def get_pathogenesis_cohort(cohort: pd.DataFrame) -> pd.DataFrame:
     """All specimens from Lassa-positive patients who have at least one
     studyOrigin == 'p' specimen, with known outcome."""
@@ -307,84 +330,66 @@ def get_pathogenesis_cohort(cohort: pd.DataFrame) -> pd.DataFrame:
     return patho
 
 
-def classify_tiers(
-    patient_level: pd.DataFrame,
-    hema_cols: list[str],
-    biochem_cols: list[str],
-) -> dict:
-    """Classify variables into Tier I / Tier II / Excluded based on missingness.
+def summarize_missingness(df: pd.DataFrame, columns: list[str]) -> pd.Series:
+    """Return missingness fraction for the requested columns."""
+    cols = [c for c in columns if c in df.columns]
+    return df[cols].isna().mean().sort_values()
 
-    Returns dict with keys: TIER_I_CONT, TIER_I_CAT, TIER_II_CONT, TIER_II_CAT,
-    ALL_ANALYSIS_VARS, EXCLUDED_VARS, miss_fracs.
+
+def get_complete_case_subset(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    """Return rows with complete data for the requested columns."""
+    cols = [c for c in columns if c in df.columns]
+    return df.dropna(subset=cols).copy()
+
+
+def get_pathogenesis_binned_means(
+    pathogenesis: pd.DataFrame,
+    variable: str,
+    *,
+    time_col: str = "days_since_onset",
+    bin_width: int = 2,
+    max_day: int = 30,
+) -> pd.DataFrame:
+    """Aggregate pathogenesis trajectories to patient-level time bins.
+
+    This prevents patients with many specimens from dominating the smoothed
+    outcome curves.
     """
-    candidate_continuous = (
-        ["age", "ct_gpc", "time_to_event", "days_since_onset"]
-        + [c for c in hema_cols if c in patient_level.columns]
+    subset = pathogenesis[["idPatients", "outcome", time_col, variable]].dropna().copy()
+    subset = subset[subset[time_col].between(0, max_day, inclusive="both")]
+    if subset.empty:
+        return subset
+
+    subset["time_bin"] = (subset[time_col] // bin_width) * bin_width
+    patient_bin = (
+        subset.groupby(["idPatients", "outcome", "time_bin"], as_index=False)[variable]
+        .mean()
+        .sort_values(["outcome", "idPatients", "time_bin"])
     )
-    candidate_categorical = ["gender", "state"]
-
-    all_candidate = [c for c in candidate_continuous + candidate_categorical if c in patient_level.columns]
-    miss_fracs = patient_level[all_candidate].isnull().mean()
-
-    # Biochem missingness (for Excluded classification)
-    biochem_in_patient = [c for c in biochem_cols if c in patient_level.columns]
-    miss_fracs_biochem = (
-        patient_level[biochem_in_patient].isnull().mean()
-        if biochem_in_patient
-        else pd.Series(dtype=float)
-    )
-
-    tier_i_cont = [c for c in candidate_continuous if miss_fracs.get(c, 1.0) < TIER_I_THRESHOLD]
-    tier_i_cat = [c for c in candidate_categorical if miss_fracs.get(c, 1.0) < TIER_I_THRESHOLD]
-
-    tier_ii_cont = [
-        c for c in candidate_continuous
-        if TIER_I_THRESHOLD <= miss_fracs.get(c, 1.0) < TIER_II_THRESHOLD
-    ]
-    tier_ii_cat = [
-        c for c in candidate_categorical
-        if TIER_I_THRESHOLD <= miss_fracs.get(c, 1.0) < TIER_II_THRESHOLD
-    ]
-
-    excluded = [c for c in biochem_in_patient if miss_fracs_biochem.get(c, 1.0) >= TIER_II_THRESHOLD]
-    excluded += [c for c in candidate_continuous if miss_fracs.get(c, 1.0) >= TIER_II_THRESHOLD]
-    excluded = list(dict.fromkeys(excluded))
-
-    return {
-        "TIER_I_CONT": tier_i_cont,
-        "TIER_I_CAT": tier_i_cat,
-        "TIER_I_VARS": tier_i_cont + tier_i_cat,
-        "TIER_II_CONT": tier_ii_cont,
-        "TIER_II_CAT": tier_ii_cat,
-        "TIER_II_VARS": tier_ii_cont + tier_ii_cat,
-        "ALL_ANALYSIS_VARS": tier_i_cont + tier_i_cat + tier_ii_cont + tier_ii_cat,
-        "EXCLUDED_VARS": excluded,
-        "miss_fracs": miss_fracs,
-        "miss_fracs_biochem": miss_fracs_biochem,
-    }
+    return patient_bin
 
 
 def get_analysis_ready() -> dict:
     """Convenience function: runs the full pipeline.
 
     Returns dict with keys:
-        cohort, positive_diagnostic, patient_level, pathogenesis,
-        tiers, hema_cols, biochem_cols, symptom_cols
+        cohort, positive_diagnostic, diagnostic_patient, patient_level,
+        pathogenesis, hema_cols, biochem_cols, symptom_cols
     """
     raw = load_raw_tables()
     cohort, hema_cols, biochem_cols, symptom_cols = build_cohort(raw)
 
     positive_diagnostic = get_positive_diagnostic_cohort(cohort)
+    diagnostic_patient = get_diagnostic_patient_cohort(cohort)
     patient_level = get_patient_level(cohort)
     pathogenesis = get_pathogenesis_cohort(cohort)
-    tiers = classify_tiers(patient_level, hema_cols, biochem_cols)
 
     return {
         "cohort": cohort,
         "positive_diagnostic": positive_diagnostic,
+        "diagnostic_patient": diagnostic_patient,
         "patient_level": patient_level,
         "pathogenesis": pathogenesis,
-        "tiers": tiers,
         "hema_cols": hema_cols,
         "biochem_cols": biochem_cols,
         "symptom_cols": symptom_cols,

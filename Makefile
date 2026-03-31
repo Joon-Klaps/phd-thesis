@@ -4,22 +4,36 @@ BIBTEX=bibtex
 MAKEINDEX=makeindex
 GLOSSARIES=makeglossaries
 
-# Automatically find all .bib files used in the project
-BIB_FILES := $(wildcard allpapers.bib chapters/**/*.bib)
+# Automatically find all chapter-level .bib files used to generate allpapers.bib
+CHAPTER_BIB_FILES := $(wildcard chapters/**/*.bib)
 # Automatically find all .tex files in chapters
 TEX_FILES := $(wildcard chapters/**/*.tex chapters/**/**/*.tex)
 
-all: references $(MAIN).pdf
+all: $(MAIN).pdf
 
 thesis: all
 
-$(MAIN).pdf: $(MAIN).tex $(BIB_FILES) $(TEX_FILES)
-	$(LATEX) $(MAIN)
-	-$(BIBTEX) $(MAIN)
+allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
+	@echo "Combining reference files into allpapers.bib..."
+	python3 scripts/combine-references.py
+
+$(MAIN).pdf: $(MAIN).tex allpapers.bib $(TEX_FILES)
+	rm -f $(MAIN).out
+	$(LATEX) -interaction=nonstopmode -file-line-error $(MAIN)
+	@if grep -q '\\bibdata{' $(MAIN).aux && grep -q '\\bibstyle{' $(MAIN).aux; then \
+		$(BIBTEX) $(MAIN); \
+	else \
+		$(LATEX) -interaction=nonstopmode -file-line-error $(MAIN); \
+		if grep -q '\\bibdata{' $(MAIN).aux && grep -q '\\bibstyle{' $(MAIN).aux; then \
+			$(BIBTEX) $(MAIN); \
+		else \
+			echo "Skipping BibTeX because $(MAIN).aux is incomplete."; \
+		fi; \
+	fi
 	-$(MAKEINDEX) $(MAIN).nlo -s nomencl.ist -o $(MAIN).nls
 	-$(GLOSSARIES) $(MAIN)
-	$(LATEX) $(MAIN)
-	$(LATEX) $(MAIN)
+	$(LATEX) -interaction=nonstopmode -file-line-error $(MAIN)
+	$(LATEX) -interaction=nonstopmode -file-line-error $(MAIN)
 
 # Quick build targets for individual chapters ONLY
 # Usage: make 2, make 3, make 4.1, make 4.2, make 4.3, make 5, make 6
@@ -93,9 +107,7 @@ force: clean all
 	open $(MAIN).pdf
 
 .PHONY: references
-references:
-	@echo "Combining reference files into allpapers.bib..."
-	python3 scripts/combine-references.py
+references: allpapers.bib
 
 clean:
 	rm -f *.aux *.log *.toc *.out *.bbl *.blg *.nlo *.nls *.gls *.glo *.glg *.ist *.acn *.acr *.alg *.dvi *.ps *.fls *.fdb_latexmk *.lof *.lot

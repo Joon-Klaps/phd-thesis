@@ -1,17 +1,77 @@
-"""Shared figure utilities for all analysis notebooks."""
+"""Publication-ready figure utilities for Chapter 1."""
 
+import textwrap
 import numpy as np
 import pandas as pd
 from pathlib import Path
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import seaborn as sns
+from matplotlib.ticker import MaxNLocator
 
-from .config import IMAGE_DIR
+from .config import IMAGE_DIR, FIGURE_FORMATS, PALETTE_OUTCOME, SNS_RC, SAVE_DPI
+from .naming import DISPLAY_NAMES
 
 
-def save_figure(fig, name: str, formats: tuple[str, ...] = ("png", "pdf")) -> None:
+def set_publication_style() -> None:
+    """Apply a consistent publication-ready plotting theme."""
+    sns.set_theme(style="white", context="paper")
+    mpl.rcParams.update(SNS_RC)
+    mpl.rcParams.update(
+        {
+            "savefig.bbox": "tight",
+            "savefig.facecolor": "white",
+            "figure.facecolor": "white",
+            "axes.facecolor": "white",
+            "axes.edgecolor": "#333333",
+            "axes.linewidth": 0.8,
+            "grid.color": "#E5E5E5",
+            "grid.linewidth": 0.6,
+        }
+    )
+
+
+def save_figure(fig, name: str, formats: tuple[str, ...] = FIGURE_FORMATS) -> None:
     """Save *fig* to IMAGE_DIR in the requested formats."""
     IMAGE_DIR.mkdir(exist_ok=True)
+    fig.set_dpi(SAVE_DPI)
     for fmt in formats:
-        fig.savefig(IMAGE_DIR / f"{name}.{fmt}", bbox_inches="tight")
+        fig.savefig(IMAGE_DIR / f"{name}.{fmt}", bbox_inches="tight", facecolor="white")
+
+
+def finalize_axes(ax, *, xlabel: str | None = None, ylabel: str | None = None) -> None:
+    """Apply consistent final formatting to a single axes."""
+    if xlabel is not None:
+        ax.set_xlabel(xlabel)
+    if ylabel is not None:
+        ax.set_ylabel(ylabel)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.tick_params(labelsize=9)
+
+
+def add_panel_label(ax, label: str) -> None:
+    """Add a bold panel label in axes coordinates."""
+    ax.text(
+        -0.12,
+        1.05,
+        label,
+        transform=ax.transAxes,
+        fontsize=13,
+        fontweight="bold",
+        va="bottom",
+        ha="left",
+    )
+
+
+def wrap_label(text: str, width: int = 24) -> str:
+    """Wrap a long label across multiple lines."""
+    return "\n".join(textwrap.wrap(str(text), width=width))
+
+
+def outcome_palette() -> dict[str, str]:
+    """Return the canonical outcome palette."""
+    return PALETTE_OUTCOME.copy()
 
 
 def stars(p: float) -> str:
@@ -40,3 +100,13 @@ def iqr_ylim(a: pd.Series, b: pd.Series, k: float = 1.2) -> tuple[float, float]:
     lo = max(0, q1 - k * iqr - margin)
     hi = min(q3 + k * iqr + margin, c.max())
     return (lo, hi)
+
+
+def set_integer_ticks(ax, axis: str = "x") -> None:
+    """Force integer ticks when counts or day bins are plotted."""
+    locator = MaxNLocator(integer=True)
+    if axis == "x":
+        ax.xaxis.set_major_locator(locator)
+    else:
+        ax.yaxis.set_major_locator(locator)
+

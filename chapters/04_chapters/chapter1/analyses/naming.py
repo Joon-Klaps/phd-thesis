@@ -115,9 +115,11 @@ DISPLAY_NAMES: dict[str, str] = {
     "ct_l": "CT value (L-segment)",
     "age": "Age (years)",
     "gender": "Sex",
+    "gender_clean": "Sex",
     "state": "State of origin",
     "time_to_event": "Time to event (days)",
     "days_since_onset": "Days since symptom onset",
+    "year": "Year of presentation",
 }
 
 # ---------------------------------------------------------------------------
