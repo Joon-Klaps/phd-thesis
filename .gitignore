@@ -35,7 +35,6 @@ nf-core-viralmetagenome-manuscript
 *.blg
 *.tgz
 VERSION
-.github/**/*.md
 *.bak
 thesis.tex.bak
 thesis.fls

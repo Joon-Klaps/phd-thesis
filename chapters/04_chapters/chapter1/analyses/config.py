@@ -83,25 +83,6 @@ PREVIEW_DPI = 50  # DPI for quick previews in notebooks; use 300 for final figur
 SAVE_DPI = 300   # DPI for saved figures (300 is standard for publication quality)
 
 PRIMARY_DIAGNOSTIC_VARS = ["age", "ct_gpc", "gender_clean", "state", "days_since_onset"]
-LAB_FIGURE_VARS = ["platelets", "WBC", "AST", "ALT", "creatinine", "bun"]
-PATHOGENESIS_FIGURE_VARS = ["platelets", "WBC", "bun", "AST", "ALT", "creatinine"]
-MISSINGNESS_FIGURE_VARS = [
-    "age",
-    "gender_clean",
-    "state",
-    "ct_gpc",
-    "days_since_onset",
-    "platelets",
-    "WBC",
-    "AST",
-    "ALT",
-    "creatinine",
-    "bun",
-    "ldh",
-    "albumin",
-    "il_6",
-    "il_8",
-]
 
 FIGURE_FORMATS = ("png", "pdf")
 
