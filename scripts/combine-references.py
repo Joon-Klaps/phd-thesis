@@ -93,11 +93,6 @@ def main() -> int:
         print("ERROR: No reference .bib files found under chapters/", file=sys.stderr)
         return 1
 
-    print(f"Found {len(bib_files)} reference file(s):")
-    for f in bib_files:
-        print(f"  {f.relative_to(REPO_ROOT)}")
-    print()
-
     # Parse all entries, tracking source file
     all_entries: list[tuple[str, str, Path]] = []  # (key, text, source)
     key_sources: dict[str, list[Path]] = defaultdict(list)
