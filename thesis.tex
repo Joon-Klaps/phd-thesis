@@ -83,7 +83,7 @@
   \chaptermark{\glossname}
   \addcontentsline{toc}{chapter}{\glossname} %% comment to exclude from TOC
 }
-\makeglossary%
+\makeglossaries%
 
 % For highlighting comments in red so that they are easily seen/removed later:
 \newcommand{\bip}[1]{\textcolor{blue}{#1}}
@@ -253,6 +253,7 @@
 % tex and in a directory with the given name in the chapters
 % directory.
 \includechapter{02_introduction}
+\graphicspath{{chapters/02_introduction/image/}}
 \includechapter{03_objectives}
 
 % Nested chapters

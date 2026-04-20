@@ -1,3 +1,4 @@
 [submodule "chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript"]
 	path = chapters/04_chapters/chapter2/nf-core-viralmetagenome-manuscript
 	url = https://github.com/Joon-Klaps/nf-core-viralmetagenome-manuscript
+	branch = main

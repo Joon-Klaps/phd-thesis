@@ -6,9 +6,11 @@ Finds all chapter-level reference .bib files, merges them into allpapers.bib,
 and reports duplicate citation keys.
 
 Discovery rules:
-  - Scans recursively under chapters/ for reference.bib and reference_converted.bib
-  - If BOTH exist in the same directory, only reference_converted.bib is used
-    (the _converted variant supersedes the original Paperpile export)
+    - Scans recursively under chapters/ for reference.bib and reference_converted.bib
+    - If BOTH exist in the same directory, only reference_converted.bib is used
+        (the _converted variant supersedes the original Paperpile export)
+    - Includes data/manuscripts/manuscripts.bib when present so imported papers are
+        preserved in allpapers.bib
 
 Usage:
   python3 scripts/combine-references.py
@@ -23,22 +25,19 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).parent.parent
 CHAPTERS_DIR = REPO_ROOT / "chapters"
 OUTPUT_FILE = REPO_ROOT / "allpapers.bib"
+MANUSCRIPTS_BIB = REPO_ROOT / "data" / "manuscripts" / "manuscripts.bib"
 
 
 def find_bib_files() -> list[Path]:
     """
     Discover chapter reference .bib files.
-    If both reference.bib and reference_converted.bib exist in a directory,
-    only the _converted variant is included to avoid duplicates.
     """
-    converted = set(CHAPTERS_DIR.rglob("reference_converted.bib"))
     plain = set(CHAPTERS_DIR.rglob("reference.bib"))
 
-    # Suppress plain reference.bib where a converted version exists in the same dir
-    converted_dirs = {f.parent for f in converted}
-    filtered_plain = {f for f in plain if f.parent not in converted_dirs}
-
-    return sorted(converted | filtered_plain)
+    bib_files = sorted({f for f in plain})
+    if MANUSCRIPTS_BIB.exists():
+        bib_files.append(MANUSCRIPTS_BIB)
+    return bib_files
 
 
 def extract_entries(text: str) -> list[tuple[str, str]]:

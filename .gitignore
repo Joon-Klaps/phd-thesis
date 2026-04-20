@@ -43,3 +43,4 @@ thesis.fdb_latexmk
 .DS_Store
 data/
 example/
+.vscode/
