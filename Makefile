@@ -4,6 +4,7 @@ BIBTEX=bibtex
 MAKEINDEX=makeindex
 GLOSSARIES=makeglossaries
 LATEXMK=latexmk
+OPEN_PDF ?= 1
 
 # Automatically find all chapter-level .bib files used to generate allpapers.bib
 CHAPTER_BIB_FILES := $(wildcard chapters/**/*.bib)
@@ -27,64 +28,44 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 	python3 scripts/combine-references.py
 
 # Quick build targets for individual chapters
-# These now use latexmk for even faster builds
-.PHONY: 2 3 4 4.1 4.2 4.3 5 6 force watch draft fast
+# These now use a temporary wrapper file so latexmk receives a real TeX input.
+.PHONY: 2 3 4 4.1 4.2 4.3 5 6 chapter-build force watch draft fast
+
+chapter-build:
+	@if [ -z "$(INCLUDE)" ]; then echo "Error: INCLUDE is required" >&2; exit 1; fi
+	@printf '\\includeonly{%s}\n\\input{$(MAIN)}\n' "$(INCLUDE)" > _chapter_build.tex
+	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode -file-line-error" -jobname=$(MAIN) _chapter_build.tex
+	@rm -f _chapter_build.tex
+	@echo "Done!"
+	@if [ "$(OPEN_PDF)" = "1" ]; then open $(MAIN).pdf; fi
 
 2:
 	@echo "Building ONLY Introduction (chapter 02_introduction)..."
-	@echo '\includeonly{chapters/02_introduction/02_introduction}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/02_introduction/02_introduction OPEN_PDF=$(OPEN_PDF)
 
 3:
 	@echo "Building ONLY Objectives (chapter 03_objectives)..."
-	@echo '\includeonly{chapters/03_objectives/03_objectives}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/03_objectives/03_objectives OPEN_PDF=$(OPEN_PDF)
 
 4.1:
 	@echo "Building ONLY Chapter 1 (chapter 04_chapters/chapter1/chapter1)..."
-	@echo '\includeonly{chapters/04_chapters/chapter1/chapter1}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/04_chapters/chapter1/chapter1 OPEN_PDF=$(OPEN_PDF)
 
 4.2:
 	@echo "Building ONLY Chapter 2 (chapter 04_chapters/chapter2/chapter2)..."
-	@echo '\includeonly{chapters/04_chapters/chapter2/chapter2}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/04_chapters/chapter2/chapter2 OPEN_PDF=$(OPEN_PDF)
 
 4.3:
 	@echo "Building ONLY Chapter 3 (chapter 04_chapters/chapter3/chapter3)..."
-	@echo '\includeonly{chapters/04_chapters/chapter3/chapter3}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/04_chapters/chapter3/chapter3 OPEN_PDF=$(OPEN_PDF)
 
 5:
 	@echo "Building ONLY Discussion (chapter 05_discussion)..."
-	@echo '\includeonly{chapters/05_discussion/05_discussion}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/05_discussion/05_discussion OPEN_PDF=$(OPEN_PDF)
 
 6:
 	@echo "Building ONLY Conclusion (chapter 06_conclusion)..."
-	@echo '\includeonly{chapters/06_conclusion/06_conclusion}' > includeonly.tex
-	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" '\input{includeonly}\input{$(MAIN)}'
-	@rm -f includeonly.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/06_conclusion/06_conclusion OPEN_PDF=$(OPEN_PDF)
 
 # Draft mode - no figures, but full document with bibliography
 draft:
