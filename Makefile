@@ -25,7 +25,7 @@ watch:
 
 allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 	@echo "Combining reference files into allpapers.bib..."
-	python3 scripts/combine-references.py
+	.venv/bin/python scripts/combine-references.py
 
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
