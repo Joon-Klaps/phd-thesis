@@ -17,6 +17,7 @@ q.tex
 *.ilg
 *.nls
 *.pdf
+!chapters/02_introduction/image/*.pdf
 *.glo
 *.glg
 *.gls

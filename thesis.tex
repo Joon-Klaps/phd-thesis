@@ -105,6 +105,8 @@
 \usepackage{textcomp} % nice greek alphabet
 \usepackage{pifont}   % Dingbats
 \usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{amssymb,amsthm}
 \usepackage{amsmath}
 \usepackage[Bjarne]{fncychap}
@@ -115,7 +117,8 @@
 
 \usepackage{caption} % For figure caption font size control
 \usepackage{subcaption}
-\captionsetup[figure]{font=small,labelfont=small}
+\captionsetup[figure]{font=small,labelfont={small,bf}}
+\AtBeginEnvironment{tabular}{\footnotesize}
 
 \usepackage{graphicx}%
 \usepackage{pgffor}
