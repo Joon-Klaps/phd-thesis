@@ -57,6 +57,7 @@ ENTREZ_EMAIL = os.environ.get("ENTREZ_EMAIL")
 PUBMED_SEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 PUBMED_FETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 EUROPE_PMC_SEARCH_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+CROSSREF_WORKS_URL = "https://api.crossref.org/works"
 TOOL_NAME = "phd-thesis-pubmed-fetcher"
 USER_AGENT = f"{TOOL_NAME}/1.1 (+https://github.com/Joon-Klaps/phd-thesis)"
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/\S+$", re.IGNORECASE)
@@ -119,6 +120,10 @@ class ArticleRecord:
     year: str | None
     authors: list[str]
     lead_author_surname: str | None
+    volume: str | None = None
+    number: str | None = None
+    pages: str | None = None
+    publisher: str | None = None
 
 
 @dataclass(slots=True)
@@ -136,6 +141,7 @@ class BibState:
     pmids: set[str] = field(default_factory=set)
     pmcids: set[str] = field(default_factory=set)
     cached_pdf_names: set[str] = field(default_factory=set)
+    pmid_to_key: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -157,6 +163,7 @@ def _print_summary(
     failures: int,
     new_keys: list[str],
     combine_output: str,
+    existing_keys: list[str] | None = None,
 ) -> None:
     table = Table(show_header=False, box=None, padding=(0, 2))
     table.add_column("Label", style="bold")
@@ -178,6 +185,12 @@ def _print_summary(
         console.print("[bold]New entries added to library:[/bold]")
         for key in new_keys:
             console.print(f"  [cyan]•[/cyan] {key}")
+
+    if existing_keys:
+        console.print()
+        console.print("[bold]Already in library:[/bold]")
+        for key in existing_keys:
+            console.print(f"  [dim]•[/dim] {key}")
 
     if combine_output:
         console.print()
@@ -234,6 +247,12 @@ def _print_summary(
     is_flag=True,
     help="Print more progress details while resolving and downloading.",
 )
+@click.option(
+    "--reeval",
+    is_flag=True,
+    default=False,
+    help="Re-fetch PubMed metadata for all entries in manuscripts.bib and fill in missing fields (volume, number, pages, publisher).",
+)
 def main(
     queries: tuple[str, ...],
     batch: Path | None,
@@ -241,6 +260,7 @@ def main(
     output_dir: Path,
     timeout: float,
     verbose: bool,
+    reeval: bool,
 ) -> None:
     """Resolve publications from DOI, title, or local PDF, save PDF and Markdown, and update bibliography."""
     logging.basicConfig(
@@ -251,6 +271,29 @@ def main(
     )
     logging.getLogger("urllib3").setLevel(logging.WARNING)
     logging.getLogger("requests").setLevel(logging.WARNING)
+
+    session = build_session()
+
+    if reeval:
+        if queries or batch:
+            console.print("[red]Error:[/red] --reeval cannot be combined with queries or --batch.")
+            raise SystemExit(1)
+        patched = reeval_manuscripts_bib(session, email=ENTREZ_EMAIL, timeout=timeout)
+        if patched:
+            try:
+                combine_output = refresh_allpapers()
+                LOGGER.info("Updated %s", ALLPAPERS_PATH.relative_to(REPO_ROOT))
+                if combine_output:
+                    console.print(Panel(
+                        combine_output,
+                        title=f"[bold]{ALLPAPERS_PATH.relative_to(REPO_ROOT)}[/bold]",
+                        border_style="green",
+                        padding=(0, 1),
+                    ))
+            except RuntimeError as exc:
+                LOGGER.error("%s", exc)
+                raise SystemExit(1)
+        raise SystemExit(0)
 
     try:
         items = load_input_items(list(queries), batch, explicit_mode=mode)
@@ -264,7 +307,6 @@ def main(
 
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    session = build_session()
     bib_state = load_bib_state([ALLPAPERS_PATH, MANUSCRIPT_BIB_PATH])
     backfilled = backfill_processed_output_cache(output_dir, bib_state)
     if backfilled:
@@ -278,6 +320,7 @@ def main(
     citation_only = 0
     failures = 0
     new_keys: list[str] = []
+    existing_keys: list[str] = []
 
     for item in items:
         result = process_item(
@@ -296,7 +339,10 @@ def main(
         else:
             failures += 1
         if result.citation_key:
-            new_keys.append(result.citation_key)
+            if result.bib_added:
+                new_keys.append(result.citation_key)
+            else:
+                existing_keys.append(result.citation_key)
 
     # Always regenerate allpapers.bib so it stays in sync.
     combine_output = ""
@@ -307,7 +353,7 @@ def main(
         LOGGER.error("%s", exc)
         raise SystemExit(1)
 
-    _print_summary(len(items), full_successes, citation_only, failures, new_keys, combine_output)
+    _print_summary(len(items), full_successes, citation_only, failures, new_keys, combine_output, existing_keys)
     raise SystemExit(1 if failures else 0)
 
 
@@ -518,7 +564,7 @@ def unique_strings(values: list[str], *, normalizer=clean_text) -> list[str]:
         if marker in seen:
             continue
         seen.add(marker)
-        unique.append(normalized)
+        unique.append(value)
     return unique
 
 
@@ -620,6 +666,9 @@ def parse_pubmed_article(article: ET.Element) -> ArticleRecord | None:
     journal = clean_text(article.findtext("./MedlineCitation/Article/Journal/Title") or "") or None
     year = extract_publication_year(article)
     authors, lead_author_surname = extract_authors(article)
+    volume = clean_text(article.findtext("./MedlineCitation/Article/Journal/JournalIssue/Volume") or "") or None
+    number = clean_text(article.findtext("./MedlineCitation/Article/Journal/JournalIssue/Issue") or "") or None
+    pages = clean_text(article.findtext("./MedlineCitation/Article/Pagination/MedlinePgn") or "") or None
 
     return ArticleRecord(
         pmid=pmid,
@@ -631,6 +680,9 @@ def parse_pubmed_article(article: ET.Element) -> ArticleRecord | None:
         year=year,
         authors=authors,
         lead_author_surname=lead_author_surname,
+        volume=volume,
+        number=number,
+        pages=pages,
     )
 
 
@@ -1072,6 +1124,7 @@ def load_bib_state(paths: list[Path]) -> BibState:
                 state.dois.add(doi.lower())
             if pmid:
                 state.pmids.add(pmid)
+                state.pmid_to_key[pmid] = key
             if pmcid:
                 state.pmcids.add(pmcid.upper())
     return state
@@ -1123,6 +1176,10 @@ def render_bibtex_entry(record: ArticleRecord, citation_key: str) -> str:
         ("author", " and ".join(record.authors) if record.authors else None),
         ("journal", record.journal),
         ("year", record.year),
+        ("volume", record.volume),
+        ("number", record.number),
+        ("pages", record.pages),
+        ("publisher", record.publisher),
         ("doi", record.doi),
         ("pmid", record.pmid),
         ("pmcid", record.pmcid),
@@ -1135,6 +1192,139 @@ def render_bibtex_entry(record: ArticleRecord, citation_key: str) -> str:
         if value
     ]
     return "\n".join([f"@article{{{citation_key},", *rendered_fields, "}"])
+
+
+def fetch_crossref_publisher(
+    session: requests.Session,
+    doi: str,
+    *,
+    email: str | None,
+    timeout: float,
+) -> str | None:
+    params: dict[str, str] = {}
+    if email:
+        params["mailto"] = email
+    try:
+        response = get_with_retry(
+            session,
+            f"{CROSSREF_WORKS_URL}/{doi}",
+            params=params,
+            timeout=timeout,
+            attempts=2,
+        )
+        return response.json().get("message", {}).get("publisher") or None
+    except (requests.RequestException, ValueError):
+        return None
+
+
+def patch_missing_bib_fields(entry_text: str, record: ArticleRecord) -> tuple[str, list[str]]:
+    """Add fields present in record but absent in entry_text. Returns (updated_text, added_field_names)."""
+    candidates: list[tuple[str, str | None]] = [
+        ("volume", record.volume),
+        ("number", record.number),
+        ("pages", record.pages),
+        ("publisher", record.publisher),
+        ("journal", record.journal),
+        ("year", record.year),
+        ("doi", record.doi),
+        ("pmcid", record.pmcid),
+    ]
+
+    new_lines: list[str] = []
+    added: list[str] = []
+    for field_name, value in candidates:
+        if not value:
+            continue
+        if extract_simple_bib_field(entry_text, field_name):
+            continue
+        new_lines.append(f"  {field_name} = {{{bibtex_escape(value)}}},")
+        added.append(field_name)
+
+    if not new_lines:
+        return entry_text, []
+
+    rstripped = entry_text.rstrip()
+    close_pos = rstripped.rfind("}")
+    if close_pos == -1:
+        return entry_text, []
+
+    insertion = "\n".join(new_lines) + "\n"
+    updated = rstripped[:close_pos] + insertion + "}" + entry_text[len(rstripped):]
+    return updated, added
+
+
+def reeval_manuscripts_bib(
+    session: requests.Session,
+    *,
+    email: str | None,
+    timeout: float,
+) -> int:
+    """Re-fetch PubMed metadata for every PMID in manuscripts.bib and fill in missing fields.
+
+    Also queries Crossref for publisher when a DOI is available. Returns the number of
+    entries patched.
+    """
+    if not MANUSCRIPT_BIB_PATH.exists():
+        LOGGER.warning("manuscripts.bib not found; nothing to re-evaluate.")
+        return 0
+
+    content = MANUSCRIPT_BIB_PATH.read_text(encoding="utf-8", errors="replace")
+    entries = extract_bib_entries(content)
+    pmid_entries = [(key, text) for key, text in entries if extract_simple_bib_field(text, "pmid")]
+
+    if not pmid_entries:
+        LOGGER.info("No entries with PMID found in manuscripts.bib.")
+        return 0
+
+    LOGGER.info(
+        "Re-evaluating %d entries in %s",
+        len(pmid_entries),
+        MANUSCRIPT_BIB_PATH.relative_to(REPO_ROOT),
+    )
+    patched = 0
+
+    for key, entry_text in pmid_entries:
+        pmid = extract_simple_bib_field(entry_text, "pmid")
+        assert pmid
+
+        try:
+            records = fetch_pubmed_records(session, [pmid], email=email, timeout=timeout)
+        except (requests.RequestException, ET.ParseError) as exc:
+            LOGGER.warning("PubMed fetch failed for %s (PMID %s): %s", key, pmid, exc)
+            continue
+
+        if not records:
+            LOGGER.warning("PMID %s (%s) not found in PubMed", pmid, key)
+            continue
+
+        record = records[0]
+
+        # Fetch publisher via Crossref only when DOI is present and publisher is absent.
+        doi_for_crossref = record.doi or extract_simple_bib_field(entry_text, "doi")
+        if doi_for_crossref and not extract_simple_bib_field(entry_text, "publisher"):
+            record.publisher = fetch_crossref_publisher(session, doi_for_crossref, email=email, timeout=timeout)
+
+        updated_text, added_fields = patch_missing_bib_fields(entry_text, record)
+
+        if added_fields:
+            content = content.replace(entry_text, updated_text, 1)
+            LOGGER.info("Patched %s: added %s", key, ", ".join(added_fields))
+            patched += 1
+        else:
+            LOGGER.debug("Entry %s already complete", key)
+
+    if patched:
+        MANUSCRIPT_BIB_PATH.write_text(content, encoding="utf-8")
+        LOGGER.info(
+            "Updated %d/%d entries in %s",
+            patched,
+            len(pmid_entries),
+            MANUSCRIPT_BIB_PATH.relative_to(REPO_ROOT),
+        )
+    else:
+        LOGGER.info("All %d entries already complete; no changes made.", len(pmid_entries))
+
+    return patched
 
 
 def append_manuscript_bib_entry(record: ArticleRecord, bib_state: BibState) -> str | None:
@@ -1158,6 +1348,7 @@ def append_manuscript_bib_entry(record: ArticleRecord, bib_state: BibState) -> s
 
     bib_state.keys.add(citation_key)
     bib_state.pmids.add(record.pmid)
+    bib_state.pmid_to_key[record.pmid] = citation_key
     if record.doi:
         bib_state.dois.add(record.doi.lower())
     if record.pmcid:
@@ -1331,6 +1522,8 @@ def process_remote_query(
     # Add bib entry now — before we even try to get the PDF.
     citation_key = append_manuscript_bib_entry(record, bib_state)
     bib_added = citation_key is not None
+    if not bib_added:
+        citation_key = bib_state.pmid_to_key.get(record.pmid)
 
     def _citation_only_result(reason: str) -> ProcessResult:
         console.print(
@@ -1407,7 +1600,7 @@ def process_local_pdf(
     output_pdf_path = output_dir / item.path.name
     md_path = output_dir / f"{item.path.stem}.md"
     if normalize_filename_key(item.path.name) in bib_state.cached_pdf_names and md_path.exists():
-        LOGGER.info(
+        LOGGER.debug(
             "Skipping local PDF '%s': already indexed in %s",
             item.path.name,
             MANUSCRIPT_BIB_PATH.relative_to(REPO_ROOT),
@@ -1458,9 +1651,14 @@ def process_local_pdf(
             stacklevel=1,
         )
 
-    bib_added = append_manuscript_bib_entry(record, bib_state) if record else None
-    cache_processed_pdf_name(output_pdf_path.name, bib_state)
-    return ProcessResult(success=True, bib_added=bib_added is not None, citation_key=bib_added, pdf_downloaded=True)
+    new_key = append_manuscript_bib_entry(record, bib_state) if record else None
+    # Only mark as cached when we have bibliographic coverage (record found, either
+    # newly added or already present). A failed PubMed lookup leaves the PDF uncached
+    # so the next run retries the lookup.
+    if record is not None:
+        cache_processed_pdf_name(output_pdf_path.name, bib_state)
+    citation_key = new_key or (bib_state.pmid_to_key.get(record.pmid) if record else None)
+    return ProcessResult(success=True, bib_added=new_key is not None, citation_key=citation_key, pdf_downloaded=True)
 
 
 def process_item(
@@ -1473,7 +1671,7 @@ def process_item(
     bib_state: BibState,
 ) -> ProcessResult:
     label = item.source_label or item.raw_value
-    LOGGER.info("Processing %s", label)
+    LOGGER.debug("Processing %s", label)
 
     if item.mode == "pdf":
         return process_local_pdf(
