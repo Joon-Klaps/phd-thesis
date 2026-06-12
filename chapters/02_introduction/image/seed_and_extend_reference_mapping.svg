@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="100%"
+   viewBox="0 0 680 530"
+   role="img"
+   style=""
+   version="1.1"
+   id="svg313"
+   sodipodi:docname="seed_and_extend_reference_mapping.svg"
+   inkscape:version="1.2.1 (9c6d41e, 2022-07-14)"
+   inkscape:export-filename="seed_and_extend_reference_mapping.png"
+   inkscape:export-xdpi="350"
+   inkscape:export-ydpi="350"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <sodipodi:namedview
+     id="namedview315"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     showgrid="false"
+     inkscape:zoom="1.0246227"
+     inkscape:cx="349.39691"
+     inkscape:cy="335.73335"
+     inkscape:window-width="1720"
+     inkscape:window-height="1382"
+     inkscape:window-x="1720"
+     inkscape:window-y="30"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg313" />
+  <title
+     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     id="title182">Seed-and-extend read mapping against a single linear reference genome</title>
+  <desc
+     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     id="desc184">Three stages: seeding finds exact k-mer matches between a read and the reference, chaining keeps the collinear hits and discards an off-target hit, and banded dynamic programming extends between anchors with soft-clipped ends.</desc>
+  <defs
+     id="defs189">
+    <marker
+       id="arrow"
+       viewBox="0 0 7.4999398 9.5"
+       refX="8"
+       refY="5"
+       markerWidth="4.4999638"
+       markerHeight="5.6999998"
+       orient="auto-start-reverse"
+       preserveAspectRatio="xMidYMid">
+      <path
+         d="M 2,1 8,5 2,9"
+         fill="none"
+         stroke="context-stroke"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path186" />
+    </marker>
+    <marker
+       id="arrow-4"
+       viewBox="0 0 7.4999398 9.5"
+       refX="8"
+       refY="5"
+       markerWidth="4.4999638"
+       markerHeight="5.6999998"
+       orient="auto-start-reverse"
+       preserveAspectRatio="xMidYMid">
+      <path
+         d="M 2,1 8,5 2,9"
+         fill="none"
+         stroke="context-stroke"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path186-8" />
+    </marker>
+    <marker
+       id="arrow-4-5"
+       viewBox="0 0 7.4999398 9.5"
+       refX="8"
+       refY="5"
+       markerWidth="4.4999638"
+       markerHeight="5.6999998"
+       orient="auto-start-reverse"
+       preserveAspectRatio="xMidYMid">
+      <path
+         d="M 2,1 8,5 2,9"
+         fill="none"
+         stroke="context-stroke"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path186-8-9" />
+    </marker>
+    <marker
+       id="arrow-5"
+       viewBox="0 0 7.4999398 9.5"
+       refX="8"
+       refY="5"
+       markerWidth="4.4999638"
+       markerHeight="5.6999998"
+       orient="auto-start-reverse"
+       preserveAspectRatio="xMidYMid">
+      <path
+         d="M 2,1 8,5 2,9"
+         fill="none"
+         stroke="context-stroke"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path186-3" />
+    </marker>
+    <marker
+       id="arrow-4-3"
+       viewBox="0 0 7.4999398 9.5"
+       refX="8"
+       refY="5"
+       markerWidth="4.4999638"
+       markerHeight="5.6999998"
+       orient="auto-start-reverse"
+       preserveAspectRatio="xMidYMid">
+      <path
+         d="M 2,1 8,5 2,9"
+         fill="none"
+         stroke="context-stroke"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path186-8-97" />
+    </marker>
+    <marker
+       id="arrow-7"
+       viewBox="0 0 7.4999398 9.5"
+       refX="8"
+       refY="5"
+       markerWidth="4.4999638"
+       markerHeight="5.6999998"
+       orient="auto-start-reverse"
+       preserveAspectRatio="xMidYMid">
+      <path
+         d="M 2,1 8,5 2,9"
+         fill="none"
+         stroke="context-stroke"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path186-9" />
+    </marker>
+  </defs>
+  <polygon
+     points="520,430 360,430 318,384 492,384 "
+     fill="#EF9F27"
+     opacity="0.18"
+     stroke="#BA7517"
+     stroke-width="0.5"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:0.18;fill:#999999;stroke:#666666;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     id="polygon277"
+     transform="matrix(1.1326515,0,0,0.99900982,-58.362552,0.40300234)" />
+  <rect
+     x="299.97693"
+     y="363.74493"
+     width="199.73898"
+     height="20.446671"
+     rx="3"
+     stroke-width="0.5"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#e1c72f;fill-opacity:1;stroke:#e1922f;stroke-width:0.505223px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:0"
+     id="rect227-2"
+     ry="3" />
+  <text
+     x="50"
+     y="48"
+     style="color:#ffffff;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:14px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;-inkscape-font-specification:'Anthropic Sans, -apple-system, system-ui, Segoe UI, sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text191"
+     dx="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.76187009">1 Seeding — exact matches (FM-index or minimizers)</text>
+  <text
+     x="294.7359"
+     y="78.467773"
+     text-anchor="end"
+     style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:end;opacity:1;fill:#1a1a1a;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text193">read</text>
+  <rect
+     x="300"
+     y="64"
+     width="200"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="fill:#1f6fb2;stroke:#15517f;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect195" />
+  <rect
+     x="320"
+     y="64"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect197" />
+  <rect
+     x="386"
+     y="64"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect199" />
+  <rect
+     x="452"
+     y="64"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect201" />
+  <rect
+     x="424"
+     y="64"
+     width="20"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#bc3b3b;stroke:#8e2d2d;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect203" />
+  <rect
+     x="60"
+     y="130"
+     width="560"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="fill:#808080;stroke:#4a4945;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect205" />
+  <rect
+     x="360"
+     y="130"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect207" />
+  <rect
+     x="426"
+     y="130"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect209" />
+  <rect
+     x="492"
+     y="130"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect211" />
+  <rect
+     x="120"
+     y="130"
+     width="20"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#bc3b3b;stroke:#8e2d2d;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect213" />
+  <text
+     x="61.617222"
+     y="166"
+     style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text215">reference</text>
+  <line
+     x1="334"
+     y1="84"
+     x2="374"
+     y2="130"
+     stroke="#1D9E75"
+     stroke-width="1"
+     stroke-dasharray="3 3"
+     fill="none"
+     style="fill:none;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1px;stroke-dasharray:3px, 3px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1"
+     id="line217" />
+  <line
+     x1="400"
+     y1="84"
+     x2="440"
+     y2="130"
+     stroke="#1D9E75"
+     stroke-width="1"
+     stroke-dasharray="3 3"
+     fill="none"
+     style="fill:none;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1px;stroke-dasharray:3px, 3px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1"
+     id="line219" />
+  <line
+     x1="466"
+     y1="84"
+     x2="506"
+     y2="130"
+     stroke="#1D9E75"
+     stroke-width="1"
+     stroke-dasharray="3 3"
+     fill="none"
+     style="fill:none;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1px;stroke-dasharray:3px, 3px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1"
+     id="line221" />
+  <line
+     x1="434"
+     y1="84"
+     x2="130"
+     y2="130"
+     stroke="#E24B4A"
+     stroke-width="1"
+     stroke-dasharray="3 3"
+     fill="none"
+     style="fill:none;stroke:rgb(226, 75, 74);color:rgb(255, 255, 255);stroke-width:1px;stroke-dasharray:3px, 3px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     id="line223" />
+  <text
+     x="50"
+     y="198"
+     style="color:#ffffff;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:14px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;-inkscape-font-specification:'Anthropic Sans, -apple-system, system-ui, Segoe UI, sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text225">2 Resolving hits</text>
+  <rect
+     x="300"
+     y="214"
+     width="200"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="fill:#1f6fb2;stroke:#15517f;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect227" />
+  <rect
+     x="320"
+     y="214"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect229" />
+  <rect
+     x="386"
+     y="214"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect231" />
+  <rect
+     x="452"
+     y="214"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect233" />
+  <rect
+     x="424"
+     y="214"
+     width="20"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     opacity="0.3"
+     style="fill:#bc3b3b;stroke:#8e2d2d;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:0.50730994;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect235" />
+  <rect
+     x="60"
+     y="280"
+     width="560"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="fill:#808080;stroke:#4a4945;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect237" />
+  <rect
+     x="360"
+     y="280"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect239" />
+  <rect
+     x="426"
+     y="280"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect241" />
+  <rect
+     x="492"
+     y="280"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect243" />
+  <line
+     x1="334"
+     y1="234"
+     x2="374"
+     y2="280"
+     stroke="#1D9E75"
+     stroke-width="1.6"
+     fill="none"
+     style="fill:#ffffff;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1.6px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="line247" />
+  <line
+     x1="400"
+     y1="234"
+     x2="440"
+     y2="280"
+     stroke="#1D9E75"
+     stroke-width="1.6"
+     fill="none"
+     style="fill:#ffffff;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1.6px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="line249" />
+  <line
+     x1="466"
+     y1="234"
+     x2="506"
+     y2="280"
+     stroke="#1D9E75"
+     stroke-width="1.6"
+     fill="none"
+     style="fill:#ffffff;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1.6px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="line251" />
+  <line
+     x1="434"
+     y1="234"
+     x2="130"
+     y2="280"
+     stroke="#E24B4A"
+     stroke-width="1"
+     stroke-dasharray="3 3"
+     fill="none"
+     opacity="0.45"
+     style="fill:none;stroke:rgb(226, 75, 74);color:rgb(255, 255, 255);stroke-width:1px;stroke-dasharray:3px, 3px;stroke-linecap:butt;stroke-linejoin:miter;opacity:0.45;font-family:&quot;Anthropic Sans&quot;, -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     id="line253" />
+  <line
+     x1="276"
+     y1="251"
+     x2="288"
+     y2="263"
+     stroke="#E24B4A"
+     stroke-width="1.6"
+     fill="none"
+     style="fill:none;stroke:rgb(226, 75, 74);color:rgb(255, 255, 255);stroke-width:1.6px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     id="line255" />
+  <line
+     x1="288"
+     y1="251"
+     x2="276"
+     y2="263"
+     stroke="#E24B4A"
+     stroke-width="1.6"
+     fill="none"
+     style="fill:none;stroke:rgb(226, 75, 74);color:rgb(255, 255, 255);stroke-width:1.6px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, &quot;system-ui&quot;, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     id="line257" />
+  <text
+     x="50"
+     y="348"
+     style="color:#ffffff;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:14px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;-inkscape-font-specification:'Anthropic Sans, -apple-system, system-ui, Segoe UI, sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text259">3 Extension</text>
+  <rect
+     x="60"
+     y="430"
+     width="560"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="fill:#808080;stroke:#4a4945;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect279" />
+  <line
+     x1="334"
+     y1="384"
+     x2="374"
+     y2="430"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="fill:#ffffff;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1.4px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="line287" />
+  <line
+     x1="400"
+     y1="384"
+     x2="440"
+     y2="430"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="fill:#ffffff;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1.4px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="line289" />
+  <line
+     x1="466"
+     y1="384"
+     x2="506"
+     y2="430"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="fill:#ffffff;stroke:#0e8a6b;color:rgb(255, 255, 255);stroke-width:1.4px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="line291" />
+  <text
+     x="267.78278"
+     y="228.46777"
+     style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text295-9">read</text>
+  <text
+     x="267.78278"
+     y="378.4866"
+     style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text295-0">read</text>
+  <g
+     id="g27022">
+    <g
+       id="g26895">
+      <rect
+         x="184.69727"
+         y="486"
+         width="14"
+         height="14"
+         rx="2"
+         stroke-width="0.5"
+         style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#0e8a6b;stroke:#0a6450;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1"
+         id="rect301"
+         ry="2" />
+      <text
+         x="204.69727"
+         y="497"
+         style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+         id="text303">seed</text>
+    </g>
+    <g
+       id="g26935"
+       transform="translate(4.9179687)">
+      <rect
+         x="264.69727"
+         y="486"
+         width="14"
+         height="14"
+         rx="2"
+         stroke-width="0.5"
+         style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#e1c72f;fill-opacity:1;stroke:#e1922f;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:0"
+         id="rect305"
+         ry="2" />
+      <text
+         x="284.69727"
+         y="497"
+         style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+         id="text307">extension</text>
+    </g>
+    <g
+       id="g26975">
+      <rect
+         x="384.69727"
+         y="486"
+         width="14"
+         height="14"
+         rx="2"
+         stroke-width="0.5"
+         style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#bc3b3b;stroke:#8e2d2d;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;fill-opacity:1;stroke-opacity:1"
+         id="rect309"
+         ry="2" />
+      <text
+         x="404.69727"
+         y="497"
+         style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+         id="text311">off-target / clip</text>
+    </g>
+  </g>
+  <text
+     x="61.617222"
+     y="467.1398"
+     style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text299-0">reference</text>
+  <text
+     x="61.617222"
+     y="314.49725"
+     style="color:#ffffff;font-weight:400;font-size:12px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="text299-3">reference</text>
+  <rect
+     x="120"
+     y="280"
+     width="20"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     opacity="0.3"
+     style="fill:#bc3b3b;stroke:#8e2d2d;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:0.50350631;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     id="rect245" />
+  <line
+     x1="366.04132"
+     y1="374.17328"
+     x2="347.94321"
+     y2="374.20709"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1.00943;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#arrow)"
+     id="line287-7" />
+  <line
+     x1="367.5983"
+     y1="374.17328"
+     x2="385.69641"
+     y2="374.20709"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1.00943;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#arrow-4)"
+     id="line287-7-7" />
+  <line
+     x1="431.54633"
+     y1="374.17328"
+     x2="413.44821"
+     y2="374.20709"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1.00943;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#arrow-5)"
+     id="line287-7-2" />
+  <line
+     x1="435.1033"
+     y1="374.17328"
+     x2="453.20142"
+     y2="374.20709"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1.00943;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#arrow-4-5)"
+     id="line287-7-7-7" />
+  <line
+     x1="302.0434"
+     y1="374.17328"
+     x2="320.14154"
+     y2="374.20709"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1.00943;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#arrow-4-3)"
+     id="line287-7-7-3" />
+  <line
+     x1="498.11783"
+     y1="374.17328"
+     x2="480.01971"
+     y2="374.20709"
+     stroke="#1D9E75"
+     stroke-width="1.4"
+     fill="none"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1.00943;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#arrow-7)"
+     id="line287-7-5" />
+  <rect
+     x="320"
+     y="364"
+     width="28"
+     height="20"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect263" />
+  <rect
+     x="386"
+     y="364"
+     width="28"
+     height="20"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect267" />
+  <rect
+     x="452"
+     y="364"
+     width="28"
+     height="20"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect271" />
+  <rect
+     x="360"
+     y="430"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect281" />
+  <rect
+     x="426"
+     y="430"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect283" />
+  <rect
+     x="492"
+     y="430"
+     width="28"
+     height="20"
+     rx="2"
+     stroke-width="0.5"
+     style="fill:#0e8a6b;stroke:#0a6450;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;stroke-opacity:1;fill-opacity:1"
+     id="rect285" />
+  <metadata
+     id="metadata24741">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Seed-and-extend read mapping against a single linear reference genome</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>
