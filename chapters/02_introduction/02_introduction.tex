@@ -5,7 +5,7 @@
 %% SECTION 1: LASSA FEVER — BURDEN, HOST, AND VIRUS BIOLOGY
 %% (Disease burden -> Reservoir/spillover -> Environment ->
 %%  LASV genome organisation and replication.)
-%% NB: clinical data infrastructure moved to the Chapter 1 bridge (3.5).
+%% NB: clinical data infrastructure moved to the Chapter 3 bridge (3.5).
 %% ============================================================
 
 \section{Lassa fever: burden, host, and virus biology}
@@ -256,7 +256,7 @@ Beyond its geographic bias, the public record also lags in time. Over the past d
 
 Both geographic and temporal gaps are narrowing as sequencing moves closer to where the virus circulates. The diagnostic infrastructure built for COVID-19 across Africa turned a long-standing bottleneck into rapidly growing local capacity. The Africa Pathogen Genomics Initiative, launched by Africa CDC in 2020, raised the number of African countries with national sequencing capacity from 7 in 2019 to 40 in 2024 and trained more than 1,000 specialists \citep{Mboowa2024-africa-era-pathogen-genomics}. Capacity alone does not deliver surveillance: of 39 public health laboratories assessed, only 33\% had the data infrastructure to process and archive sequencing output at scale \citep{Mboowa2024-africa-era-pathogen-genomics}.
 
-These constraints were apparent in Guinea. Despite high human exposure \citep{Kerneis2009-lasv-seroprevalence, Marien2025-lasv-hotspot}, only four near-complete human LASV genomes from the country (eight genome segments) were available before the study discussed in Chapter 3: a single sporadic fatal case from Kissidougou \citep{Magassouba2020-lasv-guinea-2019} and a handful of Guinean sequences in a Liberia-focused study \citep{Wiley2019-lasv-liberia}. That sparse record constrains inference on within-country viral diversity and cross-border exchange with Sierra Leone and Liberia. Chapter 3 raises the number of near-complete Guinean isolates roughly fivefold, to around twenty, and discusses the phylogeographic dynamics within the Mano River Union.
+These constraints were apparent in Guinea. Despite high human exposure \citep{Kerneis2009-lasv-seroprevalence, Marien2025-lasv-hotspot}, only four near-complete human LASV genomes from the country (eight genome segments) were available before the study discussed in Chapter 5: a single sporadic fatal case from Kissidougou \citep{Magassouba2020-lasv-guinea-2019} and a handful of Guinean sequences in a Liberia-focused study \citep{Wiley2019-lasv-liberia}. That sparse record constrains inference on within-country viral diversity and cross-border exchange with Sierra Leone and Liberia. Chapter 5 raises the number of near-complete Guinean isolates roughly fivefold, to around twenty, and discusses the phylogeographic dynamics within the Mano River Union.
 
 %% ============================================================
 %% SECTION 3: RECONSTRUCTING LASV GENOMES FROM METAGENOMIC SEQUENCING
@@ -346,40 +346,143 @@ Instead of indexing every position, minimap2 reduces the reference to a sparse s
 
 However, reference mapping shares one limit, and for a virus as variable as LASV it is decisive. Because they seed on exact matches, a read can be placed only where it still closely resembles the reference: each substitution between the two breaks the seeds that would span it and leaves that stretch of read unanchored. LASV lineages diverge by up to 32\% on the L segment and 25\% on S \citep{Andersen2015-clinical-sequencing-uncovers-origins}, far beyond what any single reference can accurately map, so a reference-mapped consensus would miss too much of the genome to trust. The genome then has to be built from the reads themselves.
 
-\subsection{De novo assembly: \textit{k}-mers, de Bruijn graphs, and the LASV bottleneck}
+\subsection{De novo assembly \& resolving de Bruijn graphs for LASV}
 
-\textit{De novo} assembly builds contigs directly from the overlaps between reads, with no reference. It tolerates high divergence and can recover previously unknown viruses, or detect reassortant segment combinations that reference mapping would miss by construction. Its weakness mirrors mapping's: where mapping fails on divergence, assembly fails on low coverage, because sparse reads share few overlaps and the contigs stay short. For a variable, segmented virus like LASV neither strategy alone suffices, and the workable route combines them, assembling what the reads support and using the closest available reference only to bridge what they do not.
+Where reference mapping breaks on divergence, \textit{de novo} assembly answers by throwing the reference away: it reconstructs the genome from the overlaps between reads alone. That independence is also the catch. With no reference to fall back on, an assembly is only as good as the reads beneath it, and where coverage thins the reads share too few overlaps to bridge the gap, leaving short contigs instead of a complete genome. Three assemblers are in common use for viral metagenomics: SPAdes \citep{Bankevich2012-spades-new-genome-assembly}, MEGAHIT \citep{Li2015-megahit-ultra-fast-single}, and Trinity \citep{Grabherr2011-ef}. All three represent the reads as a de Bruijn graph \citep{Pevzner2001-eulerian-path-approach-dna,Compeau2011-how-apply-de-bruijn}, though Trinity reaches one only after a greedy pre-assembly step. Other approaches exist, for instance the overlap graph used by dedicated quasispecies assemblers \citep{Baaijens2017-hw}, but they are not part of the nf-core/viralmetagenome pipeline (Chapter 4) and are not discussed here.
 
-The LASV L segment illustrates the \textit{de novo} assembly problem in concrete terms. In seven clinical LASV-positive metagenomes benchmarked in Chapter 2, the S segment consistently achieved sequencing depths that allowed \textit{de novo} assembly of a near-complete genome; the L segment was sequenced at substantially lower depth in the same samples, and \textit{de novo} assembly alone produced shorter, incomplete contigs. Reference-assisted scaffolding (using the most closely related database sequence to bridge assembly gaps) was essential to recover a complete L segment consensus, whereas for S the choice of scaffolding reference had negligible effect on consensus accuracy. This S/L coverage asymmetry was first noted by \citet{Kafetzopoulou2019-lassa-metagenomics} in the 2018 outbreak data and is confirmed by the benchmarking in Chapter 2.
+Short-read assemblers extract every overlapping $k$-mer from every read and construct a de Bruijn graph \citep{Pevzner2001-eulerian-path-approach-dna,Compeau2011-how-apply-de-bruijn}: each unique $(k{-}1)$-mer becomes a node, and each $k$-mer a directed edge from its left $(k{-}1)$-mer to its right $(k{-}1)$-mer. Because consecutive $k$-mers in a read share a $(k{-}1)$-base overlap, each read traces a walk through consecutive edges. In the idealized case of error-free reads that cover every $k$-mer, reconstruction reduces to finding an Eulerian path through the graph, a walk whose node sequence spells out a genome consistent with the reads \citep{Pevzner2001-eulerian-path-approach-dna,Compeau2011-how-apply-de-bruijn}. Such a path can be found in polynomial time (depending on the number of edges), which is what makes de Bruijn graphs attractive, but it assumes more than real data provides. Figure~\ref{fig:debruijn} works the string \texttt{a\_long\_long\_phd} through at $k=4$: the repeated word \texttt{long} collapses its two copies onto the same three edges, so the tandem repeat surfaces as a single loop, while a single-base error in one read misreads the first \texttt{long} as \texttt{lang}, opening a thin parallel path (a bubble).
 
-That fragmentation is built into the assembly algorithm. Short-read assemblers extract every overlapping $k$-mer from every read and construct a de Bruijn graph \citep{Pevzner2001-eulerian-path-approach-dna,Compeau2011-how-apply-de-bruijn}: each unique $(k{-}1)$-mer becomes a node, and each $k$-mer becomes a directed edge from its left $(k{-}1)$-mer to its right $(k{-}1)$-mer. Because consecutive $k$-mers in any read share a $(k{-}1)$-base overlap, each read traces a walk through consecutive edges of the graph, and reconstructing the underlying genome reduces to finding an Eulerian path: a walk that traverses every edge exactly once \citep{Pevzner2001-eulerian-path-approach-dna}. Figure~\ref{fig:debruijn} illustrates this for the sequence \texttt{ATGCATG} with $k=3$: five 3-mers become five directed edges over four 2-mer nodes, and the repeat ATG produces a double edge between nodes AT and TG; the Eulerian path recovers the original sequence by traversing that double edge on two separate occasions, once for each copy of the repeat \citep{Compeau2011-how-apply-de-bruijn}. At adequate read coverage, every $k$-mer in the genome appears as an edge and the Eulerian path is recoverable in polynomial time. At low coverage, some $k$-mers are absent: reads are too sparse to generate every overlapping $k$-mer, missing edges break the graph into disconnected subgraphs, and the assembler produces short contigs.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  ->,
   >=Stealth,
-  node distance=3.0cm,
-  every state/.style={draw, circle, minimum size=1.3cm, font=\small\ttfamily\bfseries},
-  bend angle=30
+  kmer/.style={draw, circle, minimum size=0.92cm, inner sep=0pt, font=\scriptsize\ttfamily\bfseries},
+  errk/.style={draw, dashed, fill=black!6, circle, minimum size=0.92cm, inner sep=0pt, font=\scriptsize\ttfamily\bfseries},
+  cov2/.style={->, line width=2.1pt},
+  cov1/.style={->, line width=0.9pt},
+  errl/.style={->, line width=0.9pt, dashed, draw=black!55}
 ]
-  \node[state] (AT) {\texttt{AT}};
-  \node[state] (TG) [right=of AT] {\texttt{TG}};
-  \node[state] (GC) [below=of TG] {\texttt{GC}};
-  \node[state] (CA) [below=of AT] {\texttt{CA}};
-  \draw (AT) edge[bend left=25] node[above, font=\small\ttfamily] {ATG} (TG);
-  \draw (AT) edge[bend right=25] node[below, font=\small\ttfamily] {ATG} (TG);
-  \draw (TG) edge node[right, font=\small\ttfamily] {TGC} (GC);
-  \draw (GC) edge node[below, font=\small\ttfamily] {GCA} (CA);
-  \draw (CA) edge node[left, font=\small\ttfamily] {CAT} (AT);
+% header: sequence and 4-mers
+\node[align=left, font=\ttfamily\scriptsize, anchor=west] at (-0.6,4.4) {%
+sequence:\ \ a\_long\_long\_phd\\[2pt]
+4-mers ($k{=}4$):\ \ a\_lo\ \ \_lon\ \ long\ \ ong\_\ \ ng\_l\ \ g\_lo\ \ \_lon\ \ long\ \ ong\_\ \ ng\_p\ \ g\_ph\ \ \_phd\\[2pt]
+\texttt{long} recurs (its three 4-mers collapse to one loop); one read misreads it as \texttt{lang} (a bubble)%
+};
+% main nodes (3-mers)
+\node[kmer] (al)  at (0,0)       {a\_l};
+\node[kmer] (lo)  at (2,0)       {\_lo};
+\node[kmer] (lon) at (3.3,1.7)   {lon};
+\node[kmer] (ong) at (5.1,2.3)   {ong};
+\node[kmer] (ng)  at (6.5,0.9)   {ng\_};
+\node[kmer] (gl)  at (4.6,-1.3)  {g\_l};
+\node[kmer] (gp)  at (8.4,0.6)   {g\_p};
+\node[kmer] (ph)  at (9.7,-0.4)  {\_ph};
+\node[kmer] (phd) at (11.0,-0.4) {phd};
+% error (bubble) nodes
+\node[errk] (la)  at (2.0,-3.0)  {\_la};
+\node[errk] (lan) at (3.8,-3.3)  {lan};
+\node[errk] (ang) at (5.6,-3.0)  {ang};
+% entry (single coverage)
+\draw[cov1] (al) -- (lo) node[midway,above,font=\tiny\ttfamily]{a\_lo};
+% loop forward edges (the repeat, traversed twice, thick)
+\draw[cov2] (lo)  -- (lon) node[midway,above left,font=\tiny\ttfamily]{\_lon};
+\draw[cov2] (lon) -- (ong) node[midway,above,font=\tiny\ttfamily]{long};
+\draw[cov2] (ong) -- (ng)  node[midway,above right,font=\tiny\ttfamily]{ong\_};
+% back-path (two hops, single coverage)
+\draw[cov1] (ng) -- (gl) node[midway,right,font=\tiny\ttfamily]{ng\_l};
+\draw[cov1] (gl) to[bend right=15] (lo);
+\node[font=\tiny\ttfamily] at (3.2,-1.18) {g\_lo};
+% exit (single coverage)
+\draw[cov1] (ng) -- (gp) node[midway,above left,font=\tiny\ttfamily]{ng\_p};
+\draw[cov1] (gp) -- (ph) node[midway,right,font=\tiny\ttfamily]{g\_ph};
+\draw[cov1] (ph) -- (phd) node[midway,above,font=\tiny\ttfamily]{\_phd};
+% error bubble (one read, dashed, low coverage)
+\draw[errl] (al)  -- (la)  node[midway,left,font=\tiny\ttfamily]{a\_la};
+\draw[errl] (la)  -- (lan) node[midway,below,font=\tiny\ttfamily]{\_lan};
+\draw[errl] (lan) -- (ang) node[midway,below,font=\tiny\ttfamily]{lang};
+\draw[errl] (ang) -- (ng)  node[midway,right,font=\tiny\ttfamily]{ang\_};
+% annotations
+\node[font=\scriptsize\bfseries, anchor=south] at (al.north) {start};
+\node[font=\scriptsize\bfseries, anchor=west]  at (phd.east) {end};
+\node[align=center, font=\scriptsize] at (7.4,2.4) {tandem repeat \texttt{long}};
+\node[align=center, font=\scriptsize] at (3.8,-4.3) {sequencing error, small bubble};
 \end{tikzpicture}
-\caption{De~Bruijn graph for the sequence \texttt{ATGCATG} with $k = 3$. Each node is a $(k{-}1)$-mer (2-mer); each directed edge is a $k$-mer (3-mer). The repeat ATG occurs twice in \texttt{ATGCATG}, producing a double edge between nodes AT and TG. An Eulerian path traverses every edge exactly once: AT$\to$TG$\to$GC$\to$CA$\to$AT$\to$TG spells \texttt{ATGCATG}. When read coverage is insufficient, some $k$-mers are absent from the graph; the Eulerian path breaks into disconnected components and the assembler produces short contigs rather than a complete sequence.}
+\caption{\textbf{From reads to a de~Bruijn graph: a repeat becomes a loop, a sequencing error a bubble.} The string \texttt{a\_long\_long\_phd} is broken into 4-mers ($k=4$); each distinct 3-mer is a node and each 4-mer a directed edge from its left to its right 3-mer. The tandem repeat \texttt{long} writes the same three 4-mers twice, so its two copies collapse onto one set of edges (thick, traversed twice; edge thickness shows coverage) that the Eulerian path from \texttt{a\_l} to \texttt{phd} must enter, circle once, and leave by the two-hop back-path \texttt{ng\_}$\to$\texttt{g\_l}$\to$\texttt{\_lo}. A single-base error in one read misreads the first \texttt{long} as \texttt{lang}; carried by that read alone, it opens a thin, low-coverage parallel path (dashed) that leaves \texttt{a\_l} and rejoins at \texttt{ng\_}, the bubble an assembler must either pop or keep as a variant. Unlike a fully circular graph the path keeps a distinct start and end, but the loop is ambiguous on short reads alone: read depth, or a read spanning the whole repeat, is needed to fix how many times it is traversed. Where coverage thins until a 4-mer is never observed, its edge drops out and the path breaks into shorter contigs.}
 \label{fig:debruijn}
 \end{figure}
 
-The choice of $k$ governs a tradeoff between sensitivity and specificity. Small $k$ increases graph connectivity, as more read pairs share a $(k{-}1)$-base overlap, but also increases the risk that the same $k$-mer appears at multiple unrelated genomic positions, creating spurious edges. Large $k$ reduces this ambiguity but requires higher coverage for each $k$-mer to appear at all. SPAdes addresses this by iterating assembly passes at increasing values of $k$, using contigs from each pass as additional long-read input for the next, progressively resolving ambiguities as the effective read length increases \citep{Bankevich2012-spades-new-genome-assembly}. RNA viral assembly adds complications absent from DNA assembly: uneven transcript coverage from secondary structure and polymerase processivity distorts $k$-mer abundances, and within-host quasispecies diversity generates graph bubbles that are indistinguishable from sequencing errors without additional evidence \citep{Meleshko2021-gb}. Reverse-transcription artefacts introduce a further bias in $k$-mer frequencies \citep{Meleshko2021-gb}. The RNAviral mode of SPAdes incorporates graph-cleaning heuristics tuned for these properties \citep{Meleshko2021-gb}. MEGAHIT uses a succinct de Bruijn graph representation to reduce memory requirements for large metagenomic datasets \citep{Li2016-sd}; Trinity enumerates alternative traversals through branching paths, improving sensitivity for low-abundance transcripts at higher computational cost \citep{Grabherr2011-ef}. Running multiple assemblers on the same dataset and pooling their contigs exploits their complementary failure modes: where one assembler's graph breaks, another's may remain connected.
+The \texttt{long} loop already breaks the idealized story. The graph alone cannot say whether to traverse it once, twice, or more, because the reads never record how many times a repeat occurs, only an estimate can be made based on its coverage \citep{Kingsford2010-assembly-complexity-prokaryotic-genomes,Compeau2015-ck}. A read, or a read-pair, long enough to span the repeat settles the count directly, which is why long-read and paired-end data resolve repeats that short reads alone leave ambiguous \citep{Kingsford2010-assembly-complexity-prokaryotic-genomes}. Coverage is never perfect either. Where sequencing depth runs thin, some $k$-mers are never observed, and a missing $k$-mer means a missing edge that splits the graph into separate graphs. Sequencing errors with a miscalled base creates $k$-mers that were never actually in the genome, which show up as dead-end tips or as bubbles like the one in Figure~\ref{fig:debruijn} \citep{Compeau2015-ck}. In these situations no single Eulerian path spans the whole graph, so the assembler does not try for one. It follows each unambiguous stretch until the graph branches, emits that stretch as a contig, and stops. Each contig is the result of a maximal non-branching path. Even error-free reads at perfect coverage still break into contigs wherever a recurring k-mer branches the graph \citep{Compeau2015-ck,Kingsford2010-assembly-complexity-prokaryotic-genomes}. How far those contigs extend depends on two levers the assembler controls: the size of $k$, and how aggressively it cleans the graph before the contigs are read off.
 
-For LASV, segment independence adds a further constraint. The S and L segments cannot share $k$-mers across the segment boundary: they evolve independently and carry distinct terminal sequences. Assembly must proceed separately for each, and any misassignment of reads to the wrong segment produces chimeric contigs. When the L segment graph is sparse, as in the Chapter 2 samples, the only path to a complete L genome runs through reference-assisted scaffolding: the \textit{de novo} contigs identify the genomic region and anchoring points, the most similar available database sequence fills the uncovered positions, and iterative remapping and consensus calling then correct the scaffold to match the sequenced sample. Consensus calling is the step that turns a pile of aligned reads into a single sequence: at each position the base supported by most high-quality reads is taken, positions whose depth falls below a threshold are masked as ambiguous rather than guessed, and the remap-and-recall loop repeats until the consensus stops changing. Variants sitting below the consensus level, the within-host diversity of the sample, can be retained separately rather than collapsed into it. This three-step hybrid strategy is the computational core of the genome reconstruction workflow.
+The first lever is $k$. Its size sets a tradeoff between sensitivity and specificity \citep{Chikhi2014-informed-automated-k-mer}: a small $k$ raises connectivity, since more reads share a $(k{-}1)$-base overlap, but lets the same $k$-mer recur at unrelated positions and invites spurious edges, whereas a large $k$ reduces those recurrences yet needs higher depth for every $k$-mer to appear and more readily carries a sequencing error \citep{Chikhi2014-informed-automated-k-mer}. No single $k$ serves both ends, so assemblers sweep a range from small to large rather than commit to one.
+
+The second lever is graph cleaning, which rests on a few standard moves (Figure~\ref{fig:cleaning}): trimming dead-ends, popping bubbles, and cutting low-coverage edges that fall far below their neighbours. For a variable virus like Lassa, the move that matters most is what to do with a bubble \citep{Meleshko2021-gb}. The choice is whether to collapse its two sides into a single consensus or to keep both as alternatives, since one side may be a sequencing error and the other a real co-circulating variant. The three assemblers build and prune their graphs by different policies, and what is noise in one assembler can be a signal in another.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  seg/.style={draw, circle, minimum size=0.7cm, inner sep=0pt, font=\scriptsize\ttfamily},
+  bad/.style={draw, dashed, circle, fill=black!6, minimum size=0.7cm, inner sep=0pt, font=\scriptsize\ttfamily},
+  keep/.style={->, line width=1.8pt},
+  weak/.style={->, line width=0.7pt, dashed, draw=black!55},
+  ttl/.style={font=\small\bfseries},
+  note/.style={font=\scriptsize, align=center},
+  cut/.style={font=\footnotesize\bfseries, draw=black!60, circle, inner sep=0.6pt, fill=white}
+]
+% (a) trim dead-ends
+\begin{scope}[xshift=0cm]
+  \node[ttl] at (1.3,2.0) {(A) trim dead-ends};
+  \node[seg] (a1) at (0,0)      {ACG};
+  \node[seg] (a2) at (1.4,0)    {CGT};
+  \node[seg] (a3) at (2.8,0)    {GTA};
+  \node[bad] (at) at (2.1,1.15) {GTT};
+  \draw[keep] (a1)--(a2);
+  \draw[keep] (a2)--(a3);
+  \draw[weak] (a2)--(at);
+  \node[cut] at (1.82,0.68) {$\times$};
+  \node[note] at (1.4,-1.05) {an end error makes a\\ short dead-end branch};
+\end{scope}
+% (b) pop bubbles
+\begin{scope}[xshift=4.6cm]
+  \node[ttl] at (2.4,2.0) {(B) pop bubbles};
+  \node[seg] (b0) at (0,0)      {GCA};
+  \node[seg] (t1) at (1.2,0.9)  {CAT};
+  \node[seg] (t2) at (2.4,1.1)  {ATT};
+  \node[seg] (t3) at (3.6,0.9)  {TTA};
+  \node[bad] (u1) at (1.2,-0.9) {CAG};
+  \node[bad] (u2) at (2.4,-1.1) {AGT};
+  \node[bad] (u3) at (3.6,-0.9) {GTA};
+  \node[seg] (b1) at (4.8,0)    {TAC};
+  \draw[keep] (b0)--(t1); \draw[keep] (t1)--(t2); \draw[keep] (t2)--(t3); \draw[keep] (t3)--(b1);
+  \draw[weak] (b0)--(u1); \draw[weak] (u1)--(u2); \draw[weak] (u2)--(u3); \draw[weak] (u3)--(b1);
+  \node[note] at (2.4,-2.0) {two paths, same ends: collapse,\\ or keep both if a real variant};
+\end{scope}
+% (c) cut low-coverage edges
+\begin{scope}[xshift=11.6cm]
+  \node[ttl] at (1.65,2.0) {(C) cut low-coverage edges};
+  \node[seg] (c1) at (0,0.55)    {GAC};
+  \node[seg] (c2) at (1.4,0.55)  {ACT};
+  \node[seg] (c3) at (2.0,-0.55) {CTG};
+  \node[seg] (c4) at (3.4,-0.55) {TGA};
+  \draw[keep] (c1)--(c2);
+  \draw[keep] (c3)--(c4);
+  \draw[weak] (c2)--(c3);
+  \node[cut] at (1.78,0.0) {$\times$};
+  \node[note] at (1.65,-1.55) {a thin link bridging two\\ good stretches: a likely\\ chimeric join};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{\textbf{Graph cleaning, the second lever.} Three standard moves on the assembly graph, where each node is a sequence segment and edge thickness shows read coverage (thick, well supported; thin dashed, low coverage). \textbf{(A)}~An error near a read end adds a short branch that dead-ends, a \emph{tip}, which is trimmed. \textbf{(B)}~An error or a genuine variant mid-read opens two parallel paths between the same nodes, a \emph{bubble}, which the assembler either collapses into a single consensus or, for a variable virus, keeps as two co-circulating variants. \textbf{(C)}~A thin edge bridging two otherwise well-covered stretches is most likely a chimeric join and is cut. All three moves lean on coverage, which is what makes the bubble delicate for a variable virus: set the threshold too high and a real low-frequency variant is popped as if it were error.}
+\label{fig:cleaning}
+\end{figure}
+
+% How MEGAHIT & SPAdes: abstracted to the priority each optimises for
+MEGAHIT and SPAdes both build a single de Bruijn graph and both aim at a consensus, but they optimise for different things. MEGAHIT is built for scale: it stores the graph in \emph{succinct} form, compact enough (about four bits per edge, independent of $k$) to assemble hundreds of gigabases on one node, and cleans mostly on coverage while sparing genuinely low-abundance edges with ``mercy'' $k$-mers so that rare species are not discarded as errors \citep{Bowe2012-kr, Li2015-megahit-ultra-fast-single}. SPAdes instead spends memory on graph cleaning tuned to the data type: it is a single assembler whose mode presets clean the graph differently for a single clonal genome (isolate mode) or a bacterial metagenome (metaSPAdes) \citep{Bankevich2012-spades-new-genome-assembly, Meleshko2021-gb}. For a variable rna virus, rnaviralSPAdes is the pick as it collapses quasispecies by merging near-identical parallel edges and strips the chimeric joins typical of RNA-seq \citep{Meleshko2021-gb}.
+
+% Trinity: different construction route, and keeps variants instead of collapsing
+Trinity, a transcriptome assembler, differs on both counts. It does not begin from a single global graph but clusters the reads into groups and builds a separate de Bruijn graph for each \citep{Grabherr2011-ef}. Rather than collapse variation, it enumerates the alternative paths through each graph, which in a viral sample keeps the co-circulating variants that the consensus modes of MEGAHIT and SPAdes could merge \citep{Grabherr2011-ef}.
 
 \subsection{Reproducible workflows for outbreak-response genomics}
 
@@ -387,7 +490,7 @@ Of the 13 clinical viral metagenomic pipelines benchmarked by de Vries et al., n
 
 Nextflow addresses the portability and reproducibility requirements: it encodes each processing step as a containerised process with defined inputs, outputs, and resource limits, and the engine schedules execution across laptop, cluster, and cloud environments without changes to the pipeline code \citep{Di-Tommaso2017-nz}. Containerisation with Docker or Singularity pins tool versions with their full dependency trees, so the same image produces the same output regardless of the host system \citep{Gruning2018-practical-computational-reproducibility-life}. The nf-core community layer adds automated tests, standardised interfaces, and a module registry that allows individual pipeline components to be updated or exchanged without breaking the surrounding workflow \citep{Langer2025-va,Ewels2020-kk}.
 
-A complete untargeted viral genome reconstruction workflow chains these steps end to end. The read cleaning, host depletion, and taxonomic classification described above feed an assembly stage in which SPAdes (RNAviral mode), MEGAHIT, and Trinity run in parallel; a BLASTn search \citep{Altschul1990-sy} against the Reference Viral DataBase (RVDB) matches contigs to candidate reference genomes; and contigs are clustered by taxonomic group and nucleotide similarity. Each cluster is then scaffolded against its representative, reads are remapped, and consensus sequences are called iteratively. Finally, CheckV \citep{Nayfach2021-wl} assesses completeness for each segment and BLASTn confirms species-level identity, producing a per-segment consensus with associated depth, completeness, and identity metrics. Chapter 2 describes nf-core/viralmetagenome, a Nextflow pipeline implementing this workflow and validated on LASV and seven other viral families.
+A complete untargeted viral genome reconstruction workflow chains these steps end to end. The read cleaning, host depletion, and taxonomic classification described above feed an assembly stage in which SPAdes (RNAviral mode), MEGAHIT, and Trinity run in parallel; a BLASTn search \citep{Altschul1990-sy} against the Reference Viral DataBase (RVDB) matches contigs to candidate reference genomes; and contigs are clustered by taxonomic group and nucleotide similarity. Each cluster is then scaffolded against its representative, reads are remapped, and consensus sequences are called iteratively. Finally, CheckV \citep{Nayfach2021-wl} assesses completeness for each segment and BLASTn confirms species-level identity, producing a per-segment consensus with associated depth, completeness, and identity metrics. Chapter 4 describes nf-core/viralmetagenome, a Nextflow pipeline implementing this workflow and validated on LASV and seven other viral families.
 
 \subsection{Clinical data infrastructure for genomic surveillance}
 
@@ -395,7 +498,7 @@ Recovering a consensus genome from metagenomic reads solves the first analytical
 
 Individual-level records joined across diagnostic, laboratory, and follow-up workflows are required for any prognostic model or genotype-phenotype analysis. In most endemic settings that linkage does not exist. Surveillance data accumulate across changing study protocols; identifier formats drift between admission logs, laboratory benches, and sequencing pipelines; and flat spreadsheets routinely conflate patient-level, encounter-level, specimen-level, and assay-level information within a single file. Tools such as REDCap were designed precisely to impose entity-level structure on clinical research data, but they assume prospective design choices that retrospective archives do not contain \citep{Harris2009-research-electronic-data-capture}.
 
-The Lassa fever archive maintained at the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM) illustrates the problem directly: routine diagnostic linelists, the pathogenesis study, the survivor follow-up programme, and the sequencing log accumulated across 13 years and more than 50 spreadsheet files, with the same variables recorded under different headers and the same patients re-entered under inconsistent identifiers. Prospective data collection at ISTH moved to REDCap for new data from 2022 onward, reducing the scope of the problem going forward \citep{Erameh2026-favipiravir-lassa-fever-open}; the transition does not resolve the retrospective archive. Until those legacy streams are reconciled into a relational structure with persistent keys, the archive cannot support either prognostic modelling or genotype-phenotype linkage at scale. Chapter 1 describes how that database was constructed and what analyses it enables.
+The Lassa fever archive maintained at the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM) illustrates the problem directly: routine diagnostic linelists, the pathogenesis study, the survivor follow-up programme, and the sequencing log accumulated across 13 years and more than 50 spreadsheet files, with the same variables recorded under different headers and the same patients re-entered under inconsistent identifiers. Prospective data collection at ISTH moved to REDCap for new data from 2022 onward, reducing the scope of the problem going forward \citep{Erameh2026-favipiravir-lassa-fever-open}; the transition does not resolve the retrospective archive. Until those legacy streams are reconciled into a relational structure with persistent keys, the archive cannot support either prognostic modelling or genotype-phenotype linkage at scale. Chapter 3 describes how that database was constructed and what analyses it enables.
 
 %% ============================================================
 %% SECTION 4: SCOPE OF THE THESIS
@@ -403,6 +506,6 @@ The Lassa fever archive maintained at the Irrua Specialist Teaching Hospital (IS
 
 \section{Scope of this thesis and chapter overview}
 
-This thesis follows that progression. Chapter 1 focuses on retrospective clinical data harmonization at the Irrua Specialist Teaching Hospital and shows why relational data structures are necessary before reliable cohort construction or clinical-genomic linkage is possible. Chapter 2 addresses the second bottleneck, viral genome reconstruction, by presenting \texttt{nf-core/viralmetagenome}, a reproducible workflow for untargeted viral genome recovery from metagenomic data. Chapter 3 then applies those foundations to Lassa virus surveillance in Guinea through in-country sequencing and phylogenetic and phylogeographic analysis.
+This thesis follows that progression. Chapter 3 focuses on retrospective clinical data harmonization at the Irrua Specialist Teaching Hospital and shows why relational data structures are necessary before reliable cohort construction or clinical-genomic linkage is possible. Chapter 4 addresses the second bottleneck, viral genome reconstruction, by presenting \texttt{nf-core/viralmetagenome}, a reproducible workflow for untargeted viral genome recovery from metagenomic data. Chapter 5 then applies those foundations to Lassa virus surveillance in Guinea through in-country sequencing and phylogenetic and phylogeographic analysis.
 
 The scope is therefore narrower than a general review of Lassa virus biology. It centers on the computational and infrastructural steps required to move from fragmented clinical records and raw sequencing reads to interpretable genomic epidemiology.

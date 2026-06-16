@@ -1,0 +1,6 @@
+# GitHub Linguist configuration
+# Keep Jupyter notebooks out of the repository language statistics.
+# They are analysis artifacts, not thesis source, and their embedded JSON and
+# cell output otherwise dominates the language bar. linguist-documentation
+# excludes them from the stats while still showing their diffs normally.
+*.ipynb linguist-documentation

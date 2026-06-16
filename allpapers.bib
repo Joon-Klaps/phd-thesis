@@ -2861,20 +2861,6 @@
   publisher = {Springer Science and Business Media LLC},
 }
 
-@article{Meleshko2021-coronaspades-rna-viral-assemblies,
-  title = {coronaSPAdes: from biosynthetic gene clusters to RNA viral assemblies.},
-  author = {Dmitry Meleshko and Iman Hajirasouliha and Anton Korobeynikov},
-  journal = {Bioinformatics},
-  year = {2022},
-  volume = {38},
-  number = {1},
-  pages = {1--8},
-  doi = {10.1093/bioinformatics/btab597},
-  pmid = {34398206},
-  publisher = {American Medical Association (AMA)},
-  pmcid = {PMC8369357},
-}
-
 @article{deVries2021-benchmark-thirteen-pipelines,
   title = {Benchmark of thirteen bioinformatic pipelines for metagenomic virus diagnostics using datasets from clinical samples.},
   author = {Jutte J C de Vries and Katherine E Brown and Natasa";";";"; "; et al},
@@ -4264,6 +4250,30 @@
   number = {5},
   pages = {824-834},
   publisher = {Cold Spring Harbor Laboratory},
+}
+
+@INBOOK{Bowe2012-kr,
+  title     = {Succinct de Bruijn Graphs},
+  author    = {Bowe, Alexander and Onodera, Taku and Sadakane, Kunihiko and
+               Shibuya, Tetsuo},
+  booktitle = {Lecture Notes in Computer Science},
+  publisher = {Springer Berlin Heidelberg},
+  location  = {Berlin, Heidelberg},
+  pages     = {225--235},
+  date      = {2012},
+  doi       = {10.1007/978-3-642-33122-0_18},
+  abstract  = {We propose a new succinct de Bruijn graph representation. If the
+               de Bruijn graph of k-mers in a DNA sequence of length N has m
+               edges, it can be represented in 4m + o(m) bits. This is much
+               smaller than existing ones. The numbers of outgoing and incoming
+               edges of a node are computed in constant time, and the outgoing
+               and incoming edge with given label are found in constant time and
+               $\mathcal{O}(k)$ time, respectively. The data structure is
+               constructed in $\mathcal{O}(Nk \log m/\log\log m)$ time using no
+               additional space.},
+  series    = {Lecture notes in computer science},
+  urldate   = {2025-02-14},
+  language  = {en}
 }
 
 @article{Li2015-megahit-ultra-fast-single,
@@ -5831,5 +5841,104 @@
   pmid = {21245279},
   pmcid = {PMC3083090},
   url = {https://pubmed.ncbi.nlm.nih.gov/21245279/},
+}
+
+@article{Wick2017-unicycler-resolving-bacterial-genome,
+  title = {Unicycler: Resolving bacterial genome assemblies from short and long sequencing reads.},
+  author = {Ryan R Wick and Louise M Judd and Claire L Gorrie and Kathryn E Holt},
+  journal = {PLoS computational biology},
+  year = {2017},
+  volume = {13},
+  number = {6},
+  pages = {e1005595},
+  doi = {10.1371/journal.pcbi.1005595},
+  pmid = {28594827},
+  pmcid = {PMC5481147},
+  url = {https://pubmed.ncbi.nlm.nih.gov/28594827/},
+}
+
+@article{Chikhi2014-informed-automated-k-mer,
+  title = {Informed and automated k-mer size selection for genome assembly.},
+  author = {Rayan Chikhi and Paul Medvedev},
+  journal = {Bioinformatics (Oxford, England)},
+  year = {2014},
+  volume = {30},
+  number = {1},
+  pages = {31-7},
+  doi = {10.1093/bioinformatics/btt310},
+  pmid = {23732276},
+  url = {https://pubmed.ncbi.nlm.nih.gov/23732276/},
+}
+
+@article{Downing2026-using-pangenome-variation-graphs,
+  title = {Using pangenome variation graphs to improve mutation detection in a large DNA virus.},
+  author = {Tim Downing and Chandana Tennakoon and Lidia Lasecka-Dykes and Caroline Wright},
+  journal = {Microbial genomics},
+  year = {2026},
+  volume = {12},
+  number = {5},
+  doi = {10.1099/mgen.0.001698},
+  pmid = {42160133},
+  pmcid = {PMC13189362},
+  url = {https://pubmed.ncbi.nlm.nih.gov/42160133/},
+}
+
+@article{Smits2014-assembly-viral-genomes-metagenomes,
+  title = {Assembly of viral genomes from metagenomes.},
+  author = {Saskia L Smits and Rogier Bodewes and Aritz Ruiz-Gonzalez and Wolfgang Baumgärtner and Marion P Koopmans and Albert D M E Osterhaus and Anita C Schürch},
+  journal = {Frontiers in microbiology},
+  year = {2014},
+  volume = {5},
+  pages = {714},
+  doi = {10.3389/fmicb.2014.00714},
+  pmid = {25566226},
+  pmcid = {PMC4270193},
+  url = {https://pubmed.ncbi.nlm.nih.gov/25566226/},
+}
+
+@article{Kingsford2010-assembly-complexity-prokaryotic-genomes,
+  title = {Assembly complexity of prokaryotic genomes using short reads.},
+  author = {Carl Kingsford and Michael C Schatz and Mihai Pop},
+  journal = {BMC bioinformatics},
+  year = {2010},
+  volume = {11},
+  pages = {21},
+  doi = {10.1186/1471-2105-11-21},
+  pmid = {20064276},
+  pmcid = {PMC2821320},
+  url = {https://pubmed.ncbi.nlm.nih.gov/20064276/},
+}
+
+@INBOOK{Medvedev2007-bl,
+  title     = {Computability of models for sequence assembly},
+  author    = {Medvedev, Paul and Georgiou, Konstantinos and Myers, Gene and
+               Brudno, Michael},
+  booktitle = {Lecture Notes in Computer Science},
+  publisher = {Springer Berlin Heidelberg},
+  location  = {Berlin, Heidelberg},
+  pages     = {289--301},
+  date      = {2007},
+  doi       = {10.1007/978-3-540-74126-8_27},
+  abstract  = {Graph-theoretic models have come to the forefront as some of the
+               most powerful and practical methods for sequence assembly.
+               Simultaneously, the computational hardness of the underlying
+               graph algorithms has remained open. Here we present two
+               theoretical results about the complexity of these models for
+               sequence assembly. In the first part, we show sequence assembly
+               to be NP-hard under two different models: string graphs and de
+               Bruijn graphs. Together with an earlier result on the NP-hardness
+               of overlap graphs, this demonstrates that all of the popular
+               graph-theoretic sequence assembly paradigms are NP-hard. In our
+               second result, we give the first, to our knowledge, optimal
+               polynomial time algorithm for genome assembly that explicitly
+               models the double-strandedness of DNA. We solve the Chinese
+               Postman Problem on bidirected graphs using bidirected flow
+               techniques and show to how to use it to find the shortest
+               doublestranded DNA sequence which contains a given set of k-long
+               words. This algorithm has applications to sequencing by
+               hybridization and short read assembly.},
+  series    = {Lecture Notes in Computer Science},
+  urldate   = {2026-06-16},
+  language  = {en}
 }
 
