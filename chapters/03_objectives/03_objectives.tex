@@ -3,9 +3,25 @@
 \label{ch:objectives}
 
 
-\section{Objectives}
+Between the clinical and genomic records of Lassa fever and their use in epidemiology lie three practical obstacles: clinical archives too fragmented to analyse, the absence of a reproducible route from metagenomic reads to viral genomes, and a near-empty human genomic record where the disease is endemic. The three chapters of this thesis each take on one.
 
-TODO: Write chapter here.
+\section{A harmonized database for Lassa fever clinical research}
+
+In the first part of this thesis, we aim to make the clinical record of Lassa fever at the Irrua Specialist Teaching Hospital usable for research. Thirteen years of case data had accumulated across more than fifty source files, much of it entered by hand, with identifiers that were duplicated or inconsistently formatted, so that the same patient might appear as \texttt{123LV17} or \texttt{LV17/123}, and with clinical timelines that transcription errors had rendered logically impossible. In this state the archive cannot support reliable cohort construction, let alone linkage to genomic data. We set out to transform it into a verified relational database by mapping the source-file variables onto a single data dictionary of roughly sixty core fields and reconciling the records both programmatically and by hand, then imposing a relational structure that makes the data queryable.
+
+Beyond building the database, we aim to establish what it can credibly support. We want to show which cohorts can be extracted and which exploratory clinical signals survive once we make the limitations of the records explicit, not to answer a single predefined biological question.
+
+\section{Reproducible viral genome reconstruction from metagenomic data}
+
+In the second part of this thesis, we aim to make the reconstruction of viral genomes from untargeted metagenomic sequencing reproducible and portable. Independent pipelines applied to the same reads can disagree by orders of magnitude, and the difficulty is sharpest for a virus as variable as Lassa, whose diversity defeats mapping to any single reference and whose two genome segments are recovered at uneven depth, so that de novo assembly fragments on the low-coverage L segment. We present \texttt{nf-core/viralmetagenome}, a workflow that combines host-read depletion, taxonomic classification, ensemble de novo assembly with reference-assisted scaffolding, and per-segment quality control, packaged in version-pinned containers so that the same analysis runs identically from an institutional cluster to a field laboratory.
+
+We also aim to show that the pipeline generalises beyond Lassa virus. We benchmark its genome recovery across several viral families and on both genome segments, so that we measure its performance and limits rather than assume them.
+
+\section{Genomic surveillance of Lassa virus in Guinea}
+
+In the third part of this thesis, we aim to resolve the genomic diversity and spread of Lassa virus in Guinea, where sequences from human cases have been almost entirely absent. Lassa fever is only sporadically reported there, and the few available genomes come mostly from rodent reservoirs, so the geographic structure and origins of Guinean Lassa virus remain largely uncharacterised. We address this gap by generating genomes in-country: metagenomic Nanopore sequencing was established at the Centre de recherche en Virologie in Conakry and its satellite laboratories in the forest region, and applied to the Lassa fever cases confirmed through the national surveillance network between 2020 and 2024.
+
+With these genomes, we aim to reconstruct where and when the sampled lineages diverged and how they move across the region. We place each sequence within the known diversity of Lassa virus and use Bayesian continuous phylogeography to estimate the origin of lineage IV and to identify cross-border introductions. The data's uneven geographic coverage limits what we can infer, and we read the results with that in mind. Beyond these analyses, the in-country sequencing capacity is meant to last, not to serve this study alone.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Keep the following \cleardoublepage at the end of this file,
