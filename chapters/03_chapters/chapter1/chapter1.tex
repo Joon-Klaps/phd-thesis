@@ -1,4 +1,5 @@
 \chapter{Establishment of a Harmonized Relational Database for Longitudinal Lassa Fever Surveillance and Clinical Research}
+\label{ch:harmonization}
 
 \begin{abstract}
     Effective management of viral hemorrhagic fever outbreaks requires clinical data that are longitudinal, internally consistent, and linkable across diagnostic, laboratory, and follow-up workflows. In endemic settings, however, data collection often accumulates across partially overlapping studies, evolving file formats, and manual transcription steps. This chapter describes the consolidation, cleaning, verification, and standardization of 13 years of Lassa fever surveillance data from the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM). By harmonizing more than 50 spreadsheet-based source files, we established a quality-controlled relational database comprising records for over 30,000 patients and 42,000 clinical samples. The chapter focuses on database construction, cohort definition, and data quality, then uses restrained exploratory analyses of the diagnostic cohort and the serially sampled pathogenesis subgroup to illustrate what this resource can, and cannot, support.
@@ -174,7 +175,7 @@ Inconsistencies were tackled in multiple extensive "Batches":
 
 \begin{figure}
     \centering
-    \includegraphics[height=0.88\textheight,keepaspectratio]{chapters/04_chapters/chapter1/image/survey-form.png}
+    \includegraphics[height=0.88\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/survey-form.png}
     \caption{Example admission form used during manual batch-audit review of clinical and laboratory records.}
     \label{fig:batch_audit_workflow}
 \end{figure}
@@ -253,14 +254,14 @@ This distinction matters analytically. Diagnostic-sample analyses can be based o
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.7\textheight,keepaspectratio]{chapters/04_chapters/chapter1/image/fig_missing_data_matrix}
+    \includegraphics[width=0.95\textwidth,height=0.7\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_missing_data_matrix}
     \caption{Missing data matrix for representative variables in the harmonized database. Each row represents a patient and each column a variable. The figure highlights the sharp contrast between broadly available diagnostic variables and selectively measured laboratory variables, especially those concentrated in the pathogenesis study arm.}
     \label{fig:missing_data_matrix}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth]{chapters/04_chapters/chapter1/image/fig_missingness_barplot}
+    \includegraphics[width=0.7\textwidth]{chapters/03_chapters/chapter1/image/fig_missingness_barplot}
     \caption{Per-variable completeness across the harmonized database. Widely available diagnostic variables remain usable at scale, whereas hematology, chemistry, and immunology variables are increasingly concentrated in selected analytical subsets.}
     \label{fig:missingness_barplot}
 \end{figure}
@@ -274,7 +275,7 @@ The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients 
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth]{chapters/04_chapters/chapter1/image/fig_demographics}
+    \includegraphics[width=0.95\textwidth]{chapters/03_chapters/chapter1/image/fig_demographics}
     \caption{Diagnostic-cohort overview. (A)~Age distribution stratified by outcome. (B)~CT value distribution by outcome, showing lower CT values in fatal cases. (C)~Number of confirmed-positive patients per year. (D)~Case fatality rate by age group.}
     \label{fig:demographics}
 \end{figure}
@@ -288,7 +289,7 @@ This simple model recovered two stable patterns that are consistent with prior c
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth,height=0.72\textheight,keepaspectratio]{chapters/04_chapters/chapter1/image/fig_logistic_tier1_forest.png}
+    \includegraphics[width=0.7\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_logistic_tier1_forest.png}
     \caption{Adjusted odds ratios from the presentation-time exploratory logistic model for the diagnostic cohort. The model included age, CT value, sex, and state of origin, but the figure displays only the three broadly interpretable presentation-time covariates. Error bars represent 95\% bootstrap confidence intervals from 40 resamples. The figure summarizes broad clinical signal in widely available variables rather than defining a final prognostic model.}
     \label{fig:logistic_forest}
 \end{figure}
@@ -300,14 +301,14 @@ Key hematological and biochemical variables differed between survivors and fatal
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/04_chapters/chapter1/image/fig_biomarkers_outcome.png}
+    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_biomarkers_outcome.png}
     \caption{Distribution of selected laboratory biomarkers stratified by patient outcome in the available complete-case subsets. $P$-values are from Mann--Whitney $U$ tests. AST, ALT, and creatinine are displayed on a log$_{10}$ scale. These comparisons are exploratory because laboratory ordering and specimen availability were not random.}
     \label{fig:biomarkers}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.6\textwidth]{chapters/04_chapters/chapter1/image/fig_symptom_heatmap.png}
+    \includegraphics[width=0.6\textwidth]{chapters/03_chapters/chapter1/image/fig_symptom_heatmap.png}
     \caption{Variable availability heatmap by outcome group, showing the fraction of surviving and fatal patients with non-missing values for representative diagnostic and laboratory variables. The figure illustrates why diagnostic-cohort analyses and selected laboratory analyses must be interpreted separately.}
     \label{fig:symptom_heatmap}
 \end{figure}
@@ -320,7 +321,7 @@ The pathogenesis study arm enrolled patients with serial specimen collection (me
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/04_chapters/chapter1/image/fig_patho_trajectories.png}
+    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories.png}
     \caption{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome. Thin transparent lines represent individual patient trajectories; bold lines show LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are displayed on a log$_{10}$ scale. These trajectories are descriptive and should be interpreted in light of survivorship bias and selective serial sampling.}
     \label{fig:patho_trajectories}
 \end{figure}
@@ -381,4 +382,4 @@ Future efforts should focus on:
 The methods developed here provide a blueprint for handling similarly heterogeneous surveillance data in other endemic settings. They show that retrospective data can be made substantially more useful through rigorous, forensic curation, but they also show that harmonization does not erase the biases built into the original sampling and recording process.
 
 % \includebibliography
-% \bibliography{./chapters/04_chapters/chapter1/reference.bib}
+% \bibliography{./chapters/03_chapters/chapter1/reference.bib}

@@ -123,6 +123,8 @@
 \usepackage{graphicx}%
 \usepackage{pgffor}
 \PassOptionsToPackage{hyphens}{url}\usepackage{hyperref}
+% Capitalise \autoref chapter references so they read "Chapter N" anywhere, including sentence-initial.
+\renewcommand{\chapterautorefname}{Chapter}
 
 \usepackage{changepage}
 \usepackage[page,toc,titletoc,title]{appendix}
@@ -257,20 +259,19 @@
 % directory.
 \includechapter{02_introduction}
 \graphicspath{{chapters/02_introduction/image/}}
-\includechapter{03_objectives}
 
 % Nested chapters
-\graphicspath{{chapters/04_chapters/chapter1/image/}}
-\include{chapters/04_chapters/chapter1/chapter1}
+\graphicspath{{chapters/03_chapters/chapter1/image/}}
+\include{chapters/03_chapters/chapter1/chapter1}
 
-\graphicspath{{chapters/04_chapters/chapter2/image/}}
-\include{chapters/04_chapters/chapter2/chapter2}
+\graphicspath{{chapters/03_chapters/chapter2/image/}}
+\include{chapters/03_chapters/chapter2/chapter2}
 
-\graphicspath{{chapters/04_chapters/chapter3/image/}}
-\include{chapters/04_chapters/chapter3/chapter3}
+\graphicspath{{chapters/03_chapters/chapter3/image/}}
+\include{chapters/03_chapters/chapter3/chapter3}
 
-\includechapter{05_discussion}
-\includechapter{06_conclusion}
+\includechapter{04_discussion}
+\includechapter{05_conclusion}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -278,17 +279,17 @@
 
 \begin{appendices}
 % \includeappendix{appendix_ch1} % double commented because it should be permanently excluded
-\graphicspath{{chapters/07_appendixes/appendix_ch2/image/}}
-\include{chapters/07_appendixes/appendix_ch2/appendix_ch2}
+\graphicspath{{chapters/06_appendixes/appendix_ch2/image/}}
+\include{chapters/06_appendixes/appendix_ch2/appendix_ch2}
 
-\graphicspath{{chapters/07_appendixes/appendix_ch3/image/}}
-\include{chapters/07_appendixes/appendix_ch3/appendix_ch3}
+\graphicspath{{chapters/06_appendixes/appendix_ch3/image/}}
+\include{chapters/06_appendixes/appendix_ch3/appendix_ch3}
 
-\graphicspath{{chapters/07_appendixes/appendix_papers/image/}}
-\include{chapters/07_appendixes/appendix_papers/appendix_papers}
+\graphicspath{{chapters/06_appendixes/appendix_papers/image/}}
+\include{chapters/06_appendixes/appendix_papers/appendix_papers}
 
-\graphicspath{{chapters/07_appendixes/appendix_ai/image/}}
-\include{chapters/07_appendixes/appendix_ai/appendix_ai}
+\graphicspath{{chapters/06_appendixes/appendix_ai/image/}}
+\include{chapters/06_appendixes/appendix_ai/appendix_ai}
 \end{appendices}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
