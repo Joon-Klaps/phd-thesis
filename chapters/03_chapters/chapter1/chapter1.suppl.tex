@@ -1,0 +1,63 @@
+% !TeX root = ../../../thesis.tex
+\clearpage
+\section*{Supplementary Materials}
+
+\subsection*{Supplementary Table~S1}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{4.5cm}p{9cm}@{}}
+\caption{Regular expressions used to classify free-text symptom and comorbidity entries into binary presence/absence columns. Each patient's symptom field (\texttt{SYMTOMS}) was upper-cased before matching. Where a dedicated structured column existed, it supplied the primary value; the regular expression resolved residual free-text entries. Patterns follow POSIX extended regex syntax as implemented in R's \texttt{grepl()}. The character class \texttt{[ A-Z]\{m,n\}} matches any upper-case letter or space repeated $m$ to $n$ times and absorbs intervening words or abbreviations. The \texttt{|} operator separates alternative sub-patterns.}
+\label{tab:regex_symptoms} \\
+\toprule
+\textbf{Symptom / comorbidity} & \textbf{Regular expression} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symptom / comorbidity} & \textbf{Regular expression} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Generalised body weakness    & \texttt{w[ea]+k[nes]*|G[EN]+[RA]+L} \\
+Fever                        & \texttt{F[AEV]+R|p[yrexi]+a} \\
+Cough                        & \texttt{Cou[cg]*h} \\
+Abdominal / epigastric pain  & \texttt{A[bdo]+[mn]+[ina]+L|E[PI]+G[ASTRI]+C} \\
+Headache                     & \texttt{H[ EADCH]+E} \\
+Chest pain                   & \texttt{c[hest]+[ A-Z]\{1,4\}p[AIE]+N} \\
+Nausea                       & \texttt{N[AU]+S+[EA]+} \\
+Vomiting                     & \texttt{V[OMI]+T} \\
+Diarrhoea                    & \texttt{D[IA]+R+[A-JL-Z]+|WAT+[ERIY]+ sto+l[a-z]*} \\
+Difficulty breathing         & \texttt{D[IF]+[CULTYI]+[ A-Z]\{1,7\}BR[EATHING]+|}%
+                               \newline\texttt{BR[EATHING]+[ A-Z]\{1,4\}D[IF]+[CULTYI]+} \\
+Catarrh / rhinorrhoea        & \texttt{c[aR]+T+[AR]*H} \\
+Sore throat                  & \texttt{S[OARE]+[ A-Z]\{1,4\}T[HROA]+T} \\
+Joint pains                  & \texttt{J[OIN]+T[ A-Z]\{1,5\}P[AIE]+} \\
+Muscle pain                  & \texttt{M[USCL]+[ A-Z]\{1,5\}P[AIE]+N} \\
+Back pains                   & \texttt{BA[CK]]+[ A-Z]\{1,5\}P[AIE]+N|BACK PAIN} \\
+Neck pains                   & \texttt{NE[CK]]+[ A-Z]\{1,5\}P[AIE]+N|NECK PAIN} \\
+Red / injected eyes          & \texttt{RE[DT]+[ A-Z]\{1,5\}E[YE]+} \\
+Jaundice                     & \texttt{Y[ELOW]+[ A-Z]\{1,7\}E[YE]+|J[AUN]+D[ICE]+} \\
+Bleeding (any site)          & \texttt{BL[EO]+D} \\
+Nose bleeding                & \texttt{N[OS]+E[ A-Z]\{1,5\}BL[EO]+D|}%
+                               \newline\texttt{BL[EO]+D[ING]*[ A-Z]\{1,6\}N[OS]+E} \\
+Mouth / gum bleeding         & \texttt{(M[OUT]+H|GUM)[ A-Z]\{1,7\}BL[EO]+D[ING]*|}%
+                               \newline\texttt{BL[EO]+D[ING]*[ A-Z]\{1,7\}(M[OUT]+H|GUM)} \\
+Dark-coloured urine          & \texttt{(C[OK]+E|D[AR]+K)[ A-Z]\{1,5\}}%
+                               \newline\texttt{(C[OULRE]+[DR] )*U[RIN]+E} \\
+Blood in stool               & \texttt{BL[EO]+D[ING]*[ A-Z]\{1,5\}(S[TO]+L|F[AEC]+S)} \\
+Blood in vomit               & \texttt{BL[EO]+D[ING]*[ A-Z]\{1,5\}V[OMI]+T|}%
+                               \newline\texttt{V[OMI]+T[ A-Z]\{1,5\}BL[EO]+D[ING]*} \\
+Oedema / swelling            & \texttt{\textasciicircum{}E[DE]+[MA]+|[ ,]E[DE]+[MA]+|S[WE]+L[ING]*} \\
+Loss of consciousness        & \texttt{C[ONCIU]+S} \\
+High blood pressure          & \texttt{HBP|P[re]+S+[ru]+e} \\
+Deafness / tinnitus          & \texttt{D[EA]+F+[NE]+S|BU+Z} \\
+\end{longtable}
+\normalsize
+\setlength{\tabcolsep}{6pt}
