@@ -2,175 +2,109 @@
 \label{ch:harmonization}
 
 \begin{abstract}
-    Effective management of viral hemorrhagic fever outbreaks requires clinical data that are longitudinal, internally consistent, and linkable across diagnostic, laboratory, and follow-up workflows. In endemic settings, however, data collection often accumulates across partially overlapping studies, evolving file formats, and manual transcription steps. This chapter describes the consolidation, cleaning, verification, and standardization of 13 years of Lassa fever surveillance data from the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM). By harmonizing more than 50 spreadsheet-based source files, we established a quality-controlled relational database comprising records for over 30,000 patients and 42,000 clinical samples. The chapter focuses on database construction, cohort definition, and data quality, then uses restrained exploratory analyses of the diagnostic cohort and the serially sampled pathogenesis subgroup to illustrate what this resource can, and cannot, support.
+    A Lassa fever patient generates records in several places: the admission linelist, the laboratory panel, the survivor follow-up form, and, once their sample is sequenced, the sequencing manifest. Those records are only useful joined per patient, yet in endemic settings the workflows that produce them run separately and drift in format and identifiers over the years. This chapter describes the consolidation, cleaning, verification, and standardization of 13 years (2009--2022) of Lassa fever data from the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM). Harmonizing more than 50 spreadsheet source files, we built a quality-controlled relational database of more than 30,000 patients and over 42,000 specimens spanning diagnostic, pathogenesis, follow-up, and sequencing streams. The harmonization makes these streams joinable per patient, matching 475 sequenced specimens from 425 patients to their clinical records. We then use the database for an exploratory analysis of which features recorded at presentation are associated with patient outcome, recovering lower CT value and older age as the dominant correlates of death. The cleaned, linkable database is the chapter's main contribution.
 \end{abstract}
 
 
 
 
-% Integrate the following paragraphs within the introduction.
-
-Recovering a consensus genome from metagenomic reads solves the first analytical problem: lineage assignment, variant characterisation, and phylogenetic placement. The second problem, how genotype relates to patient outcome, treatment response, or transmission context, requires the sequencing manifest to be joined to clinical records. By the time a sample is sequenced, the patient has been diagnosed, hospitalised, and worked up in the laboratory; extensive clinical records and test results are available. The bottleneck is architectural: admission logs, biochemistry panels, follow-up forms, and sequencing manifests accumulate across independent studies and workflows, free to drift in schema and identifier format over the years \citep{Choi2025-genomic-spatial-epidemiology-lessons}.
-
-Individual-level records joined across diagnostic, laboratory, and follow-up workflows are required for any prognostic model or genotype-phenotype analysis. In most endemic settings that linkage does not exist. Surveillance data accumulate across changing study protocols; identifier formats drift between admission logs, laboratory benches, and sequencing pipelines; and flat spreadsheets routinely conflate patient-level, encounter-level, specimen-level, and assay-level information within a single file. Tools such as REDCap were designed precisely to impose entity-level structure on clinical research data, but they assume prospective design choices that retrospective archives do not contain \citep{Harris2009-research-electronic-data-capture}.
-
-The Lassa fever archive maintained at the Irrua Specialist Teaching Hospital (ISTH) and the Bernhard Nocht Institute for Tropical Medicine (BNITM) illustrates the problem directly: routine diagnostic linelists, the pathogenesis study, the survivor follow-up programme, and the sequencing log accumulated across 13 years and more than 50 spreadsheet files, with the same variables recorded under different headers and the same patients re-entered under inconsistent identifiers. Prospective data collection at ISTH moved to REDCap for new data from 2022 onward, reducing the scope of the problem going forward \citep{Erameh2026-favipiravir-lassa-fever-open}; the transition does not resolve the retrospective archive. Until those legacy streams are reconciled into a relational structure with persistent keys, the archive cannot support either prognostic modelling or genotype-phenotype linkage at scale. Chapter 3 describes how that database was constructed and what analyses it enables.
-
 \section{Introduction}
 
+Every patient who reaches a hospital leaves data behind. At the Irrua Specialist Teaching Hospital (ISTH) in Edo State, Nigeria, it begins with a diagnosis and a linelist entry and accumulates across a laboratory panel, a follow-up form, and, for sequenced samples, the sequencing manifest. These records are stored in separate files, managed by different teams, and become useful when joined into one record per patient. However, as files drift in schema and identifier format from one year to the next,joining these records can become challenging to do  \citep{Choi2025-genomic-spatial-epidemiology-lessons}.
 
+This drift is common wherever endemic surveillance and clinical research share an archive. Study protocols change, identifiers diverge between the laboratory bench and the sequencing pipeline, and a single flat spreadsheet ends up mixing patient-, encounter-, specimen-, and assay-level information at once. Electronic data-capture systems such as REDCap were built to impose entity-level structure on clinical research data, but they assume the prospective design choices that a retrospective archive never made \citep{Harris2009-research-electronic-data-capture}.
 
-Nigeria, an epicenter for Lassa fever (LF) in West Africa, reports thousands of suspected cases annually, with hundreds of confirmed infections and substantial mortality \citep{Moore2025-ne}. Long-term surveillance efforts at the Irrua Specialist Teaching Hospital (ISTH) in Edo State, Nigeria, have generated a large clinical and laboratory archive spanning data collection back to 2009. Since 2019, the ENABLE project of the Coalition for Epidemic Preparedness Innovations (CEPI) has provided sustained support for these activities as part of a broader effort to strengthen Lassa fever clinical research across West Africa \citep{Roberts2024-ut}. Within that framework, ISTH and the Bernhard Nocht Institute for Tropical Medicine (BNITM) have collaborated to centralize and standardize more than a decade of surveillance and study data.
+Retrospective data harmonization has well established guidelines \citep{Fortier2017-maelstrom-research-guidelines-rigorous}. It is used at scale in clinical research, where data from dozens of randomised trials are combined into standardised, normalised tables \citep{CholesterolTreatmentTrialistsCollaboration2022-harmonisation-large-scale-heterogeneous,Balise2024-data-cleaning-harmonization-clinical}, and in pathogen genomics, where the metadata that makes a sequence interpretable is standardised for reuse \citep{Gill2023-dataharmonizer-tool-faster-data,Rinaldi2023-towards-interoperability-infection-control,Wilkinson2016-fair-guiding-principles-scientific}. The structure these efforts converge on, and the one we adopt, is the relational database \citep{Baxendale1970-wq}, where normalisation keeps each observation or data entry in a single place and persistent keys tie a patient's clinical, laboratory, and sequencing records together. That linkage is what makes prognostic modelling across thousands of patients possible, alongside genomic surveillance that carries its clinical context.
 
-% Also it's the first time we mention this biochemical we should start with full name first.
-% We don't actually now if this is the case, we should analyse this in more depth, I find it hard to believe for clinical wardens who can barely afford antivirals and PCR tests that they measure by default AST & ALT & Creatine & BUN values.
-The argument for building that structure is sharpest at the level of severity prediction. Lassa fever severity is currently stratified at admission using Ct values as a viral load proxy, liver enzymes (AST and ALT) as markers of hepatocellular damage, and renal markers (creatinine and BUN). AST has anchored this stratification since the Sierra Leone trial of \citet{Mccormick1986-lassa-fever-effective-therapy}, where intravenous ribavirin showed benefit primarily in patients with elevated AST; \citet{Eberhardt2019-ribavirin-treatment-lassa-fever} confirmed AST as the only stratifier with a reproducible effect on treatment response, and showed that patients without elevated AST had more than twice the odds of dying with ribavirin (OR 2.37). \citet{Strampe2021-factors-associated-progression-death} extended this picture in a prospective observational study of 201 confirmed LF patients at ISTH between 2014 and 2017, measuring viral load, clinical chemistry, and 62 circulating proteins simultaneously. PAI-1 (plasminogen activator inhibitor-1; AUC 0.878 and 0.876 in two independent datasets) and sTM (soluble thrombomodulin; AUC 0.839 and 0.875) each outperformed Ct values (AUC 0.774 and 0.837) and classic clinical chemistry as predictors of fatal outcome at admission; sTNF-R1 showed comparable accuracy (AUC 0.807 and 0.851) in both datasets. PAI-1 trajectories resolved in survivors but remained elevated in patients who later died, implicating dysregulated fibrinolysis and endothelial damage in lethal disease. None of these markers are in routine clinical use: Luminex-based protein assays are not available at most endemic-region facilities, and AST $>$150 IU/l remains the practical threshold for organ failure in current trials \citep{Erameh2026-favipiravir-lassa-fever-open}. No validated multi-marker prognostic score has been implemented for routine triage.
+The Lassa fever archive maintained by ISTH and the Bernhard Nocht Institute for Tropical Medicine (BNITM) in Hamburg shows the problem at scale. Nigeria bears the greatest share of the West African burden, and confirmed Lassa fever is severe, with hospitalised-cohort meta-analyses putting the case fatality rate between 19 and 34\% \citep{Doohan2024-lassa-fever-outbreaks-mathematical}. ISTH has accumulated clinical and laboratory records since 2009, and since 2019 the ENABLE programme of the Coalition for Epidemic Preparedness Innovations (CEPI) has supported this work \citep{Roberts2024-ut}. ENABLE itself, a prospective multi-site cohort that fixed eligibility, case definitions, outcome measures, and laboratory tests in advance for cross-country comparability \citep{Penfold2023-prospective-multi-site-cohort}, is the design the legacy archive never had. Over 13 years the ISTH data instead grew into more than 50 spreadsheet files spanning four loosely connected streams: routine diagnostic linelists, a pathogenesis study with serial biochemical sampling, a survivor follow-up programme, and a separate sequencing log. The same variables were recorded under different headers, and the same patients re-entered under inconsistent Lassa Virus identifiers, for example \texttt{123LV17} against \texttt{LV17/123}. The same data have already supported survivor-follow-up and viral-persistence studies \citep{Anke_Thielebein2020-pb,Thielebein2022-zc} and viral sequencing \citep{Kafetzopoulou2018-metagenomic-nanopore,Siddle2018-genomic-analysis-lassa-virus}, but each prior analysis used only one slice of the archive, and broader reuse across slices has been difficult because of this fragmentation. Prospective collection at ISTH moved to REDCap in 2022 \citep{Erameh2026-favipiravir-lassa-fever-open}.
 
+The payoff from reconciling these streams is sharpest for severity prediction at admission. Clinical and epidemiological studies have already linked older age, haemorrhage, and reduced consciousness to death in Nigerian Lassa fever \citep{Ilori2019-epidemiologic-clinical-features-lassa,Dalhat2022-epidemiological-trends-lassa-fever}, and a pathogenesis study at ISTH found that circulating coagulation and inflammatory proteins predicted death better than viral load, with plasminogen activator inhibitor-1 (PAI-1) and soluble thrombomodulin each reaching an area under the curve above 0.83 \citep{Strampe2021-factors-associated-progression-death}. In routine care, though, only the viral load is recorded for almost every confirmed case, read out as the PCR cycle threshold (CT). The chemistry and immunological markers are measured in selected study patients, not at the bedside, so the markers that predict best are the ones least often available.
 
-This archive is unusually valuable because it combines routine diagnostic surveillance, selectively enriched laboratory measurements, serial sampling in the pathogenesis study arm, and linked sequencing metadata. Parts of the resource have already supported studies of biochemical, immunological, and virological features of Lassa fever \citep{Anke_Thielebein2020-pb,Thielebein2022-zc}. Its broader reuse, however, has been constrained by decentralization, inconsistent file structures, identifier drift, free-text recording practices, and the accumulated effects of manual data entry.
-
-Since 2009, data collection at ISTH has been fragmented across changing study protocols and recording practices, producing a form of schema drift in which identical variables were encoded differently across dozens of Excel spreadsheets. The primary data sources included:
-\begin{enumerate}
-    \item \textbf{Diagnostic linelists:} Annual spreadsheets recording suspected cases, basic demographics, admission and discharge dates, and PCR results. For each suspected case, a physician completed a paper admission form that was later digitized. The file format evolved over time, with early years relying heavily on free-text entries.
-    \item \textbf{Pathogenesis Study Files:} Detailed biochemical and immunological datasets for a subset of admitted patients.
-    \item \textbf{Follow-up Study Files:} Longitudinal records of survivors, tracking patients for up to 24 months post-discharge.
-    \item \textbf{Sequencing Metadata:} Separate logs kept by the sequencing team, with varying sample identifiers.
-\end{enumerate}
-
-Compounding this fragmentation was the reliance on manual entry and, in some periods, handwritten logs that later required digitization. Critical identifiers, such as the Lassa Virus ID (LVID), were often duplicated or inconsistently formatted (for example, \texttt{123LV17} vs. \texttt{LV17/123}), and clinical timelines regularly contained logically impossible sequences caused by transcription errors. The central aim of this chapter is therefore not to answer a narrowly defined biological question, but to show how this heterogeneous archive was transformed into a usable, verified research database, what cohorts can be extracted from it, and which exploratory analyses remain credible once the data's limitations are made explicit.
+This chapter has two aims. The main one is to turn the fragmented archive into a usable research resource. Following established harmonization practice \citep{Fortier2017-maelstrom-research-guidelines-rigorous}, we consolidated, cleaned, verified, and standardized 13 years of Lassa fever surveillance and study data from ISTH and BNITM into a quality-controlled relational database. The second is to put that database to work in an exploratory analysis of which features recorded at presentation are associated with patient outcome.
 
 \section{Methods}
 
-The harmonization workflow proceeded in three distinct phases: (1) extraction and disparate file parsing, (2) programmatic standardization and logic checking, and (3) relational modeling and verification.
+The harmonization moved from the raw source files to a verified relational database, and from there to the cohorts used for analysis. The subsections below follow that path.
 
-\subsection{Data Extraction}
+\subsection{Source data and digitisation}
 
-We aggregated over 50 "master" excel files spanning the years 2009 - 2022. Files could contain multiple sheets corresponding to different study arms (e.g., diagnostic surveillance, pathogenesis study, follow-up study), and the column names and formats varied widely across years. While the majority were digital spreadsheets (CSV/XLSX), a single subset of historical records existed only as scanned images of handwritten tables and needed to be manually digitized.
+We aggregated more than 50 "master" Excel files spanning 2009--2022. A single file could hold several sheets from different study arms, and the column names and formats varied widely from one year to the next. Most were digital spreadsheets (CSV/XLSX), but a subset of older records survived only as scanned images of handwritten tables, which we digitised by hand. The files fell into four loosely connected streams:
+\begin{enumerate}
+    \item Diagnostic linelists: annual spreadsheets of suspected cases, basic demographics, admission and discharge dates, and PCR results. A physician completed a paper admission form for each suspected case, and someone later transcribed it; the early years lean heavily on free text.
+    \item Pathogenesis study files: biochemical and immunological measurements for a subset of admitted patients, sampled serially over the disease course.
+    \item Follow-up study files: longitudinal records of survivors, tracked for up to 24 months after discharge.
+    \item Sequencing metadata: separate logs kept by the sequencing team, with sample identifiers that changed between platforms and runs.
+\end{enumerate}
+Manual entry, and in some years handwritten logs, compounded the fragmentation. Identifiers such as the Lassa Virus ID (LVID) were often duplicated or inconsistently formatted, and transcription left some clinical timelines in an impossible order.
 
-\subsection{Standardization Logic}
+\subsection{Mapping variables to a common dictionary}
 
-All digitized files were ingested into R (v3.6.3) for meticulous cleaning. We developed a unified data dictionary to map variable names from the 50+ source files into a standard set of 60 core variables. Column names were first cleaned programmatically: special characters, trailing whitespace, and inconsistent capitalization were accommodated by converting all headers to uppercase and retaining only alphanumeric tokens, \texttt{[A\-Z0-9\_]}. For example, columns named "Date of Admission", \texttt{DATE OF ADMISSION}, and \texttt{date\_of\_admission} were all mapped to the canonical variable \texttt{DATE\_OF\_ADMISSION}. This standardization was critical for downstream merging and querying. It does not, however, resolve misspellings such as \texttt{date of amdission}, so unmatched column names still required manual audit before they could be mapped to the data dictionary.
+We ingested every digitised file into R (v3.6.3) and mapped the variable names from the 50+ source files onto one data dictionary of 60 core variables. Cleaning the column names came first. We upper-cased each header and kept only alphanumeric tokens (\texttt{[A\-Z0-9\_]}), so that "Date of Admission", \texttt{DATE OF ADMISSION}, and \texttt{date\_of\_admission} all collapsed onto the canonical \texttt{DATE\_OF\_ADMISSION}. This step does not catch misspellings such as \texttt{date of amdission}, so unmatched headers still went to a manual audit before they could be mapped.
 
-The next challenge during standardization was the inconsistent representation of missing values across source files. We identified and mapped 14 distinct string encodings for \texttt{not available} to a unified \texttt{NA} representation, including empty strings, single-character placeholders (\texttt{"."}), and free-text variants such as \texttt{NIL}, \texttt{NILL}, \texttt{Nil}, \texttt{N.A.}, \texttt{No response}, and single whitespace characters. Failure to account for all missing-value variants would have resulted in spurious non-null entries propagating into downstream analyses.
+Missing values were written just as inconsistently. We mapped 14 string encodings of \texttt{not available} onto a single \texttt{NA}, from empty strings and a lone \texttt{"."} to free-text variants such as \texttt{NIL}, \texttt{NILL}, \texttt{Nil}, \texttt{N.A.}, and \texttt{No response}. Any encoding we missed would have surfaced downstream as a spurious non-null entry.
 
-\subsubsection{Data Normalization}
-Patient outcome, one of the most critical fields for downstream analyses, was recorded using a wide variety of free-text entries across different files and years. All entries were mapped to a binary classification:
+\subsection{Standardising recorded values}
+Outcome, the field most downstream analyses turn on, was recorded as free text that varied by file and year. We mapped every entry to a binary classification:
 \begin{itemize}
-    \item \textbf{DEAD:} \texttt{DIED}, \texttt{DEAD}, \texttt{DEATH}, \texttt{EXPIRED}, and misspelling variants.
-    \item \textbf{ALIVE:} \texttt{ALIVE}, \texttt{DISCHARGED}, \texttt{DISH} (abbreviation), \texttt{SURVIVED}, and misspelling variants.
-    \item Ambiguous entries (e.g., \texttt{LAMA}---Left Against Medical Advice) were retained as a separate category where appropriate.
+    \item DEAD: \texttt{DIED}, \texttt{DEAD}, \texttt{DEATH}, \texttt{EXPIRED}, and misspelling variants.
+    \item ALIVE: \texttt{ALIVE}, \texttt{DISCHARGED}, \texttt{DISH} (abbreviation), \texttt{SURVIVED}, and misspelling variants.
 \end{itemize}
 
-Sex was similarly harmonized from heterogeneous inputs (\texttt{M}, \texttt{Male}, \texttt{1}, \texttt{F}, \texttt{Female}, \texttt{2}) to a standardized \texttt{M}/\texttt{F} encoding.
+We harmonised sex the same way, from \texttt{M}, \texttt{Male}, \texttt{1}, \texttt{F}, \texttt{Female}, and \texttt{2} onto a single \texttt{M}/\texttt{F} encoding.
 
-Age also presented challenges due to mixed units across records (\texttt{14 months} vs \texttt{1.16}). We applied regex-based unit detection (see Box~\ref{box:regex_primer}) to identify ages recorded in months, weeks, or days. Months were converted to fractional years by dividing by 12, weeks by dividing by 52, and ages recorded in days were rounded to a nominal infant-age value of 0.1 years.
+Age mixed units across records (\texttt{14 months} versus \texttt{1.16}). A regex picked out ages given in months, weeks, or days, which we converted to fractional years by dividing months by 12, weeks by 52, and rounding days to a nominal infant age of 0.1 years.
 
-\subsubsection{Symptom Normalization via Regular Expressions}
-Clinical symptoms were recorded in free-text fields with high variability (e.g., \texttt{weakness}, \texttt{gen. weakness}, \texttt{body pain and weakness}). To map these to a binary presence/absence matrix, we constructed a multitude of regular expressions for each symptom category. For example, ``Generalized Body Weakness'' was identified using the pattern:
+Symptoms and comorbidities were the freest text of all (\texttt{weakness}, \texttt{gen. weakness}, \texttt{body pain and weakness}). For each category we wrote a regular expression that folded these variants into one presence/absence column. ``Generalized Body Weakness'', for instance, matched on:
 \begin{verbatim}
 w[ea]+k[nes]*|G[EN]+[RA]+L
 \end{verbatim}
-This pattern accounts for common misspellings (e.g., \texttt{wakness}, \texttt{weeknes}) and variations in phrasing. Similar regex patterns were applied to standardize comorbidities (e.g., mapping \texttt{DM}, \texttt{Diabetic}, \texttt{sugar} to \texttt{Diabetes}).
+which absorbs misspellings (\texttt{wakness}, \texttt{weeknes}) and rephrasings. The same approach mapped \texttt{DM}, \texttt{Diabetic}, and \texttt{sugar} onto \texttt{Diabetes}.
 
-\begin{conceptbox}{A Primer on Regular Expressions}
-\label{box:regex_primer}
-The term \textit{regular expression} has a surprisingly deep origin. In 1956 while working on a model of how neurons fire in networks, mathematician Stephen Cole Kleene formalized the idea of \texttt{regular events}: patterns that a simple finite-state machine can recognize \citep{Kleene1956-rg}. A decade later, Ken Thompson transformed this theoretical notation into one of computing's most practical tools by implementing regex search in the QED text editor and the now-legendary Unix \texttt{grep} command (whose name is itself a regex invocation: \textbf{g}lobally search for a \textbf{r}egular \textbf{e}xpression and \textbf{p}rint matching lines \citep{Thompson1968-rx}).
-
-At its core, a regular expression is a compact string that defines a \textit{search pattern}. Rather than looking for one exact word, a single regex can match an entire family of strings---including misspellings, abbreviations, and formatting variants. This ability to absorb human inconsistency into a single line of code is what makes regular expressions indispensable for harmonizing free-text clinical data.
-
-\medskip
-\noindent\textbf{Key syntax elements:}
-
-\smallskip
-{\renewcommand{\arraystretch}{1.25}
-\noindent\begin{tabular}{@{}c p{0.38\linewidth} p{0.42\linewidth}@{}}
-\toprule
-\textbf{Symbol} & \textbf{Meaning} & \textbf{Example} \\
-\midrule
-\texttt{.}       & Any single character               & \texttt{h.t} matches \texttt{hat}, \texttt{hot}, \texttt{hit} \\
-\texttt{*}       & Zero or more of the preceding      & \texttt{ab*c} matches \texttt{ac}, \texttt{abc}, \texttt{abbc} \\
-\texttt{+}       & One or more of the preceding       & \texttt{ab+c} matches \texttt{abc}, \texttt{abbc} but \textit{not} \texttt{ac} \\
-\texttt{?}       & Zero or one of the preceding       & \texttt{colou?r} matches \texttt{color} and \texttt{colour} \\
-\texttt{[abc]}   & Any one character in the set       & \texttt{[ea]} matches \texttt{e} or \texttt{a} \\
-\texttt{[\^{}abc]} & Any character \textit{not} in the set & \texttt{[\^{}0-9]} matches non-digits \\
-\texttt{\^{}}    & Start of string                    & \texttt{\^{}The} matches \texttt{The\ldots} only at the start \\
-\texttt{\$}      & End of string                      & \texttt{end\$} matches \texttt{\ldots end} only at the end \\
-\texttt{|}       & Alternation (logical OR)           & \texttt{cat|dog} matches \texttt{cat} or \texttt{dog} \\
-\bottomrule
-\end{tabular}}
-
-\medskip
-\noindent\textbf{Worked example:} The pattern \texttt{w[ea]+k[nes]*} used in this chapter can be read left to right as a tiny instruction set:
-
-\begin{center}
-\begin{tikzpicture}[>=Stealth, node distance=2.0cm,
-  state/.style={circle, draw=blue!50!black, fill=blue!8, thick, minimum size=8mm, font=\footnotesize},
-  accept/.style={state, double, double distance=1.2pt},
-  every edge/.style={draw, thick, ->, font=\footnotesize}]
-  \node[state, initial, initial text=] (q0) {$q_0$};
-  \node[state, right=of q0] (q1) {$q_1$};
-  \node[state, right=of q1] (q2) {$q_2$};
-  \node[accept, right=of q2] (q3) {$q_3$};
-
-  \path (q0) edge node[above] {\texttt{w}} (q1)
-        (q1) edge node[above] {\texttt{[ea]}} (q2)
-        (q2) edge [loop above] node {\texttt{[ea]}} ()
-        (q2) edge node[above] {\texttt{k}} (q3)
-        (q3) edge [loop above] node {\texttt{[nes]}} ();
-\end{tikzpicture}
-\end{center}
-
-\noindent The machine starts at $q_0$. It must see a literal ``\texttt{w}'', then \textit{at least one} ``\texttt{e}'' or ``\texttt{a}'' (the \texttt{+} means the loop at $q_2$ must be entered at least once), then a literal ``\texttt{k}'', and finally \textit{zero or more} of ``\texttt{n}'', ``\texttt{e}'', or ``\texttt{s}'' (the \texttt{*} means $q_3$ is already accepting). This single four-state machine matches \texttt{weakness}, \texttt{weeknes}, \texttt{wakness}, \texttt{weekness}, and dozens of other misspelling variants encountered in the clinical records.
-\end{conceptbox}
-
-\subsubsection{CT Value Harmonization}
+\subsection{Reconciling CT values and PCR protocol}
 \label{sec:ct_harmonization}
-PCR cycle threshold (CT) values---representing viral load---were among the most fragmented variables in the dataset, recorded independently across up to seven source files per patient: the diagnostic linelist, pathogenesis study, follow-up study, and multiple dedicated CT value logs maintained by different laboratory personnel. To produce a single authoritative CT value per specimen, we implemented a multi-step harmonization pipeline:
+PCR cycle threshold (CT) values, a proxy for viral load, were the most fragmented variables of all, recorded independently across up to seven source files per patient: the diagnostic linelist, the pathogenesis and follow-up studies, and several dedicated CT logs kept by different laboratory staff. To land on one authoritative CT value per specimen, we reconciled them in several steps:
 
 \begin{enumerate}
-    \item \textbf{Cross-source comparison:} For each specimen, all available CT values from the different source files were aligned. We computed the range (maximum $-$ minimum) across sources. When the range exceeded a threshold of 1.5 CT units, the values were blanked and flagged for manual verification, as such discrepancies typically indicated transcription errors or sample mislabeling rather than biological variation.
+    \item Cross-source comparison: for each specimen, we aligned the CT values from the different source files and took the range (maximum $-$ minimum). When the range exceeded 1.5 CT units, we blanked the values and flagged them for manual verification, since a gap that wide usually means a transcription error or a mislabelled sample rather than biological variation.
 
-    \item \textbf{Coalesce priority:} When multiple sources agreed (range $\leq$ 1.5), we applied a deterministic priority order to select the authoritative value: follow-up CT $>$ 2022 CT log $>$ 2021 CT log $>$ Harvard CT log $>$ Lisa CT log $>$ diagnostic linelist $>$ pathogenesis file. This ordering reflected our assessment of each source's reliability and temporal proximity to the measurement event.
+    \item Coalesce priority: when the sources agreed (range $\leq$ 1.5), we picked the authoritative value by a fixed priority order: follow-up CT $>$ 2022 CT log $>$ 2021 CT log $>$ Harvard CT log $>$ Lisa CT log $>$ diagnostic linelist $>$ pathogenesis file. The order reflects our judgement of each source's reliability and its proximity to the measurement.
 
-    \item \textbf{Validity checks:} CT values were further validated using internal and positive control results. A CT value was marked as invalid if any of the following conditions were met:
+    \item Validity checks: we screened each CT value against its internal and positive controls, marking it invalid when any of the following held:
     \begin{itemize}
         \item The internal control (IC) was annotated as \texttt{no IC}, \texttt{IC negative}, \texttt{INVALID}, \texttt{INCONCLUSIVE}, or \texttt{FAILED}.
         \item The positive control CT was $\geq 45$, indicating assay failure.
         \item The internal control CT was $\geq 45$, suggesting RNA degradation or extraction failure.
     \end{itemize}
 
-    \item \textbf{Diagnostic classification:} A CT value $\geq 45$ was classified as NEGATIVE (below the limit of detection), while values $< 45$ were classified as POSITIVE for Lassa virus RNA.
+    \item Diagnostic classification: a CT value $\geq 45$ was classified as NEGATIVE (below the limit of detection), and a value $< 45$ as POSITIVE for Lassa virus RNA.
 \end{enumerate}
 
-\subsubsection{PCR Protocol Assignment}
-The diagnostic laboratory at ISTH transitioned between PCR assay kits during the study period, which directly affects the interpretation of CT values. We assigned the PCR protocol to each specimen based on the date of sample collection:
+The diagnostic laboratory at ISTH also switched PCR assay kits during the study period, which changes how a CT value should be read. We assigned each specimen a protocol from its collection date:
 \begin{itemize}
-    \item Samples processed \textbf{before January 2019} were assigned the \textbf{Nikisins} in-house assay.
-    \item Samples processed \textbf{from January 2019 onwards} were assigned the \textbf{Altona RealStar\textsuperscript{\textregistered} Lassa Virus RT-PCR Kit 2.0}, with further sub-classification into version 1 (V1) and version 2 (V2) based on lot-specific date ranges.
+    \item Samples collected before January 2019 were run on the Nikisins in-house assay.
+    \item Samples collected from January 2019 onward were run on the Altona RealStar\textsuperscript{\textregistered} Lassa Virus RT-PCR Kit 2.0, sub-classified into version~1 (V1) and version~2 (V2) by lot-specific date ranges.
 \end{itemize}
-Additionally, whether a given CT value represented the L-segment or GPC target was inferred from the protocol version and the column position in the source file, as column naming conventions varied between years.
+We also inferred whether a CT value was an L-segment or GPC target from the protocol version and the column position, since naming conventions varied between years.
 
-\subsubsection{Date Logic Verification}
-To ensure temporal consistency, we defined strict biological plausibility thresholds for clinical dates. An automated script converted all date fields to ISO~8601 format (YYYY-MM-DD), accommodating European-style decimal separators (e.g., converting ``38,5'' to \texttt{38.5} for temperature fields) and correcting common month-name typos (e.g., \texttt{FEG} $\rightarrow$ \texttt{FEB}). Records were flagged for manual review when violating the following rules:
+\subsection{Checking temporal consistency}
+To check temporal consistency, we set biological plausibility thresholds for the clinical dates. We converted every date field to ISO~8601 (YYYY-MM-DD) with a script that also fixed European-style decimal separators (\texttt{38,5} to \texttt{38.5} for temperatures) and common month-name typos (\texttt{FEG} to \texttt{FEB}). A record was flagged for manual review when it broke one of these rules:
 \begin{itemize}
-    \item \textbf{Temporal Logic:} Any records with impossible temporal sequences (e.g., \textit{Date of Discharge $<$ Date of Admission}, or \textit{Date of Death $<$ Date of Onset}) were flagged for manual review.
-    \item \textbf{Plausibility Windows:} For each patient, we defined a $\pm$~365-day window around the Date of Admission to validate all other dates (e.g., Date of Sample Collection, Date of Onset). Records falling outside these windows were flagged as potential typos (e.g., year 2017 mistakenly entered as 2071) and prioritized for manual audit.
-    \item \textbf{Cross-table Backfilling:} Where outcome dates (Date of Discharge, Date of Death) were missing from the primary table, we back-filled from secondary sources using a coalesce strategy, recovering 664 previously missing discharge dates from the pathogenesis linelist alone.
+    \item Temporal logic: any impossible sequence, such as \textit{Date of Discharge $<$ Date of Admission} or \textit{Date of Death $<$ Date of Onset}.
+    \item Plausibility windows: each date was compared against the median of that patient's other dates. A deviation of more than 100 days marked it as a gross outlier, and when the offending date was the specimen-collection anchor itself, that anchor was flagged as unreliable. Within the anchor, date-specific windows enforced biological ordering: onset within the 25 days before specimen collection, the date seen at a health facility within 25 days either side, discharge within 25 days after, and death within 15 days after. A stricter $\pm$15-day pass caught borderline cases. Dates outside these windows were treated as probable typos (a year keyed as 2071 instead of 2017, say) and prioritised for manual audit.
+    \item Cross-table backfilling: where an outcome date was missing from the primary table, we recovered it from a secondary source. For deceased patients with no recorded discharge date, the date of death served as the discharge date, recovering 664 records.
 \end{itemize}
 
-\subsubsection{Identifier Cross-Referencing}
+\subsection{Linking patients and resolving conflicts}
 \label{sec:id_crossref}
-Each patient could be associated with multiple identifiers across different study arms: a Lassa Virus ID (LVID) from the diagnostic ward, a Follow-Up ID (FUID) from the survivor cohort, and occasionally a Study Number from the pathogenesis study. The formatting of LVIDs varied substantially (e.g., \texttt{123LV17}, ``LV17/123'', ``LV-17-123''), all of which were parsed to a canonical format using regular expressions. Leading zeros were stripped to prevent spurious duplicates (e.g., \texttt{0123LV17} $\rightarrow$ \texttt{123LV17}). Cross-referencing between identifier types relied on parsing free-text \texttt{OTHER ID} fields, which contained annotations such as ``SAME AS LV18/456'' or ampersand-separated lists of linked IDs.
+Each patient could carry several identifiers across study arms: a Lassa Virus ID (LVID) from the diagnostic ward, a Follow-Up ID (FUID) from the survivor cohort, and sometimes a Study Number from the pathogenesis study. LVID formatting varied widely (\texttt{123LV17}, ``LV17/123'', ``LV-17-123''), which we parsed to a canonical format with regular expressions. We stripped leading zeros to prevent spurious duplicates (\texttt{0123LV17} to \texttt{123LV17}). We then cross-referenced identifier types by parsing the free-text \texttt{OTHER ID} field, which held annotations such as ``SAME AS LV18/456'' or ampersand-separated lists of linked IDs.
 
 
-\subsection{Resolving Inconsistencies: The "Batch" Approach}
-
-Inconsistencies were tackled in multiple extensive "Batches":
+Conflicts that survived this parsing were resolved in several rounds of manual review, the "batches":
 \begin{enumerate}
-    \item \textbf{Duplicate ID Conflicts:} Cases where the same identifier was used for different patients.
-    \item \textbf{Inter-ID Conflicts:} Cases when multiple identifiers were given to the same patient, but the clinical data conflicted (e.g., different ages, genders, region of origin).
-    \item \textbf{Inter-file Conflicts:} Discrepancies in core demographic data (e.g., conflicting ages or states of origin) between the Diagnostic surveillance file and the Pathogenesis study file.
-    \item \textbf{Date Conflicts:} Impossible clinical timelines that could not be reconciled automatically.
+    \item Duplicate ID conflicts: the same identifier used for different patients.
+    \item Inter-ID conflicts: one patient with several identifiers whose clinical data disagreed (different ages, sexes, or region of origin).
+    \item Inter-file conflicts: demographic data that disagreed between the diagnostic surveillance file and the pathogenesis study file (conflicting ages or states of origin).
+    \item Date conflicts: impossible clinical timelines that could not be reconciled automatically.
 \end{enumerate}
 
 \begin{figure}
@@ -180,36 +114,18 @@ Inconsistencies were tackled in multiple extensive "Batches":
     \label{fig:batch_audit_workflow}
 \end{figure}
 
-During these audits, physical paper admission forms and laboratory logbooks at ISTH were manually cross-referenced. This process allowed us to correct systemic digitization errors and ensure that the final "locked" dataset possessed a high degree of biological and clinical validity.
+During these audits we cross-referenced the physical paper admission forms and laboratory logbooks held at ISTH, correcting systematic digitisation errors before locking the dataset.
 
-\subsection{Cohort Definition and Exploratory Analysis Strategy}
+\subsection{The relational schema}
 
-The harmonized database was used to define three related, but analytically distinct, data views. First, a patient-level diagnostic cohort was constructed by retaining the earliest confirmed-positive diagnostic specimen for each patient with a recorded binary outcome (alive or dead). This cohort formed the primary analytical population for descriptive summaries and the presentation-time exploratory model because its key variables---age, sex, state of origin, and CT value---were available at the largest scale.
-
-Second, smaller laboratory subsets were defined through complete-case restriction for selected hematological and routine chemistry variables. These subsets were not treated as improved causal samples, but as selected analytic windows into the broader cohort. Their role was descriptive: to show which laboratory contrasts remained visible once all values required for a given comparison were observed.
-
-Third, a pathogenesis subgroup was defined from patients with serial sampling in the dedicated pathogenesis study arm. For this subgroup, repeated measurements were summarized as patient-level trajectories over days since symptom onset. Trajectory plots were based on patient-level time-bin means rather than raw specimen-level smoothers so that patients with many specimens did not dominate the visual summary.
-
-Exploratory analyses were deliberately restrained. The diagnostic cohort was summarized descriptively and then modeled with an L1-penalized logistic regression using only broadly available presentation-time variables. Laboratory comparisons were performed in selected complete-case subsets. The pathogenesis subgroup was used for descriptive trajectory plots and exploratory complete-case marker comparisons. These analyses were designed to demonstrate what the harmonized database can support, not to settle mechanistic or pathophysiological questions.
-
-\section{Results}
-
-\subsection{Database Composition and Verification}
-
-The final harmonized database contains records for more than 30,000 patients and 42,000 samples collected across diagnostic surveillance, pathogenesis sampling, follow-up studies, and sequencing workflows. The resulting resource is therefore large enough to support multiple analytical cohorts, but only after explicit separation of broadly available diagnostic variables from selectively measured laboratory and serial-sampling data.
-
-To verify that symptom normalization did not simply imprint file-format era on the cleaned dataset, we performed a Uniform Manifold Approximation and Projection (UMAP) on the binary symptom matrix. Visual inspection showed no distinct clustering by year, suggesting that the regex-based normalization successfully bridged the shift from early free-text recording to later checkbox-driven forms. This was not treated as proof of measurement validity, but as a practical check that standardization did not create obvious year-specific artifacts.
-
-\subsection{Simplified Database Architecture}
-
-The cleaned data were migrated to a MySQL 8.0 relational database. The schema was designed to decouple patient identity from specimen events and laboratory measurements, which was necessary because the raw spreadsheets repeatedly mixed patient-level and sample-level information. A simplified representation of the database is shown in Figure~\ref{fig:simplified_schema}. Conceptually, the database distinguishes the patient as the stable anchor, the admission or study encounter as the clinical context, the specimen as the sampling event, and the measurements table as the location where PCR, hematology, chemistry, immunology, and linked metadata are stored.
+We migrated the cleaned data to a MySQL 8.0 relational database whose schema separates patient identity from specimen events and laboratory measurements. That separation was necessary because the raw spreadsheets repeatedly mixed patient-level and sample-level information (Figure~\ref{fig:simplified_schema}). The patient is the stable anchor, the admission or study encounter holds the clinical context, the specimen is the sampling event, and the measurements table stores PCR, hematology, chemistry, immunology, and linked metadata.
 
 Key tables included:
 \begin{itemize}
-    \item \textbf{Patients:} The central anchor, storing unique static demographics (Sex, Date of Birth).
-    \item \textbf{Encounters:} Admission- or study-level records storing the clinical context, outcome, and admission timeline.
-    \item \textbf{Specimens:} Linked to patients and encounters, storing sampling dates, PCR results, and specimen-level identifiers.
-    \item \textbf{Measurements:} A long-format table storing laboratory variables and allowing selective study measurements to be linked without duplicating patient records.
+    \item Patients: the central anchor, holding static demographics (sex, date of birth).
+    \item Encounters: admission- or study-level records holding the clinical context, outcome, and admission timeline.
+    \item Specimens: linked to patients and encounters, holding sampling dates, PCR results, and specimen-level identifiers.
+    \item Measurements: a long-format table of laboratory variables that lets selected study measurements link in without duplicating patient records.
 \end{itemize}
 
 \begin{figure}[ht]
@@ -235,27 +151,37 @@ Key tables included:
     \label{fig:simplified_schema}
 \end{figure}
 
+\subsection{Analytical cohorts and statistical analysis}
+
+The harmonized database supports three analytically distinct data views. The diagnostic cohort retains the earliest confirmed-positive specimen for each patient with a recorded binary outcome, one row per patient. Its core variables (age, sex, state of origin, and CT value) are available at the largest scale, which makes it the right population for cross-sectional inference at presentation time, estimating the probability of a fatal outcome from what is known when a patient first arrives. The laboratory subsets are complete-case restrictions on selected hematology and routine-chemistry variables, and show which contrasts stay visible once every value a comparison needs is observed. The pathogenesis subgroup comprises patients with serial sampling in the pathogenesis arm, summarized as patient-level trajectories over days since symptom onset.
+
+These arms answer different questions and are not pooled. The pathogenesis and follow-up arms are longitudinal, so their repeated measurements are kept out of the cross-sectional diagnostic analysis, where patients sampled many times would otherwise dominate. We summarized the diagnostic cohort descriptively and modeled it with an L1-penalized logistic regression on presentation-time variables, and used the laboratory subsets and pathogenesis subgroup for complete-case comparisons and trajectory plots. These analyses are exploratory. They show what the database can support, not definitive mechanistic estimates.
+
+\section{Results}
+
+\subsection{Database Composition and Verification}
+
+The harmonized database holds records for 30,179 patients and 42,785 specimens collected between 2009 and 2022 across the diagnostic, pathogenesis, follow-up, and sequencing streams. The resource is large enough to support several analytical cohorts, but only once broadly available diagnostic variables are separated from selectively measured laboratory and serial-sampling data.
+
+% TODO: add a main linkage figure (UpSet or Venn of diagnostic / pathogenesis / follow-up / sequencing membership, highlighting sequenced specimens with a linked outcome)
+Harmonization makes these streams joinable at the level of the individual patient, which is the resource's central purpose. A total of 994 patients carry both a diagnostic record and serial pathogenesis sampling, and 475 sequenced specimens from 425 patients can now be matched to their clinical records, 303 of them with a recorded outcome. Joining a viral genome to its patient's clinical and epidemiological record was not possible while the data sat in separate spreadsheets, and it is what lets sequenced samples carry the metadata that downstream genomic analyses require.
+
+Verification rested on the manual batch audit against the original admission forms and laboratory logbooks rather than on a data-driven embedding. We considered projecting the binary symptom matrix to test whether normalization had merely encoded file-format era, but symptom presence and absence cannot be reliably separated from missingness across the archive, so such a projection would confuse true negatives with unrecorded fields and was not used.
+
 \subsection{Resolved Error Sources and Residual Weaknesses}
 
-The "Batch" cleaning process resolved significant error sources:
-\begin{itemize}
-    \item \textbf{Duplicate IDs:} Over 1,200 instances of duplicate LVIDs were resolved, often revealing family clusters (e.g., brothers/sisters admitted on the same day who were accidentally assigned the same ID).
-    \item \textbf{Impossible Dates:} Approximately 5\% of historical records contained year-entry errors (e.g., 2017 written as 2018 in January files) that were corrected via the $+/-$ 25-day logic window.
-\end{itemize}
-One major source file, the "ISTH Irrua Standardized Lab Data 2018", was excluded entirely after discrepancy analysis showed systemic misalignment between row IDs and laboratory columns. Its exclusion illustrates an important feature of this chapter's logic: harmonization was not only a process of rescuing information, but also of deciding which information could not be defended.
+The batch audit resolved several systematic error sources. Duplicate Lassa Virus identifiers, frequently produced when relatives admitted together were assigned the same number, were separated by checking demographics and clinical dates against the source forms. The same audit recovered genuine family clusters that automation would have merged. Year-entry typos, such as a January sample from 2017 recorded as 2018, were caught by the date-plausibility windows and corrected. Some records could not be defended at all: one historical laboratory file was set aside after its row identifiers proved systematically misaligned with the measurement columns. Harmonization is therefore as much about deciding which records to discard as about rescuing information.
 
 \subsection{Variable Availability and Analytical Cohorts}
 
-Given the retrospective and multi-source nature of the dataset, substantial missingness was expected, particularly for laboratory biomarkers measured only in selected study arms. Rather than organizing the chapter around arbitrary missingness tiers, we summarize variable availability in terms of the cohorts that can realistically be assembled from the database.
+Substantial missingness was expected given the retrospective, multi-source data. Rather than impose arbitrary missingness tiers, we describe availability in terms of the cohorts the database can support. Core diagnostic variables (age, sex, state of origin, outcome, and CT value) are broadly available and define a large confirmed-positive diagnostic cohort. Laboratory variables such as complete blood counts and routine chemistry are far sparser and concentrated in particular study arms, defining smaller complete-case subsets. Serially sampled measurements from the pathogenesis arm form a third subgroup, rich within patients but subject to selection and survivorship bias.
 
-Broadly available diagnostic variables, such as age, sex, state of origin, outcome, and CT value, supported the construction of a large confirmed-positive diagnostic cohort. Selectively measured laboratory variables, including complete blood count parameters and routine chemistry, defined smaller analytical subsets whose composition depended heavily on study-arm membership and specimen availability. Serially sampled measurements from the pathogenesis study formed a third, distinct subgroup with much richer within-patient information but stronger risks of selection and survivorship bias.
-
-This distinction matters analytically. Diagnostic-sample analyses can be based on variables that are broadly available and recorded at presentation. Laboratory comparisons based on complete cases are feasible, but they describe selected subsets rather than the full cohort. Serial pathogenesis analyses are informative for hypothesis generation because repeated measurements exist, yet the subgroup was not formed at random and over-represents patients who remained in care long enough to be sampled repeatedly. Figure~\ref{fig:missing_data_matrix} and Figure~\ref{fig:missingness_barplot} summarize the resulting completeness structure.
+The two completeness panels in Figure~\ref{fig:missingness_barplot}, one for the diagnostic cohort and one for the pathogenesis arm, show this structure across all variables. Supplementary Figure~\ref{fig:missing_data_matrix} resolves the same three blocks (patient metadata, hematology, and biochemistry with immunology) at the level of individual patients.
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\textwidth,height=0.7\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_missing_data_matrix}
-    \caption{Missing data matrix for representative variables in the harmonized database. Each row represents a patient and each column a variable. The figure highlights the sharp contrast between broadly available diagnostic variables and selectively measured laboratory variables, especially those concentrated in the pathogenesis study arm.}
+    \caption{\textbf{Supplementary figure.} Missing data matrix for representative variables in the harmonized database. Each row represents a patient and each column a variable. The figure highlights the sharp contrast between broadly available diagnostic variables and selectively measured laboratory variables, especially those concentrated in the pathogenesis study arm.}
     \label{fig:missing_data_matrix}
 \end{figure}
 
@@ -266,12 +192,12 @@ This distinction matters analytically. Diagnostic-sample analyses can be based o
     \label{fig:missingness_barplot}
 \end{figure}
 
-\subsection{Restrained Exploratory Analyses Supported by the Database}
+\subsection{Exploratory Analyses Supported by the Database}
 
-To demonstrate the analytical utility of the harmonized database without overstating what this retrospective resource can answer, we restricted the main exploratory analyses to two settings: a large confirmed-positive diagnostic cohort built around presentation-time variables, and a more selected pathogenesis subgroup used for descriptive and hypothesis-generating analyses.
+The database supports two tiers of exploratory analysis. The diagnostic cohort, built from presentation-time variables available at scale, is the primary demonstration that the cleaned data carry recognizable clinical signal. Smaller laboratory subsets and the serially sampled pathogenesis subgroup support secondary, hypothesis-generating analyses. Because laboratory ordering and serial sampling were not random, their figures are marked as supplementary.
 
 \subsubsection{Cohort Demographics}
-The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients spanning 2009--2022. The median age was 29 years (IQR: 19--42), with a slight female predominance (55\%). The overall case fatality rate (CFR) in this cohort was 14.7\%. CFR increased monotonically with age, and fatal cases showed lower CT values at presentation than survivors (Figure~\ref{fig:demographics}). Temporal trends showed a steady increase in confirmed cases over the study period, reflecting both improved diagnostic capacity and evolving surveillance intensity.
+The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients spanning 2009--2022, with a median age of 29 years (IQR 19--42) and a slight female predominance (55\%). The cohort is geographically concentrated around the ISTH catchment, dominated by Edo (70\%) and Ondo (14\%) states, so its composition reflects referral patterns rather than population incidence. The overall case fatality rate (CFR) was 14.7\%, rose monotonically with age, and fatal cases presented with lower CT values than survivors (Figure~\ref{fig:demographics}; geographic distribution in Supplementary Figure~\ref{fig:state_map}). Confirmed cases increased steadily over the period, reflecting expanding diagnostic capacity and surveillance intensity.
 
 \begin{figure}[ht]
     \centering
@@ -280,69 +206,65 @@ The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients 
     \label{fig:demographics}
 \end{figure}
 
-\subsubsection{Diagnostic-Sample Exploratory Analysis}
-For the main exploratory analysis, we limited modeling to presentation-time variables that were broadly available in the diagnostic cohort: age, CT value, sex, and state of origin. We used L1-penalized logistic regression as a parsimonious way to summarize which of these variables carried the strongest association with mortality at presentation. The purpose of this model was not to build a deployable prognostic score, but to test whether the harmonized database recovered clinically plausible signal using variables that are available at scale.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.7\textwidth]{chapters/03_chapters/chapter1/image/fig_state_map}
+    \caption{\textbf{Supplementary figure.} Geographic distribution of the diagnostic cohort across Nigerian states. Case counts are dominated by Edo, the location of ISTH, and reflect the hospital catchment and referral pattern rather than population incidence.}
+    \label{fig:state_map}
+\end{figure}
 
-The regularisation strength was selected via 5-fold stratified cross-validation optimising the area under the receiver operating characteristic curve (AUC). Bootstrap resampling (40 iterations) provided 95\% confidence intervals for adjusted odds ratios. State was included as an adjustment variable in the model, but the figure emphasizes the three broadly interpretable presentation-time covariates: age, CT value, and sex (Figure~\ref{fig:logistic_forest}).
+\subsubsection{Diagnostic Cohort: Presentation-Time Model}
+We modeled mortality with an L1-penalized logistic regression on the presentation-time variables available at scale: age, CT value, sex, state of origin, and days since symptom onset. Missing CT and onset values were multiply imputed under a missing-at-random assumption (MICE, $m = 20$) and the estimates pooled by Rubin's rules. Pooling matched a complete-case fit while retaining 57\% more patients ($n = 3{,}314$), with a pooled cross-validated AUC of 0.84 (imputation and pooling detail in the analysis notebook). Lower CT value and older age were the dominant correlates of death (CT odds ratio 0.25 per standard deviation, 95\% CI 0.22--0.29; age 1.52 per SD, 1.36--1.70), male sex was modestly protective (0.80, 0.71--0.90), and days since onset and state of origin were not robust (Figure~\ref{fig:logistic_forest}). These are the associations expected from prior Lassa fever experience, which we read as evidence that the cleaned cohort carries recognizable clinical signal, not as a deployable prognostic score.
 
-This simple model recovered two stable patterns that are consistent with prior clinical experience: lower CT values and older age were associated with higher mortality, whereas sex and state of origin contributed more modestly and should be interpreted more cautiously. We use these findings as a demonstration that the cleaned diagnostic cohort contains recognizable clinical signal, not as evidence that a low-dimensional model has solved prognostic inference in this setting.
-
+% TODO: confirm this figure is the MI-pooled forest matching the ORs above. phase2_findings saved the MI-pooled forest as fig_logistic_forest.png; switch the include from fig_logistic_tier1_forest.png if that file is the older complete-case/bootstrap version.
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.7\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_logistic_tier1_forest.png}
-    \caption{Adjusted odds ratios from the presentation-time exploratory logistic model for the diagnostic cohort. The model included age, CT value, sex, and state of origin, but the figure displays only the three broadly interpretable presentation-time covariates. Error bars represent 95\% bootstrap confidence intervals from 40 resamples. The figure summarizes broad clinical signal in widely available variables rather than defining a final prognostic model.}
+    \caption{Adjusted odds ratios from the presentation-time logistic model for the diagnostic cohort. The model included age, CT value, sex, state of origin, and days since onset; the three robust covariates are shown. Error bars are 95\% confidence intervals pooled across 20 imputations by Rubin's rules. The figure summarizes broad clinical signal in widely available variables rather than defining a final prognostic model.}
     \label{fig:logistic_forest}
 \end{figure}
 
-\subsubsection{Selected Laboratory Measurements}
-The harmonized database also supports exploratory complete-case comparisons in selected laboratory subsets. These analyses are smaller and more vulnerable to selection bias than the diagnostic-cohort analysis above because laboratory ordering was not random and many variables were concentrated in study-specific subgroups. We therefore use them descriptively, to show what kinds of secondary laboratory signal are visible once the database has been harmonized.
-
-Key hematological and biochemical variables differed between survivors and fatal cases within the available complete-case subsets (Figure~\ref{fig:biomarkers}). Figure~\ref{fig:symptom_heatmap} makes the selection problem explicit by showing how strongly variable availability differs across outcome groups and measurement types.
+\subsubsection{Secondary Analyses in Selected Subgroups}
+The database also supports complete-case comparisons in selected laboratory subsets. These are smaller and more exposed to selection bias than the diagnostic-cohort model, because laboratory ordering was not random and many assays were concentrated in particular study arms. Within the available complete-case subsets, aspartate aminotransferase (AST), alanine aminotransferase (ALT), creatinine, and blood urea nitrogen (BUN) all separated survivors from fatal cases (Supplementary Figure~\ref{fig:biomarkers}). Supplementary Figure~\ref{fig:symptom_heatmap} shows why these contrasts must be read apart from the diagnostic cohort, by making the outcome-dependent availability of each variable explicit.
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_biomarkers_outcome.png}
-    \caption{Distribution of selected laboratory biomarkers stratified by patient outcome in the available complete-case subsets. $P$-values are from Mann--Whitney $U$ tests. AST, ALT, and creatinine are displayed on a log$_{10}$ scale. These comparisons are exploratory because laboratory ordering and specimen availability were not random.}
+    \caption{\textbf{Supplementary figure.} Distribution of selected laboratory biomarkers stratified by patient outcome in the available complete-case subsets. $P$-values are from Mann--Whitney $U$ tests. AST, ALT, and creatinine are displayed on a log$_{10}$ scale. These comparisons are exploratory because laboratory ordering and specimen availability were not random.}
     \label{fig:biomarkers}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.6\textwidth]{chapters/03_chapters/chapter1/image/fig_symptom_heatmap.png}
-    \caption{Variable availability heatmap by outcome group, showing the fraction of surviving and fatal patients with non-missing values for representative diagnostic and laboratory variables. The figure illustrates why diagnostic-cohort analyses and selected laboratory analyses must be interpreted separately.}
+    \caption{\textbf{Supplementary figure.} Variable availability by outcome group, showing the fraction of surviving and fatal patients with non-missing values for representative diagnostic and laboratory variables. The figure illustrates why diagnostic-cohort analyses and selected laboratory analyses must be interpreted separately.}
     \label{fig:symptom_heatmap}
 \end{figure}
 
 \subsubsection{Pathogenesis Subgroup: Hypothesis-Generating Longitudinal Analysis}
 \label{sec:patho_subset}
-The pathogenesis study arm enrolled patients with serial specimen collection (median 6 specimens per patient, IQR 4--10), enabling exploratory analysis of biomarker trajectories over the disease course. A total of 875 patients with known outcomes contributed 10,803 specimens, with 92\% having a valid time axis (days from symptom onset to sampling). This subgroup is analytically attractive because repeated measurements exist, but it is also analytically fragile because entry into the subgroup and continued sampling were not random. Patients with rapid deterioration are less likely to contribute long trajectories, and the subgroup contains many measurements that do not exist at scale in the broader diagnostic cohort.
-
-\paragraph{Biomarker trajectories.} Spaghetti plots with LOWESS smoothers (Figure~\ref{fig:patho_trajectories}) revealed visually distinct trajectory patterns between survivors and fatal cases. To reduce the dominance of patients with many specimens, LOWESS was applied to patient-level time-bin means rather than raw observations. Platelet counts declined more steeply in fatal cases, while WBC and BUN trajectories diverged over the first 10--15 days after onset. We interpret these patterns descriptively and use them to nominate hypotheses for future prospective work, not as definitive estimates of temporal biomarker effects.
+The pathogenesis arm collected serial specimens (median 4 per patient, IQR 3--7) from 320 patients with a known outcome (CFR 13.4\%), contributing 1,612 specimens, 93\% with a valid time axis (days from symptom onset to sampling). Repeated measurements make biomarker trajectories possible, but entry and continued sampling were not random: patients who deteriorated rapidly contribute few specimens, so the subgroup under-represents the most severe courses. With that caveat, platelet counts declined more steeply in fatal cases, and white-cell and BUN trajectories diverged over the first 10--15 days after onset (Supplementary Figure~\ref{fig:patho_trajectories}). Cytokine and coagulation markers (around 40 variables, near 17\% per-specimen availability) were too sparse for trajectory analysis and were compared only on the first available value per patient. Interleukin-8, interleukin-6, and macrophage colony-stimulating factor emerged as candidate outcome-associated markers, to be read as leads for future validation rather than firm findings.
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories.png}
-    \caption{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome. Thin transparent lines represent individual patient trajectories; bold lines show LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are displayed on a log$_{10}$ scale. These trajectories are descriptive and should be interpreted in light of survivorship bias and selective serial sampling.}
+    \caption{\textbf{Supplementary figure.} Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome. Thin transparent lines represent individual patient trajectories; bold lines show LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are displayed on a log$_{10}$ scale. These trajectories are descriptive and should be interpreted in light of survivorship bias and selective serial sampling.}
     \label{fig:patho_trajectories}
 \end{figure}
-
-\paragraph{Exploratory immunology.} Cytokine and coagulation markers ($\sim$40 variables, $\sim$17\% per-specimen availability) were too sparse for trajectory analysis at cohort scale and were therefore summarized using exploratory complete-case comparisons based on the first non-null value per patient. Interleukin-8, interleukin-6, and macrophage colony-stimulating factor (M-CSF) emerged as candidate outcome-associated markers, but these findings are best treated as signals for future validation because the subgroup is small and strongly selected.
 
 
 
 \section{Discussion}
 
 \subsection{The Necessity of Retrospective Cleaning}
-The magnitude of inconsistencies resolved in this project---particularly the 5\% date error rate and the extensive duplication of patient IDs---highlights the fragility of spreadsheet-based surveillance for high-consequence pathogens. The \texttt{Batch} approach, while labor-intensive, was critical; automation alone would have failed to distinguish between a typographical error in a record and a legitimate family cluster. The successful UMAP assessment suggests that while data entry formats evolved from 2009 to 2022, the underlying clinical signal remained recoverable through careful regex standardization.
+The inconsistencies resolved here, from duplicated patient identifiers to implausible clinical timelines, expose the fragility of spreadsheet-based surveillance for high-consequence pathogens. The batch audit, though labor-intensive, was essential: automation alone could not separate a transcription error from a legitimate family cluster sharing an admission date. By mapping early free-text entries and later checkbox forms onto a common vocabulary, the regex-based standardization made the 2009--2022 records analyzable as a single cohort.
 
 The CT value harmonization pipeline (Section~\ref{sec:ct_harmonization}) illustrates the depth of forensic analysis required for even a single variable: seven potential source files, each with distinct naming conventions and recording practices, had to be reconciled to produce a single authoritative measurement. The range-based outlier detection (1.5 CT unit threshold) proved effective at flagging transcription errors without discarding genuine biological variation, while the validity checks against internal and positive controls ensured that technically failed assays did not contaminate the final dataset.
 
 \subsection{Utility of the Harmonized Database}
-The exploratory analyses in this chapter are deliberately modest. Their purpose is to show that the harmonized database supports coherent cohort construction and can recover plausible clinical signal from the diagnostic records without requiring aggressive modeling. In the large diagnostic cohort, age and CT value emerged as the most stable presentation-time correlates of mortality, which is consistent with prior Lassa fever studies \citep{Asogun2012-vf}. We treat this convergence as evidence that the cleaned dataset is analytically usable, not as proof that harmonization has removed all bias.
+The exploratory analyses serve a narrow purpose: to show that the harmonized database supports coherent cohort construction and recovers plausible clinical signal. In the diagnostic cohort, age and CT value were the most stable presentation-time correlates of mortality, consistent with prior Lassa fever studies \citep{Asogun2012-vf}. That recovery is reassuring but unsurprising, and on its own it is a weak test of data quality, since almost any non-corrupt dataset would reproduce these well-established associations. The more telling evidence of what harmonization bought lies elsewhere: the inconsistencies the batch audit resolved, and the cross-stream linkage that now lets sequenced samples carry their clinical and epidemiological metadata.
 
-The database also makes it possible to isolate smaller analytical subsets for complete-case laboratory comparisons and serial pathogenesis analyses. These subsets are valuable because they contain information absent from the routine diagnostic records, but they are also structurally selected. Their scientific role in this chapter is therefore narrower: they provide a basis for exploratory subgroup analyses and future study design, rather than a basis for strong mechanistic or prognostic claims.
-
-The practical contribution of the chapter is that these different levels of evidence can now be separated cleanly. Before harmonization, the data were too fragmented to define these cohorts transparently. After harmonization, it becomes possible to distinguish what can be analyzed at scale from what can only be explored in selected subgroups.
+The smaller laboratory and pathogenesis subsets are valuable because they hold information absent from the routine diagnostic records, but they are structurally selected and serve hypothesis generation rather than strong mechanistic claims. The practical gain is that these levels of evidence can now be separated cleanly: before harmonization the data were too fragmented to define the cohorts transparently, and after it the scale-limited and subgroup-only questions can be told apart.
 
 \subsection{Implementation Challenges and Limitations}
 While the relational schema (backend) is fully operational for research purposes, the planned deployment of a live user interface (frontend) for hospital staff encountered significant ``last-mile'' hurdles.
@@ -350,33 +272,25 @@ While the relational schema (backend) is fully operational for research purposes
     \item \textbf{Server Governance:} Deploying the database on local servers at ISTH required physical access and security clearances that were complicated by the remote nature of the collaboration during the pandemic era.
     \item \textbf{Integration Gaps:} The link between clinical metadata and genomic sequencing data remains static. The original vision of an automated pipeline where a new sequence appearing in the server automatically queries the clinical database was not realized due to the lack of a unified hosting environment.
 \end{enumerate}
-Consequently, this thesis relies on a ``frozen'' snapshot of the harmonized database, rather than a live system.
+Consequently, this thesis relies on a ``frozen'' snapshot of the harmonized database, rather than a live system. The harmonization pipeline and the relational schema are archived as project supplementary material.
 
 \subsection{Statistical Limitations}
 
-Several statistical limitations should be acknowledged when interpreting the results of this chapter.
+Several limitations bound these analyses. The pathogenesis subgroup over-represents patients who survived long enough for serial sampling, which attenuates the trajectory differences between survivors and fatal cases, so those analyses are hypothesis-generating rather than confirmatory. None of the models adjust for ribavirin, the standard antiviral, because treatment status is not recorded systematically and severity and treatment intensity are plausibly correlated. Laboratory values are likely missing not at random, since test ordering tracks both clinical suspicion and patient stability, so complete-case laboratory comparisons trade simplicity for stronger selection. The cohort comes entirely from ISTH in Edo State, dominated by Edo, Ondo, and Ebonyi, which limits external validity to other endemic regions. Patients who left against medical advice were grouped with survivors; they are few, and reclassifying them does not change the descriptive picture.
 
-The pathogenesis cohort over-represents patients who survived long enough for serial sampling. Patients who died within hours of admission may have only a single specimen or none from the pathogenesis arm. This survivorship bias attenuates the observed trajectory differences between survivors and fatal cases, as the most extreme deterioration trajectories are under-represented. For that reason, the pathogenesis analyses in this chapter are presented as hypothesis generation rather than hard evidence.
-
-None of the exploratory analyses adjust for ribavirin treatment, the standard antiviral therapy for Lassa fever. Treatment status is not systematically recorded in the database. This limits interpretation of all outcome associations because disease severity and treatment intensity may be correlated.
-
-Laboratory values are plausibly Missing Not At Random (MNAR) in this clinical setting: sicker patients may have more tests ordered for some variables while simultaneously being too unstable for others. Complete-case laboratory analyses therefore simplify implementation at the cost of stronger selection. This tradeoff is acceptable for exploratory work, but not for strong inference.
-
-The cohort is drawn exclusively from the Irrua Specialist Teaching Hospital in Edo State, with geographic representation dominated by Edo, Ondo, and Ebonyi states in Southwest Nigeria. External validity to other Lassa virus-endemic regions in West Africa is therefore limited.
-
-Patients discharged against medical advice (DAMA) were classified as alive in the survival analyses. DAMA cases represent less than 0.01\% of the cohort, so misclassification of these patients has negligible impact on survival estimates.
+A deeper assumption cuts across every inferential test here. The Mann--Whitney comparisons and the logistic regression treat patients as independent observations, yet Lassa fever in Nigeria is driven by several genetically distinct, co-circulating viral lineages \citep{Ehichioya2019-phylogeography-lassa-virus-nigeria,Kafetzopoulou2019-lassa-metagenomics}. Patients infected by closely related strains are not independent draws, and shared viral ancestry can correlate their outcomes in ways an independence assumption ignores, which deflates standard errors and overstates significance \citep{Felsenstein1985-phylogenies-comparative-method}. The random forest and the decision tree are less exposed, because they fit no parametric error model and report no $p$-values, although their cross-validated performance could still be optimistic if related strains fall on both sides of a fold. Accommodating that relatedness through the viral phylogeny, rather than assuming it away, is the principled response, and the genome-to-outcome linkage established in this chapter is what would make it feasible.
 
 \section{Conclusion and Future Perspectives}
 
-The harmonization of this 13-year Lassa fever dataset has produced one of the largest linked clinical repositories of its kind for a high-consequence viral pathogen. By moving beyond disconnected spreadsheets to a verified relational model, we established a resource that can support transparent cohort construction, reproducible querying, and restrained exploratory clinical analysis. The main contribution of this chapter is therefore the database itself: how it was built, how it was checked, what it contains, and where its limits remain.
+The harmonization of this 13-year Lassa fever dataset has produced a large, verified, linked clinical repository for a high-consequence viral pathogen. By moving beyond disconnected spreadsheets to a verified relational model, we established a resource that can support transparent cohort construction, reproducible querying, and restrained exploratory clinical analysis. The main contribution of this chapter is therefore the database itself: how it was built, how it was checked, what it contains, and where its limits remain.
 
 The diagnostic cohort shows that the cleaned database recovers plausible presentation-time clinical signal at scale. The pathogenesis subgroup adds richer longitudinal detail, but only for a selected subset of patients and therefore mainly as a source of hypotheses for future prospective work. Together, these two analytical layers show the value of harmonization while preserving a clear distinction between what the data can support now and what requires better-designed prospective collection.
 
 Future efforts should focus on:
 \begin{itemize}
     \item \textbf{Real-time Integration:} Establishing a direct data entry pipeline at ISTH that enforces the relational schema at the point of collection would eliminate the need for future retrospective cleaning.
-    \item \textbf{Expanded analytical use:} The harmonized database provides the foundation for the phylogenomic and clinical analyses presented in later chapters of this thesis, where clinical metadata is linked to viral genomic data.
-    \item \textbf{Public Health Dashboarding:} Once the infrastructure constraints regarding server migration are resolved, the previously designed frontend interface could be deployed to provide real-time epidemiological visualizations to Nigerian health authorities.
+    \item \textbf{Phylogenetically informed analysis:} Because the database links viral genomes to patient outcomes, the relatedness of co-circulating lineages can be modeled directly, for example with phylogenetic comparative methods that weight observations by shared ancestry, instead of assuming that patients are independent \citep{Felsenstein1985-phylogenies-comparative-method}.
+    \item \textbf{Public health dashboarding:} A lightweight read-only interface over the relational backend, of the kind scoped during this project, would let partner institutions browse epidemiological summaries without writing SQL, once the constraints on access from outside the host network are resolved.
 \end{itemize}
 
 The methods developed here provide a blueprint for handling similarly heterogeneous surveillance data in other endemic settings. They show that retrospective data can be made substantially more useful through rigorous, forensic curation, but they also show that harmonization does not erase the biases built into the original sampling and recording process.
