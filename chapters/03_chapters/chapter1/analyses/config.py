@@ -82,7 +82,7 @@ OUTCOME_ORDER = ["ALIVE", "DEAD"]
 PREVIEW_DPI = 50  # DPI for quick previews in notebooks; use 300 for final figures
 SAVE_DPI = 300   # DPI for saved figures (300 is standard for publication quality)
 
-PRIMARY_DIAGNOSTIC_VARS = ["age", "ct_gpc", "gender_clean", "state", "days_since_onset"]
+PRIMARY_DIAGNOSTIC_VARS = ["age", "ct_gpc", "gender_clean", "outcome", "state", "days_since_onset", "dateOfDischarge",  "occupation"]
 
 FIGURE_FORMATS = ("png", "pdf")
 

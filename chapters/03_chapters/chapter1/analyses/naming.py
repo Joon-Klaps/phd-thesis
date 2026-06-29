@@ -119,6 +119,7 @@ DISPLAY_NAMES: dict[str, str] = {
     "state": "State of origin",
     "time_to_event": "Time to event (days)",
     "days_since_onset": "Days since symptom onset",
+    "dateOfDischarge": "Date of outcome",
     "year": "Year of presentation",
 }
 

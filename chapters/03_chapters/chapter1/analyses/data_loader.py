@@ -83,6 +83,7 @@ def load_raw_tables() -> dict[str, pd.DataFrame]:
     ct_specimen = pd.read_csv(DATA_DIR / "ct_specimen_view.tsv", sep="\t", low_memory=False)
     hematology = pd.read_csv(DATA_DIR / "hematology.tsv", sep="\t", low_memory=False)
     biomarker = pd.read_csv(DATA_DIR / "biomarkerBlood.tsv", sep="\t", low_memory=False)
+    sequencing = pd.read_csv(DATA_DIR / "sequencing_temp.tsv", sep ="\t", low_memory=False)
     symptoms = pd.read_csv(str(SYMPTOMS_CSV_PATH), low_memory=False)
 
     return {
@@ -91,6 +92,7 @@ def load_raw_tables() -> dict[str, pd.DataFrame]:
         "ct_specimen": ct_specimen,
         "hematology": hematology,
         "biomarker": biomarker,
+        "sequencing": sequencing,
         "symptoms": symptoms,
     }
 

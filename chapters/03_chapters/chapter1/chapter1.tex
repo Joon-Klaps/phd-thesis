@@ -35,11 +35,11 @@ We aggregated more than 50 "master" Excel files spanning 2009--2022. A single fi
     \item \textbf{Follow-up study files}: longitudinal records of survivors, tracked for up to 24 months after discharge.
     \item \textbf{Sequencing metadata}: separate logs kept by the sequencing team, with sample identifiers that changed between platforms and runs.
 \end{enumerate}
-Manual entry, and in some years handwritten logs, compounded the fragmentation. Identifiers such as the Lassa Virus ID (LVID) were often duplicated or inconsistently formatted, and transcription left some clinical timelines in an impossible order.
+The fragmentation was further compounded by manual data copying; for two specific datasheets, the only available format was handwritten logs. Identifiers such as the Lassa Virus ID (LVID) were often duplicated or inconsistently formatted, and transcription left some clinical timelines in an impossible order.
 
 \subsection{Mapping variables to a common dictionary}
 
-We ingested every file into R (v3.6.3) and mapped the variable names from the 50+ source files onto one data dictionary of 60 core variables. Cleaning the column names came first. We upper-cased each header and kept only alphanumeric tokens (\texttt{[A\-Z0-9\_]}), so that "Date of Admission", \texttt{DATE OF ADMISSION}, and \texttt{date\_of\_admission} all collapsed onto the canonical \texttt{DATE\_OF\_ADMISSION}. This step does not catch misspellings such as \texttt{date of a\textbf{md}ission}, so unmatched headers still went to a manual audit before they could be mapped.
+We ingested every file into R (v3.6.3) and mapped the variable names from the 50+ source files onto one data dictionary of 60 core variables (Supplementary Table~\ref{tab:data_dictionary}). Cleaning the column names came first. We upper-cased each header and kept only alphanumeric tokens (\texttt{[A\-Z0-9\_]}), so that "Date of Admission", \texttt{DATE OF ADMISSION}, and \texttt{date\_of\_admission} all collapsed onto the canonical \texttt{DATE\_OF\_ADMISSION}. This step does not catch misspellings such as \texttt{date of a\textbf{md}ission}, so unmatched headers still went to a manual audit before they could be mapped.
 
 Missing values were written just as inconsistently. We mapped 14 string encodings of \texttt{not available} onto a single \texttt{NA}, from empty strings and a lone \texttt{"."} to free-text variants such as \texttt{NIL}, \texttt{NILL}, \texttt{Nil}, \texttt{N.A.}, and \texttt{No response}. Any encoding we missed would have surfaced downstream as a spurious non-null entry.
 
@@ -72,8 +72,6 @@ PCR cycle threshold (CT) values, a proxy for viral load, were the most fragmente
     \item Cross-source comparison: for each specimen, we aligned the CT values from the different source files and took the range (maximum $-$ minimum). When the range exceeded 1.5 CT units, we blanked the values and flagged them for manual verification, since a gap that wide usually means a transcription error or a mislabelled sample rather than biological variation or instrument noise.
 
     \item Coalesce priority: when the sources agreed (range $\leq$ 1.5), we picked the authoritative value by a fixed priority order, reflecting the source's reliability and its proximity to the measurement.
-
-
 
     \item Diagnostic classification: a CT value $\geq 45$ was classified as NEGATIVE (below the limit of detection), and a value $< 45$ as POSITIVE for Lassa virus RNA.
 \end{enumerate}
@@ -115,7 +113,7 @@ Key tables included:
 \begin{itemize}
     \item Patients: the central anchor, holding demographics (sex, age, state of origin) together with the clinical context (admission and outcome dates, outcome, and recorded symptoms).
     \item Specimens: sampling events linked to a patient, holding specimen type, collection date, and Lassa presence.
-    \item Measurements: a set of assay-specific tables, each keyed to a specimen, for the PCR cycle threshold (CT, a viral-load proxy), hematology, biochemistry, and immunology.
+    \item Measurements: a set of assay-specific tables, each keyed to a specimen, for the PCR cycle threshold (CT, a viral-load proxy), haematology, biochemistry, and immunology.
 \end{itemize}
 
 \begin{figure}[ht]
@@ -134,7 +132,7 @@ Key tables included:
 
         % per-assay measurement tables, each keyed to a specimen
         \node[meas, below=1.7cm of specimen, xshift=-3.9cm] (ct) {\textbf{CT}\\Cycle threshold\\(viral-load proxy)\\Target, PCR date};
-        \node[meas, below=1.7cm of specimen, xshift=-1.3cm] (haem) {\textbf{Hematology}\\Full blood count\\PLT, WBC, HGB};
+        \node[meas, below=1.7cm of specimen, xshift=-1.3cm] (haem) {\textbf{Haematology}\\Full blood count\\PLT, WBC, HGB};
         \node[meas, below=1.7cm of specimen, xshift=1.3cm] (biochem) {\textbf{Biochemistry}\\AST, ALT,\\creatinine, BUN};
         \node[meas, below=1.7cm of specimen, xshift=3.9cm] (immuno) {\textbf{Immunology}\\Antibody ELISA,\\FACS panels,\\cytokines};
 
@@ -144,114 +142,107 @@ Key tables included:
         \draw[arrow] (specimen) -- node[card, pos=0.55] {1:n} (biochem);
         \draw[arrow] (specimen) -- node[card, pos=0.55] {1:n} (immuno);
     \end{tikzpicture}
-    \caption{Simplified relational schema of the harmonised database. Patient identity, with the clinical context recorded once per patient, is separated from specimen-level sampling events, and each specimen links in turn to assay-specific measurement tables: the PCR cycle threshold (CT, a viral-load proxy), hematology, biochemistry, and immunology. Keying every measurement to a specimen and every specimen to a patient lets the diagnostic, pathogenesis, and follow-up records be joined per patient without duplicating patient information. The diagram is restricted to the clinical and laboratory core used in this chapter's analyses; sequencing and library-preparation tables are omitted.}
+    \caption{Simplified relational schema of the harmonised database. Patient identity, with the clinical context recorded once per patient, is separated from specimen-level sampling events, and each specimen links in turn to assay-specific measurement tables: the PCR cycle threshold (CT, a viral-load proxy), haematology, biochemistry, and immunology. Keying every measurement to a specimen and every specimen to a patient lets the diagnostic, pathogenesis, and follow-up records be joined per patient without duplicating patient information. The diagram is restricted to the clinical and laboratory core used in this chapter's analyses; sequencing and library-preparation tables are omitted.}
     \label{fig:simplified_schema}
 \end{figure}
 
 \subsection{Analytical cohorts and statistical analysis}
 
-The harmonised database supports three analytically distinct data views. The diagnostic cohort retains the earliest confirmed-positive specimen for each patient with a recorded binary outcome, one row per patient. Its core variables (age, sex, state of origin, and CT value) are available at the largest scale, which makes it the right population for cross-sectional inference at presentation time, estimating the probability of a fatal outcome from what is known when a patient first arrives. The laboratory subsets are complete-case restrictions on selected hematology and routine-chemistry variables, and show which contrasts stay visible once every value a comparison needs is observed. The pathogenesis subgroup comprises patients with serial sampling in the pathogenesis arm, summarised as patient-level trajectories over days since symptom onset.
+We validated that the harmonised dataset can effectively recover known clinical signals. These analyses serve as a robust check on the data cleaning process rather than an attempt at novel clinical prediction. Our first assessed admission variables like age, sex, state of origin, CT value as a viral-load proxy, days since symptom onset, and if they are associated with a fatal outcome. Using the diagnostic cohort, we isolated one record per patient based on their earliest confirmed-positive specimen with a recorded outcome. We summarised it descriptively and modelled outcome with an L1-penalised logistic regression for adjusted odds ratios, cross-checked by a random forest which could be simplified to a shallow decision tree. Missing CT and onset values were multiply imputed (MICE).
 
-These arms answer different questions and are not pooled. The pathogenesis and follow-up arms are longitudinal, so their repeated measurements are kept out of the cross-sectional diagnostic analysis, where patients sampled many times would otherwise dominate. We summarised the diagnostic cohort descriptively and modelled it with an L1-penalised logistic regression on presentation-time variables, and used the laboratory subsets and pathogenesis subgroup for complete-case comparisons and trajectory plots. These analyses are exploratory. They show what the database can support, not definitive mechanistic estimates.
+Our second analysis compared the laboratory markers that could separate survivors from fatal cases, addressed on complete-case haematology and chemistry subsets by group comparison. A third analysis examined how these biomarkers evolved over time using longitudinal data from the pathogenesis subgroup. Crucially, both analyses are subject to outcome-dependent sampling bias: clinicians ordered laboratory tests based on disease severity, and serial sampling inherently required patients to survive long enough to be tested. Consequently, we treat these findings strictly as hypothesis-generating and report them in the supplementary materials. Analyses were performed in Python using scikit-learn \citep{scikit-learn} and SciPy \citep{2020SciPy-NMeth}. Plots were visualised using SeaBorn \citep{Waskom2021}
 
 \section{Results}
 
-\subsection{Database Composition and Verification}
+\subsection{Database composition}
 
-The harmonised database holds records for 30,179 patients and 42,785 specimens collected between 2009 and 2022 across the diagnostic, pathogenesis, follow-up, and sequencing streams. The resource is large enough to support several analytical cohorts, but only once broadly available diagnostic variables are separated from selectively measured laboratory and serial-sampling data.
-
-% TODO: add a main linkage figure (UpSet or Venn of diagnostic / pathogenesis / follow-up / sequencing membership, highlighting sequenced specimens with a linked outcome)
-Harmonization makes these streams joinable at the level of the individual patient, which is the resource's central purpose. A total of 994 patients carry both a diagnostic record and serial pathogenesis sampling, and 475 sequenced specimens from 425 patients can now be matched to their clinical records, 303 of them with a recorded outcome. Joining a viral genome to its patient's clinical and epidemiological record was not possible while the data sat in separate spreadsheets, and it is what lets sequenced samples carry the metadata that downstream genomic analyses require.
-
-Verification rested on the manual batch audit against the original admission forms and laboratory logbooks rather than on a data-driven embedding. We considered projecting the binary symptom matrix to test whether normalization had merely encoded file-format era, but symptom presence and absence cannot be reliably separated from missingness across the archive, so such a projection would confuse true negatives with unrecorded fields and was not used.
-
-\subsection{Resolved Error Sources and Residual Weaknesses}
-
-The batch audit resolved several systematic error sources. Duplicate Lassa Virus identifiers, frequently produced when relatives admitted together were assigned the same number, were separated by checking demographics and clinical dates against the source forms. The same audit recovered genuine family clusters that automation would have merged. Year-entry typos, such as a January sample from 2017 recorded as 2018, were caught by the date-plausibility windows and corrected. Some records could not be defended at all: one historical laboratory file was set aside after its row identifiers proved systematically misaligned with the measurement columns. Harmonization is therefore as much about deciding which records to discard as about rescuing information.
-
-\subsection{Variable Availability and Analytical Cohorts}
-
-Substantial missingness was expected given the retrospective, multi-source data. Rather than impose arbitrary missingness tiers, we describe availability in terms of the cohorts the database can support. Core diagnostic variables (age, sex, state of origin, outcome, and CT value) are broadly available and define a large confirmed-positive diagnostic cohort. Laboratory variables such as complete blood counts and routine chemistry are far sparser and concentrated in particular study arms, defining smaller complete-case subsets. Serially sampled measurements from the pathogenesis arm form a third subgroup, rich within patients but subject to selection and survivorship bias.
-
-The two completeness panels in Figure~\ref{fig:missingness_barplot}, one for the diagnostic cohort and one for the pathogenesis arm, show this structure across all variables. Supplementary Figure~\ref{fig:missing_data_matrix} resolves the same three blocks (patient metadata, hematology, and biochemistry with immunology) at the level of individual patients.
+Mapping the more than 50 source files onto the 60-variable core data dictionary (Supplementary Table~\ref{tab:data_dictionary}) and migrating them to the normalised MySQL schema produced a database of 30,179 patients and 42,785 specimens collected between 2009 and 2022. The specimens divide across the diagnostic (33,047 from 30,182 patients), follow-up (5,782 from 164 patients), and pathogenesis (3,956 from 996 patients) streams (Figure~\ref{fig:stream_schema}).
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.7\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_missing_data_matrix}
-    \caption{\textbf{Supplementary figure.} Missing data matrix for representative variables in the harmonised database. Each row represents a patient and each column a variable. The figure highlights the sharp contrast between broadly available diagnostic variables and selectively measured laboratory variables, especially those concentrated in the pathogenesis study arm.}
-    \label{fig:missing_data_matrix}
+    \begin{tikzpicture}[
+        node distance=1.3cm,
+        entity/.style={draw, rounded corners=3pt, thick, align=center, minimum width=3.2cm, minimum height=1.4cm, fill=blue!8},
+        stream/.style={draw, rounded corners=3pt, thick, align=center, minimum width=2.9cm, minimum height=1.5cm, fill=orange!12},
+        seq/.style={draw, dashed, rounded corners=3pt, thick, align=center, minimum width=2.9cm, minimum height=1.5cm, fill=black!4},
+        arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=black!70},
+        darrow/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=black!55},
+        every node/.style={font=\footnotesize},
+        card/.style={font=\scriptsize, fill=white, inner sep=1pt}
+    ]
+        % specimen supertype carrying the stream discriminator
+        \node[entity] (specimen) {\textbf{Specimen}\\\textit{idSpecimen}\\Type, collection date,\\Lassa presence\\\textit{studyOrigin} (stream)};
+
+        % stream-specific sub-tables, each keyed to one specimen
+        \node[stream, below=1.9cm of specimen, xshift=-3.5cm] (diag) {\textbf{Diagnostic}\\$n = 33{,}047$\\\textit{isFirstTest}};
+        \node[stream, below=1.9cm of specimen] (fu) {\textbf{Follow-up}\\$n = 5{,}782$\\\textit{fuTimePoint}};
+        \node[stream, below=1.9cm of specimen, xshift=3.5cm] (patho) {\textbf{Pathogenesis}\\$n = 3{,}956$\\\textit{pathogenesisID},\\\textit{pathoTimePoint}};
+
+        \draw[arrow] (specimen) -- node[card, pos=0.6] {1:1} (diag);
+        \draw[arrow] (specimen) -- node[card, pos=0.6] {1:1} (fu);
+        \draw[arrow] (specimen) -- node[card, pos=0.6] {1:1} (patho);
+    \end{tikzpicture}
+    \caption{Specimen-level specialization by collection stream. The specimen is the shared supertype, carrying the fields common to every sampling event together with a \textit{studyOrigin} discriminator that records which workflow collected it. Each stream is a separate sub-table keyed back to the specimen and holding only the fields unique to that workflow: the diagnostic linelist marks the first confirmatory test (\textit{isFirstTest}), the survivor follow-up programme records a post-discharge time point (\textit{fuTimePoint}), and the pathogenesis study carries its own study identifier and serial time point (\textit{pathogenesisID}, \textit{pathoTimePoint}). Counts are specimens per stream.}
+    \label{fig:stream_schema}
 \end{figure}
 
+\subsection{Verification and resolved errors}
+
+Verification rested on a manual batch audit against the original paper admission forms and logbooks at ISTH (Figure~\ref{fig:batch_audit_workflow}) rather than on an automated rule set alone. Automated checks flagged conflicting or implausible records, which were then resolved on site. Records for 1,277 patients were reviewed against source documents. Of the 1,277 patients whose records the automated checks flagged for conflict resolution, 94.6\% were fully reconciled against the source forms and 5.4\% retained at least one record that could not be settled. Records that could not be settled had an additional free-text \texttt{comment}, that is not meant for machine reading, to indicate what went wrong on recovering the data. The most reoccuring remark was the absence of the initial survery form.
+
+\subsection{Variable completeness}
+
+Substantial missingness is unavoidable in a retrospective, multi-source archive, but most of it is structural: laboratory assays were ordered only within the study arms that collected them, so reporting their completeness across the whole archive would be inaccurate. We therefore report completeness only for the confirmed-positive diagnostic cohort that the primary analysis uses (Figure~\ref{fig:completeness}). The presentation-time variables are near-complete in that cohort: outcome by construction (100\%), and sex, state of origin, and age each near 98\%. However, the date of discharge or death is not as regularly recorderd and was only at 30\%.
+
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth]{chapters/03_chapters/chapter1/image/fig_missingness_barplot}
-    \caption{Per-variable completeness across the harmonised database. Widely available diagnostic variables remain usable at scale, whereas hematology, chemistry, and immunology variables are increasingly concentrated in selected analytical subsets.}
-    \label{fig:missingness_barplot}
+    \includegraphics[width=0.8\textwidth]{chapters/03_chapters/chapter1/image/fig_completeness}
+    \caption{Variable completeness in the confirmed-positive diagnostic cohort ($n = 3{,}391$ patients). Bars show the fraction of patients with a non-missing value, annotated with the count. Core presentation-time variables (outcome, sex, state of origin, age, occupation, days since symptom onset) are near-complete; CT value and date of outcome are the only important variables that carry missingness. Completeness is shown for this positive diagnostic cohort alone because laboratory variables were measured only within specific study arms, so archive-wide completeness would mix true gaps with out-of-scope variables.}
+    \label{fig:completeness}
 \end{figure}
 
 \subsection{Exploratory Analyses Supported by the Database}
 
-The database supports two tiers of exploratory analysis. The diagnostic cohort, built from presentation-time variables available at scale, is the primary demonstration that the cleaned data carry recognizable clinical signal. Smaller laboratory subsets and the serially sampled pathogenesis subgroup support secondary, hypothesis-generating analyses. Because laboratory ordering and serial sampling were not random, their figures are marked as supplementary.
+The database supports two tiers of exploratory analysis. The diagnostic cohort, built from lassa virus positive patients with defined outcomes, is the primary demonstration that the cleaned data carry recognizable clinical signal. Smaller laboratory subsets and the serially sampled pathogenesis subgroup support secondary, hypothesis-generating analyses.
 
 \subsubsection{Cohort Demographics}
-The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients spanning 2009--2022, with a median age of 29 years (IQR 19--42) and a slight female predominance (55\%). The cohort is geographically concentrated around the ISTH catchment, dominated by Edo (70\%) and Ondo (14\%) states, so its composition reflects referral patterns rather than population incidence. The overall case fatality rate (CFR) was 14.7\%, rose monotonically with age, and fatal cases presented with lower CT values than survivors (Figure~\ref{fig:demographics}; geographic distribution in Supplementary Figure~\ref{fig:state_map}). Confirmed cases increased steadily over the period, reflecting expanding diagnostic capacity and surveillance intensity.
+The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients spanning 2009--2022, with a median age of 29 years (IQR 19--42) and a slight female predominance (55\%). The cohort is geographically concentrated around the ISTH catchment, dominated by Edo (70\%) and Ondo (14\%) states, so its composition reflects referral patterns rather than population incidence. The overall case fatality rate (CFR) was 14.7\%, rose monotonically with age, and fatal cases presented with lower CT values than survivors (Figure~\ref{fig:demographics}; geographic distribution in Supplementary Figure~\ref{fig:state_map}). Confirmed cases increased steadily over the period, reflecting expanding diagnostic capacity and intensifying LASV outbreaks \citep{Kafetzopoulou2019-lassa-metagenomics,Besson2024-lassa-fever-critical-review}.
+
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\textwidth]{chapters/03_chapters/chapter1/image/fig_demographics}
-    \caption{Diagnostic-cohort overview. (A)~Age distribution stratified by outcome. (B)~CT value distribution by outcome, showing lower CT values in fatal cases. (C)~Number of confirmed-positive patients per year. (D)~Case fatality rate by age group.}
+    \caption{Diagnostic-cohort overview, stratified by outcome. (A)~Age distribution. (B)~CT value distribution, with lower CT values in fatal cases. (C)~Days of symptoms before presentation. (D)~Confirmed-positive patients per year.}
     \label{fig:demographics}
 \end{figure}
 
+\subsubsection{Diagnostic Cohort: variables at presentation time}
+We modelled mortality with an L1-penalised logistic regression on the presentation-time variables available at scale: age, CT value, sex, state of origin, and days since symptom onset. Missing CT and onset values were multiply imputed under a missing-at-random assumption (MICE, $m = 20$) and the estimates pooled by Rubin's rules. Lower CT value and older age were the dominant correlates of death (CT odds ratio 0.25 per standard deviation, 95\% CI 0.22--0.29; age 1.52 per SD, 1.36--1.70), male sex was modestly protective (0.80, 0.71--0.90), and days since onset and state of origin were not robust, with a pooled cross-validated AUC of 0.84. (Figure~\ref{fig:logistic_forest}). A random forest fit to the same imputed data reached a near-identical cross-validated AUC (0.85) and ranked the same covariates first, so the linear model was not missing major non-linear structure. A shallow decision tree (depth three) recovered almost the same discrimination (AUC 0.84), splitting mostly on CT value (Supplementary Figure~\ref{fig:decision_tree}). These are the associations expected from prior Lassa fever experience, which we read as evidence that the cleaned cohort carries recognisable clinical signal, not as a deployable prognostic score.
+
+% Instead of odds ratio plot, we use fig_decision surface? or both, just really like the decision surface plot.
+% should either include this plot here or we keep the ratio plot here and move the decision surface to the discussion where we then discuss it a little bit further.
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth]{chapters/03_chapters/chapter1/image/fig_state_map}
-    \caption{\textbf{Supplementary figure.} Geographic distribution of the diagnostic cohort across Nigerian states. Case counts are dominated by Edo, the location of ISTH, and reflect the hospital catchment and referral pattern rather than population incidence.}
-    \label{fig:state_map}
-\end{figure}
-
-\subsubsection{Diagnostic Cohort: Presentation-Time Model}
-We modelled mortality with an L1-penalised logistic regression on the presentation-time variables available at scale: age, CT value, sex, state of origin, and days since symptom onset. Missing CT and onset values were multiply imputed under a missing-at-random assumption (MICE, $m = 20$) and the estimates pooled by Rubin's rules. Pooling matched a complete-case fit while retaining 57\% more patients ($n = 3{,}314$), with a pooled cross-validated AUC of 0.84 (imputation and pooling detail in the analysis notebook). Lower CT value and older age were the dominant correlates of death (CT odds ratio 0.25 per standard deviation, 95\% CI 0.22--0.29; age 1.52 per SD, 1.36--1.70), male sex was modestly protective (0.80, 0.71--0.90), and days since onset and state of origin were not robust (Figure~\ref{fig:logistic_forest}). These are the associations expected from prior Lassa fever experience, which we read as evidence that the cleaned cohort carries recognisable clinical signal, not as a deployable prognostic score.
-
-% TODO: confirm this figure is the MI-pooled forest matching the ORs above. phase2_findings saved the MI-pooled forest as fig_logistic_forest.png; switch the include from fig_logistic_tier1_forest.png if that file is the older complete-case/bootstrap version.
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.7\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_logistic_tier1_forest.png}
+    \includegraphics[width=0.7\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_logistic_forest.png}
     \caption{Adjusted odds ratios from the presentation-time logistic model for the diagnostic cohort. The model included age, CT value, sex, state of origin, and days since onset; the three robust covariates are shown. Error bars are 95\% confidence intervals pooled across 20 imputations by Rubin's rules. The figure summarizes broad clinical signal in widely available variables rather than defining a final prognostic model.}
     \label{fig:logistic_forest}
 \end{figure}
 
-\subsubsection{Secondary Analyses in Selected Subgroups}
-The database also supports complete-case comparisons in selected laboratory subsets. These are smaller and more exposed to selection bias than the diagnostic-cohort model, because laboratory ordering was not random and many assays were concentrated in particular study arms. Within the available complete-case subsets, aspartate aminotransferase (AST), alanine aminotransferase (ALT), creatinine, and blood urea nitrogen (BUN) all separated survivors from fatal cases (Supplementary Figure~\ref{fig:biomarkers}). Supplementary Figure~\ref{fig:symptom_heatmap} shows why these contrasts must be read apart from the diagnostic cohort, by making the outcome-dependent availability of each variable explicit.
+% this decision tree needs to be pruned! every majority class to the right (CT<=25 FALSE) is alive so it doesn't make sense to have there also further split off into multiple branches, they should be collapsed.
+(Supplementary Figure~\ref{fig:decision_tree})
 
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_biomarkers_outcome.png}
-    \caption{\textbf{Supplementary figure.} Distribution of selected laboratory biomarkers stratified by patient outcome in the available complete-case subsets. $P$-values are from Mann--Whitney $U$ tests. AST, ALT, and creatinine are displayed on a log$_{10}$ scale. These comparisons are exploratory because laboratory ordering and specimen availability were not random.}
-    \label{fig:biomarkers}
-\end{figure}
+%Given that this analyses is based on data coming from single, already published study, we cannot delivir, should not deliver any major new results, we should not really come with new results but rather try and reproduce what they have found and further support it. See \citep{Strampe2021-factors-associated-progression-death} Hence these two subsubsections should shift focus from exploratory to reconfirming their results and maybe some nicer plots.
+\subsubsection{Secondary Analyses in Pathogenesis Subgroups}
 
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.6\textwidth]{chapters/03_chapters/chapter1/image/fig_symptom_heatmap.png}
-    \caption{\textbf{Supplementary figure.} Variable availability by outcome group, showing the fraction of surviving and fatal patients with non-missing values for representative diagnostic and laboratory variables. The figure illustrates why diagnostic-cohort analyses and selected laboratory analyses must be interpreted separately.}
-    \label{fig:symptom_heatmap}
-\end{figure}
+The database also supports complete-case comparisons in selected laboratory subsets. These are smaller and more exposed to selection bias than the diagnostic-cohort model, because laboratory ordering was not random and many assays were concentrated in particular study arms. Within these subsets, aspartate aminotransferase (AST), alanine aminotransferase (ALT), creatinine, and blood urea nitrogen (BUN) all separated survivors from fatal cases (Supplementary Figure~\ref{fig:biomarkers}). Supplementary Figure~\ref{fig:symptom_heatmap} shows why these contrasts must be read apart from the diagnostic cohort, by making the outcome-dependent availability of each variable explicit.
 
 \subsubsection{Pathogenesis Subgroup: Hypothesis-Generating Longitudinal Analysis}
 \label{sec:patho_subset}
-The pathogenesis arm collected serial specimens (median 4 per patient, IQR 3--7) from 320 patients with a known outcome (CFR 13.4\%), contributing 1,612 specimens, 93\% with a valid time axis (days from symptom onset to sampling). Repeated measurements make biomarker trajectories possible, but entry and continued sampling were not random: patients who deteriorated rapidly contribute few specimens, so the subgroup under-represents the most severe courses. With that caveat, platelet counts declined more steeply in fatal cases, and white-cell and BUN trajectories diverged over the first 10--15 days after onset (Supplementary Figure~\ref{fig:patho_trajectories}). Cytokine and coagulation markers (around 40 variables, near 17\% per-specimen availability) were too sparse for trajectory analysis and were compared only on the first available value per patient. Interleukin-8, interleukin-6, and macrophage colony-stimulating factor emerged as candidate outcome-associated markers, to be read as leads for future validation rather than firm findings.
-
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories.png}
-    \caption{\textbf{Supplementary figure.} Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome. Thin transparent lines represent individual patient trajectories; bold lines show LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are displayed on a log$_{10}$ scale. These trajectories are descriptive and should be interpreted in light of survivorship bias and selective serial sampling.}
-    \label{fig:patho_trajectories}
-\end{figure}
-
-
+The pathogenesis arm collected serial specimens (median 4 per patient, IQR 3--7) from 320 patients with a known outcome (CFR 13.4\%), contributing 1,612 specimens, 93\% with a valid time axis (days from symptom onset to sampling). Repeated measurements make biomarker trajectories possible, but entry and continued sampling were not random, because patients who deteriorate rapidly contribute few specimens, so the subgroup under-represents the most severe courses. With that caveat, white-cell count and blood urea nitrogen ran higher in fatal cases, the gap widening over the first two weeks after onset, and the liver and kidney markers (AST, ALT, creatinine, and LDH) followed the same direction (Supplementary Figure~\ref{fig:patho_trajectories}). Cytokine and coagulation markers (around 40 variables, near 17\% per-specimen availability) were too sparse for trajectories and entered only an exploratory complete-case model on the earliest specimen per patient. With fewer outcome events than candidate variables, that model could rank markers but not estimate their effects. It selected interleukin-10 (IL-10), von Willebrand factor (vWF), monocyte chemoattractant protein-1 (MCP-1), and vascular endothelial growth factor (VEGF), an endothelial and inflammatory signature to be read as leads for future validation rather than firm findings.
 
 \section{Discussion}
+
+% Database harmonisation on the scale at which individual-participant harmonisation has been reported for pooled clinical-trial archives \citep{CholesterolTreatmentTrialistsCollaboration2022-harmonisation-large-scale-heterogeneous,Balise2024-data-cleaning-harmonization-clinical} Ask me what we should or should not implement based on questionair for Joon
 
 \subsection{The Necessity of Retrospective Cleaning}
 The inconsistencies resolved here, from duplicated patient identifiers to implausible clinical timelines, expose the fragility of spreadsheet-based surveillance for high-consequence pathogens. The batch audit, though labor-intensive, was essential: automation alone could not separate a transcription error from a legitimate family cluster sharing an admission date. By mapping early free-text entries and later checkbox forms onto a common vocabulary, the regex-based standardization made the 2009--2022 records analyzable as a single cohort.
@@ -275,9 +266,13 @@ The biochemical markers that predict death best are measured only in study subse
 
 \subsection{Statistical Limitations}
 
+
 Several limitations bound these analyses. The pathogenesis subgroup over-represents patients who survived long enough for serial sampling, which attenuates the trajectory differences between survivors and fatal cases, so those analyses are hypothesis-generating rather than confirmatory. None of the models adjust for ribavirin, the standard antiviral, because treatment status is not recorded systematically and severity and treatment intensity are plausibly correlated. Laboratory values are likely missing not at random, since test ordering tracks both clinical suspicion and patient stability, so complete-case laboratory comparisons trade simplicity for stronger selection. The cohort comes entirely from ISTH in Edo State, dominated by Edo, Ondo, and Ebonyi, which limits external validity to other endemic regions. Patients who left against medical advice were grouped with survivors; they are few, and reclassifying them does not change the descriptive picture.
 
-A deeper assumption cuts across every inferential test here. The Mann--Whitney comparisons and the logistic regression treat patients as independent observations, yet Lassa fever in Nigeria is driven by several genetically distinct, co-circulating viral lineages \citep{Ehichioya2019-phylogeography-lassa-virus-nigeria,Kafetzopoulou2019-lassa-metagenomics}. Patients infected by closely related strains are not independent draws, and shared viral ancestry can correlate their outcomes in ways an independence assumption ignores, which deflates standard errors and overstates significance \citep{Felsenstein1985-phylogenies-comparative-method}. The random forest and the decision tree are less exposed, because they fit no parametric error model and report no $p$-values, although their cross-validated performance could still be optimistic if related strains fall on both sides of a fold. Accommodating that relatedness through the viral phylogeny, rather than assuming it away, is the principled response, and the genome-to-outcome linkage established in this chapter is what would make it feasible.
+% TODO should definilty as done in Balise2024-data-cleaning-harmonization-clinical give recommendations on how data of potentially large study cohorts should be done.
+
+A deeper assumption cuts across every inferential test here. The Mann--Whitney comparisons and the logistic regression treat patients as independent observations, yet Lassa fever in Nigeria is driven by several genetically distinct, co-circulating viral lineages \citep{Ehichioya2019-phylogeography-lassa-virus-nigeria,Kafetzopoulou2019-lassa-metagenomics}. Patients infected by closely related strains are not independent draws, and shared viral ancestry can correlate their outcomes in ways an independence assumption ignores, which deflates standard errors and overstates significance \citep{Felsenstein1985-phylogenies-comparative-method}. The random forest and the decision tree are less exposed, because they fit no parametric error model and report no $p$-values, although their cross-validated performance could still be optimistic if related strains fall on both sides of a fold. The principled response is to model that relatedness through the viral phylogeny rather than assume it away, and the genome-to-outcome linkage established in this chapter is what makes it feasible. Companion work in our group has begun this phylogenetically informed analysis on the linked Nigerian genomes. We mark the direction here rather than report its findings.
+% TODO (discussion, later): wire in the companion-work citation. Bib key ready: \citep{EidsmoHolt2026-bayesian-phylogenetic-lassa-virulence}. Keep it descriptive (direction only, no findings); or move the credit to Acknowledgements if citing an unpublished MSc thesis feels too exposed for the jury.
 
 \section{Conclusion and Future Perspectives}
 
