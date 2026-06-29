@@ -5,6 +5,17 @@ MAKEINDEX=makeindex
 GLOSSARIES=makeglossaries
 LATEXMK=latexmk
 OPEN_PDF ?= 1
+PDF_VIEWER := $(shell if [ -d "/Applications/Skim.app" ]; then echo "skim"; else echo "preview"; fi)
+
+define open_or_refresh
+	@if [ "$(OPEN_PDF)" = "1" ]; then \
+		if [ "$(PDF_VIEWER)" = "skim" ]; then \
+			/Applications/Skim.app/Contents/SharedSupport/displayline 0 $(MAIN).pdf 2>/dev/null || open -a Skim $(MAIN).pdf; \
+		else \
+			open $(MAIN).pdf; \
+		fi \
+	fi
+endef
 
 # Automatically find all chapter-level .bib files used to generate allpapers.bib
 CHAPTER_BIB_FILES := $(wildcard chapters/**/*.bib)
@@ -19,9 +30,11 @@ thesis: all
 $(MAIN).pdf: $(MAIN).tex allpapers.bib $(TEX_FILES)
 	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode -file-line-error" $(MAIN)
 
-# Fast incremental builds with latexmk preview mode
+# Fast incremental builds with latexmk preview mode with skim
 watch:
-	$(LATEXMK) -pdf -pvc -pdflatex="$(LATEX) -interaction=nonstopmode -file-line-error" $(MAIN)
+	$(LATEXMK) -pdf -pvc \
+		-pdflatex="$(LATEX) -interaction=nonstopmode -file-line-error" \
+		$(MAIN)
 
 allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 	@echo "Combining reference files into allpapers.bib..."
@@ -37,7 +50,7 @@ chapter-build:
 	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode -file-line-error" -jobname=$(MAIN) _chapter_build.tex
 	@rm -f _chapter_build.tex
 	@echo "Done!"
-	@if [ "$(OPEN_PDF)" = "1" ]; then open $(MAIN).pdf; fi
+	$(call open_or_refresh)
 
 2:
 	@echo "Building ONLY Introduction (chapter 02_introduction)..."
@@ -69,8 +82,8 @@ draft:
 	@printf '\\PassOptionsToPackage{draft}{graphicx}\n\\input{$(MAIN)}\n' > _draft_build.tex
 	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" -jobname=$(MAIN) _draft_build.tex
 	@rm -f _draft_build.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@echo "Done!"
+	$(call open_or_refresh)
 
 # Fast writing mode for a single chapter (no figures)
 # Usage: make fast CH=2 (for introduction), make fast CH=3.3 (for chapter 3), etc.
@@ -88,8 +101,8 @@ fast:
 	printf "\\\\PassOptionsToPackage{draft}{graphicx}\n\\\\includeonly{$$inc}\n\\\\input{$(MAIN)}\n" > _fast_build.tex
 	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" -jobname=$(MAIN) _fast_build.tex
 	@rm -f _fast_build.tex
-	@echo "Done! Opening thesis.pdf"
-	open $(MAIN).pdf
+	@echo "Done!"
+	$(call open_or_refresh)
 
 force: clean all
 

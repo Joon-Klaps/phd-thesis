@@ -28,9 +28,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#505050"
      showgrid="false"
-     inkscape:zoom="1.0246227"
-     inkscape:cx="349.39691"
-     inkscape:cy="335.73335"
+     inkscape:zoom="1.3061677"
+     inkscape:cx="248.43671"
+     inkscape:cy="257.24109"
      inkscape:window-width="1720"
      inkscape:window-height="1382"
      inkscape:window-x="1720"
@@ -154,6 +154,26 @@
          id="path186-9" />
     </marker>
   </defs>
+  <rect
+     x="60"
+     y="280"
+     width="560"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#e6e6e6;fill-opacity:1;stroke:#1a1918;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     id="rect279-3"
+     ry="3" />
+  <rect
+     x="60"
+     y="130"
+     width="560"
+     height="20"
+     rx="3"
+     stroke-width="0.5"
+     style="color:#ffffff;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', system-ui, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:#e6e6e6;fill-opacity:1;stroke:#1a1918;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     id="rect279-2"
+     ry="3" />
   <polygon
      points="520,430 360,430 318,384 492,384 "
      fill="#EF9F27"
@@ -230,15 +250,6 @@
      stroke-width="0.5"
      style="fill:#bc3b3b;stroke:#8e2d2d;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
      id="rect203" />
-  <rect
-     x="60"
-     y="130"
-     width="560"
-     height="20"
-     rx="3"
-     stroke-width="0.5"
-     style="fill:#808080;stroke:#4a4945;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
-     id="rect205" />
   <rect
      x="360"
      y="130"
@@ -376,15 +387,6 @@
      style="fill:#bc3b3b;stroke:#8e2d2d;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:0.50730994;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
      id="rect235" />
   <rect
-     x="60"
-     y="280"
-     width="560"
-     height="20"
-     rx="3"
-     stroke-width="0.5"
-     style="fill:#808080;stroke:#4a4945;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
-     id="rect237" />
-  <rect
      x="360"
      y="280"
      width="28"
@@ -485,7 +487,7 @@
      height="20"
      rx="3"
      stroke-width="0.5"
-     style="fill:#808080;stroke:#4a4945;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
+     style="fill:#e6e6e6;stroke:#1a1918;color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, 'system-ui', 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto;fill-opacity:1;stroke-opacity:1"
      id="rect279" />
   <line
      x1="334"

@@ -5,6 +5,12 @@
 $pdf_mode = 1;
 $pdflatex = 'pdflatex -interaction=nonstopmode -file-line-error %O %S';
 
+$pdf_previewer = 'open -a Skim';
+$pdf_update_method = 4;        # use Skim's refresh protocol directly
+$preview_continuous_mode = 1;
+
+$success_cmd = '/Applications/Skim.app/Contents/SharedSupport/displayline 0 %D';
+
 # Max passes — clean builds need ~4 (pdflatex, bibtex, glossary, pdflatex x2)
 $max_repeat = 5;
 

@@ -120,6 +120,22 @@
 \captionsetup[figure]{font=small,labelfont={small,bf}}
 \AtBeginEnvironment{tabular}{\footnotesize}
 
+% Auto-center table floats; auto-scale tabular to fit text width
+\usepackage{adjustbox}
+\AtBeginEnvironment{table}{\centering}
+% Center longtables using native LTleft/LTright (avoids corrupting cell typesetting)
+\setlength{\LTleft}{0pt plus 1fill}
+\setlength{\LTright}{0pt plus 1fill}
+\let\oldtabular\tabular
+\let\endoldtabular\endtabular
+\renewenvironment{tabular}[2][t]{%
+  \adjustbox{max width=\linewidth}\bgroup
+  \oldtabular[#1]{#2}%
+}{%
+  \endoldtabular
+  \egroup
+}
+
 \usepackage{graphicx}%
 \usepackage{pgffor}
 \PassOptionsToPackage{hyphens}{url}\usepackage{hyperref}
