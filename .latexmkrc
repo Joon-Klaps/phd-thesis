@@ -7,7 +7,8 @@ $pdflatex = 'pdflatex -interaction=nonstopmode -file-line-error %O %S';
 
 $pdf_previewer = 'open -a Skim';
 $pdf_update_method = 4;        # use Skim's refresh protocol directly
-$preview_continuous_mode = 1;
+# Do not set $preview_continuous_mode = 1 here — it would force every latexmk
+# invocation (including one-shot `make`/`make all`) into watch mode.
 
 $success_cmd = '/Applications/Skim.app/Contents/SharedSupport/displayline 0 %D';
 

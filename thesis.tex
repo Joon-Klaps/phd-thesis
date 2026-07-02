@@ -73,7 +73,9 @@
 \makenomenclature%
 
 % for the glossary (comment out if you do not use the glossaries package)
-\usepackage{glossaries} % For list of abbreviations
+% nonumberlist: we print the full curated list via \glsaddall rather than tracking
+% \gls{} references in text, so per-entry page numbers would be meaningless -- see CLAUDE.md.
+\usepackage[nonumberlist]{glossaries} % For list of abbreviations
 % \usepackage[automake]{glossaries-extra}
 \newcommand{\glossname}{List of Abbreviations}
 \newcommand{\myprintglossary}{%
@@ -244,6 +246,10 @@
 %    \includeabbreviations{abbreviations}
 % 2. automatic generation via the glossary package
 %    \glossary{name=MD,description=molecular dynamics}
+% We print every \newacronym entry regardless of whether it is \gls{}-referenced in the
+% text (chapters are largely standalone papers/a submodule, so full-form-on-first-mention
+% is written by hand in prose instead of via \gls{}) -- see CLAUDE.md.
+\glsaddall
 \myprintglossary
 
 % To create a list of symbols, there are 2 options
@@ -266,7 +272,81 @@
 
 % Put all glossary definitions in one location
 % NOTE: glossary entries should not end in `.' characters, as those are automatically added by the template
-\newglossaryentry{example}{name={Example},description={This is an example glossary entry}}
+\newacronym{AEC}{AEC}{Acute encephalitis case}
+\newacronym{AIC}{AIC}{Akaike information criterion}
+\newacronym{ALT}{ALT}{Alanine aminotransferase}
+\newacronym{AST}{AST}{Aspartate aminotransferase}
+\newacronym{AUC}{AUC}{Area under the curve}
+\newacronym{BAM}{BAM}{Binary alignment map}
+\newacronym{BCF}{BCF}{Binary call format}
+\newacronym{BEAST}{BEAST}{Bayesian evolutionary analysis by sampling trees}
+\newacronym{BIC}{BIC}{Bayesian information criterion}
+\newacronym{BNITM}{BNITM}{Bernhard Nocht Institute for Tropical Medicine}
+\newacronym{BUN}{BUN}{Blood urea nitrogen}
+\newacronym{BWA}{BWA}{Burrows-Wheeler aligner}
+\newacronym{CDC}{CDC}{Centers for Disease Control and Prevention}
+\newacronym{cDNA}{cDNA}{Complementary DNA}
+\newacronym{CEPI}{CEPI}{Coalition for Epidemic Preparedness Innovations}
+\newacronym{CFR}{CFR}{Case fatality rate}
+\newacronym{CI}{CI}{Confidence interval}
+\newacronym{CNERS}{CNERS}{Comité National d'Éthique pour la Recherche en Santé}
+\newacronym{COVID}{COVID-19}{Coronavirus disease 2019}
+\newacronym{CRAM}{CRAM}{Compression of BAM}
+\newacronym{CRVLFHVG}{CRV-LFHVG}{Center for Virology Research -- Laboratory for Viral Hemorrhagic Fevers in Guinea}
+\newacronym{CSV}{CSV}{Comma-separated values}
+\newacronym{CT}{CT}{Cycle threshold}
+\newacronym{CTMC}{CTMC}{Continuous-time Markov chain}
+\newacronym{DNA}{DNA}{Deoxyribonucleic acid}
+\newacronym{EBOV}{EBOV}{Ebola virus}
+\newacronym{EDTA}{EDTA}{Ethylenediaminetetraacetic acid}
+\newacronym{ELISA}{ELISA}{Enzyme-linked immunosorbent assay}
+\newacronym{FACS}{FACS}{Fluorescence-activated cell sorting}
+\newacronym{GENECONV}{GENECONV}{Gene conversion detection algorithm}
+\newacronym{GPC}{GPC}{Glycoprotein precursor}
+\newacronym{GTR}{GTR}{General time reversible}
+\newacronym{HGB}{HGB}{Haemoglobin}
+\newacronym{HIV}{HIV}{Human immunodeficiency virus}
+\newacronym{HPD}{HPD}{Highest posterior density}
+\newacronym{HKY}{HKY}{Hasegawa-Kishino-Yano}
+\newacronym{IGR}{IGR}{Intergenic region}
+\newacronym{IQR}{IQR}{Interquartile range}
+\newacronym{ISTH}{ISTH}{Irrua Specialist Teaching Hospital}
+\newacronym{LAMP1}{LAMP1}{Lysosome-associated membrane protein 1}
+\newacronym{LASSO}{LASSO}{Least absolute shrinkage and selection operator}
+\newacronym{LASV}{LASV}{Lassa virus}
+\newacronym{LFHVG}{LFHVG}{Laboratoire des Fi\`evres H\'emorragiques Virales de Guin\'ee}
+\newacronym{LOWESS}{LOWESS}{Locally weighted scatterplot smoothing}
+\newacronym{MCC}{MCC}{Maximum clade credibility}
+\newacronym{MCMC}{MCMC}{Markov chain Monte Carlo}
+\newacronym{MICE}{MICE}{Multiple imputation by chained equations}
+\newacronym{NGS}{NGS}{Next-generation sequencing}
+\newacronym{NP}{NP}{Nucleoprotein}
+\newacronym{ONT}{ONT}{Oxford Nanopore Technologies}
+\newacronym{OR}{OR}{Odds ratio}
+\newacronym{PacBio}{PacBio}{Pacific Biosciences}
+\newacronym{PAI1}{PAI-1}{Plasminogen activator inhibitor 1}
+\newacronym{PCR}{PCR}{Polymerase chain reaction}
+\newacronym{PLT}{PLT}{Platelet count}
+\newacronym{RDP}{RDP}{Recombination Detection Program}
+\newacronym{RNA}{RNA}{Ribonucleic acid}
+\newacronym{RNP}{RNP}{Ribonucleoprotein}
+\newacronym{ROC}{ROC}{Receiver operating characteristic}
+\newacronym{RTPCR}{RT-PCR}{Reverse transcription polymerase chain reaction}
+\newacronym{SAM}{SAM}{Sequence alignment map}
+\newacronym{SARSCoV2}{SARS-CoV-2}{Severe acute respiratory syndrome coronavirus 2}
+\newacronym{SD}{SD}{Standard deviation}
+\newacronym{SE}{SE}{Standard error}
+\newacronym{SISPA}{SISPA}{Sequence-independent, single-primer amplification}
+\newacronym{SMRT}{SMRT}{Single-molecule real-time}
+\newacronym{ss}{ss}{Single-stranded}
+\newacronym{TNF}{TNF}{Tumour necrosis factor}
+\newacronym{TNFR1}{TNF-R1}{Tumour necrosis factor receptor 1 (soluble)}
+\newacronym{UMI}{UMI}{Unique molecular identifier}
+\newacronym{UTR}{UTR}{Untranslated region}
+\newacronym{VCF}{VCF}{Variant call format}
+\newacronym{VHF}{VHF}{Viral haemorrhagic fever}
+\newacronym{WBC}{WBC}{White blood cell count}
+\newacronym{WHO}{WHO}{World Health Organization}
 
 % \includechapter{manual} % Remove this chapter
 % Insert here your own chapters
