@@ -16,8 +16,8 @@
 % !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 %%% COVER: Settings %%%
-\title{Lassa Virus Virulence}
-\subtitle{From Clinical and Genomic Data to Identifying Molecular Determinants}
+\title{Closing the Gaps in Lassa Virus Genomic Surveillance}
+\subtitle{From Clinical Data to Viral Genomes in West Africa}
 
 \author{Joon}{Klaps}
 
@@ -27,8 +27,8 @@
 \jury{Prof.~Dr.~Simon Dellicour\\
       Prof.~Dr.~Kai Dallmeier\\
 }
-\externaljurymember{[External Jury Member 1]}{\textit{[Affiliation]}}
-\externaljurymember{[External Jury Member 2]}{\textit{[Affiliation]}}
+\externaljurymember{Dr. Sara Monzón Fernández}{\textit{Bioinformatics Unit Instituto de Salud Carlos III, Madrid}}
+\externaljurymember{Prof. Dr. Koen Vercauteren}{\textit{Institute of Tropical Medicine, Antwerp}}
 
 % Your research group within the department
 % e.g. iMinds-DistriNet, Scientific Computing Group, ...
@@ -75,9 +75,16 @@
 % for the glossary (comment out if you do not use the glossaries package)
 % nonumberlist: we print the full curated list via \glsaddall rather than tracking
 % \gls{} references in text, so per-entry page numbers would be meaningless -- see CLAUDE.md.
-\usepackage[nonumberlist]{glossaries} % For list of abbreviations
+\usepackage[nonumberlist,nogroupskip]{glossaries} % For list of abbreviations
 % \usepackage[automake]{glossaries-extra}
 \newcommand{\glossname}{List of Abbreviations}
+% Table-style glossary: two-column longtable (abbreviation | full term) with a
+% bold header row, instead of the default list layout.
+\setglossarystyle{longheader}
+\renewcommand{\entryname}{Abbreviation}
+\renewcommand{\descriptionname}{Full term}
+\setlength{\glsdescwidth}{0.75\hsize}
+\renewcommand*{\glsnamefont}[1]{\textbf{#1}}
 \newcommand{\myprintglossary}{%
   \renewcommand{\glossaryname}{\glossname}
   \cleardoublepage%
@@ -224,6 +231,70 @@
 \patchcmd{\DOTI}{\vskip 80\p@}{\vskip 40\p@}{}{}
 \patchcmd{\DOTIS}{\vskip 40\p@}{\vskip 0\p@}{}{}
 \makeatother
+
+% ---------------------------------------------------------------
+% Chapter-opener motif: an "evolving tree" ornament under the title.
+% One motif that grows across the thesis (a line -> a fork -> a tree),
+% where the number of OCHRE tips equals the printed chapter number
+% (\value{chapter}). Branches stay charcoal; the root is an open node.
+% Call \chapteropenermotif in-flow right after \chapter{...}.
+% ---------------------------------------------------------------
+\usetikzlibrary{calc}
+\definecolor{motifcharc}{HTML}{4A4742}
+\definecolor{motifochre}{HTML}{9A6B34}
+\newcommand{\comotifroot}{\draw[motifcharc,line width=0.9pt,fill=white] (0,0) circle (1.5);}
+\newcommand{\comotiftip}[2]{\fill[motifochre] (#1,#2) circle (1.8);}
+\newcommand{\comotifnode}[2]{\fill[motifcharc] (#1,#2) circle (1.4);}
+\newcommand{\chapteropenermotif}{%
+  \par\nopagebreak\vspace{5mm}%
+  \begin{center}%
+  \begin{tikzpicture}[x=1mm,y=1mm,
+      branch/.style={motifcharc,line width=1.5pt,line cap=round},
+      bmid/.style  ={motifcharc,line width=1.25pt,line cap=round},
+      twig/.style  ={motifcharc,line width=1.0pt,line cap=round}]
+  \ifcase\value{chapter}%
+    \or% 1 tip -- a record (a line)
+      \draw[branch] (0,0) to[out=6,in=182] (90,4);
+      \comotifnode{30}{1.4}\comotifnode{60}{2.7}%
+      \comotifroot\comotiftip{90}{4}%
+    \or% 2 tips -- an assembly (a fork)
+      \draw[branch] (0,0)  to[out=6,in=200] (46,3);
+      \draw[bmid]   (46,3) to[out=24,in=186] (90,15);
+      \draw[twig]   (46,3) to[out=-20,in=172](90,-9);
+      \comotifnode{46}{3}\comotifroot\comotiftip{90}{15}\comotiftip{90}{-9}%
+    \or% 3 tips -- a phylogeny (a small tree)
+      \draw[branch] (0,0)   to[out=6,in=202] (30,3);
+      \draw[bmid]   (30,3)  to[out=30,in=196](60,14);
+      \draw[twig]   (30,3)  to[out=-22,in=168](90,-13);
+      \draw[twig]   (60,14) to[out=20,in=182](90,20);
+      \draw[twig]   (60,14) to[out=-14,in=172](90,6);
+      \comotifnode{30}{3}\comotifnode{60}{14}%
+      \comotifroot\comotiftip{90}{20}\comotiftip{90}{6}\comotiftip{90}{-13}%
+    \or% 4 tips -- a balanced tree
+      \draw[branch] (0,0)    to[out=6,in=200] (28,1);
+      \draw[bmid]   (28,1)   to[out=32,in=198](60,16);
+      \draw[bmid]   (28,1)   to[out=-30,in=162](60,-14);
+      \draw[twig]   (60,16)  to[out=18,in=182](90,22);
+      \draw[twig]   (60,16)  to[out=-12,in=172](90,10);
+      \draw[twig]   (60,-14) to[out=12,in=182](90,-8);
+      \draw[twig]   (60,-14) to[out=-16,in=170](90,-20);
+      \comotifnode{28}{1}\comotifnode{60}{16}\comotifnode{60}{-14}%
+      \comotifroot
+      \comotiftip{90}{22}\comotiftip{90}{10}\comotiftip{90}{-8}\comotiftip{90}{-20}%
+    \else% fan for any higher chapter number
+      \draw[branch] (0,0) to[out=0,in=180] (30,0);
+      \comotifroot\comotifnode{30}{0}%
+      \pgfmathsetmacro{\Ntips}{\value{chapter}}%
+      \foreach \i in {1,...,\value{chapter}}{%
+        \pgfmathsetmacro{\yy}{(\i-(\Ntips+1)/2)*11}%
+        \draw[twig] (30,0) to[out=0,in=180] (90,\yy);
+        \comotiftip{90}{\yy}%
+      }%
+  \fi
+  \end{tikzpicture}%
+  \end{center}%
+  \nopagebreak\vspace{3mm}\par
+}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
