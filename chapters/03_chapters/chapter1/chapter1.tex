@@ -102,7 +102,7 @@ Conflicts were resolved in several rounds of manual review against the original 
 \begin{figure}
     \centering
     \includegraphics[height=0.88\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/survey-form.png}
-    \caption{Paper admission form completed for each suspected Lassa fever case at ISTH. These forms served as the primary source of truth during manual batch review, consulted to resolve data conflicts that automated checks could not settle.}
+    \caption{\textbf{Paper admission form completed for each suspected Lassa fever case at ISTH.} These forms served as the primary source of truth during manual batch review, consulted to resolve data conflicts that automated checks could not settle.}
     \label{fig:batch_audit_workflow}
 \end{figure}
 
@@ -143,7 +143,7 @@ Key tables included:
         \draw[arrow] (specimen) -- node[card, pos=0.55] {1:n} (biochem);
         \draw[arrow] (specimen) -- node[card, pos=0.55] {1:n} (immuno);
     \end{tikzpicture}
-    \caption{Simplified relational schema of the harmonised database. Patient identity, with the clinical context stored once per patient, is separated from specimen-level sampling events, and each specimen links in turn to assay-specific measurement tables: the PCR cycle threshold (CT, a viral-load proxy), haematology, biochemistry, and immunology. Keying every measurement to a specimen and every specimen to a patient lets the diagnostic, pathogenesis, and follow-up records be joined per patient without duplicating patient information. The diagram is restricted to the clinical and laboratory core.}
+    \caption{\textbf{Simplified relational schema of the harmonised database.} Patient identity, with the clinical context stored once per patient, is separated from specimen-level sampling events, and each specimen links in turn to assay-specific measurement tables: the PCR cycle threshold (CT, a viral-load proxy), haematology, biochemistry, and immunology. Keying every measurement to a specimen and every specimen to a patient lets the diagnostic, pathogenesis, and follow-up records be joined per patient without duplicating patient information. The diagram is restricted to the clinical and laboratory core.}
     \label{fig:simplified_schema}
 \end{figure}
 
@@ -185,7 +185,7 @@ Mapping the more than 50 source files onto the 60-variable core data dictionary 
         \draw[arrow] (specimen) -- node[card, pos=0.6] {1:1} (fu);
         \draw[arrow] (specimen) -- node[card, pos=0.6] {1:1} (patho);
     \end{tikzpicture}
-    \caption{Specimen-level specialization by collection stream. The specimen is the shared supertype, carrying the fields common to every sampling event together with a \textit{studyOrigin} discriminator that records which workflow collected it. Each stream is a separate sub-table keyed back to the specimen and holding only the fields unique to that workflow: the diagnostic linelist marks the first confirmatory test (\textit{isFirstTest}), the survivor follow-up programme records a post-discharge time point (\textit{fuTimePoint}), and the pathogenesis study carries its own study identifier and serial time point (\textit{pathogenesisID}, \textit{pathoTimePoint}). Counts (n) are specimens per stream.}
+    \caption{\textbf{Specimen-level specialization by collection stream.} The specimen is the shared supertype, carrying the fields common to every sampling event together with a \textit{studyOrigin} discriminator that records which workflow collected it. Each stream is a separate sub-table keyed back to the specimen and holding only the fields unique to that workflow: the diagnostic linelist marks the first confirmatory test (\textit{isFirstTest}), the survivor follow-up programme records a post-discharge time point (\textit{fuTimePoint}), and the pathogenesis study carries its own study identifier and serial time point (\textit{pathogenesisID}, \textit{pathoTimePoint}). Counts (n) are specimens per stream.}
     \label{fig:stream_schema}
 \end{figure}
 
@@ -204,7 +204,7 @@ The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{chapters/03_chapters/chapter1/image/fig_demographics}
-    \caption{Diagnostic-cohort overview, stratified by outcome. (A)~Age distribution. (B)~CT value distribution, with lower CT values in fatal cases. (C)~Days of symptoms before presentation. (D)~Confirmed-positive patients per year.}
+    \caption{\textbf{Diagnostic-cohort overview, stratified by outcome.} (A)~Age distribution. (B)~CT value distribution, with lower CT values in fatal cases. (C)~Days of symptoms before presentation. (D)~Confirmed-positive patients per year.}
     \label{fig:demographics}
 \end{figure}
 
@@ -216,7 +216,7 @@ Missing predictor values were multiply imputed (MICE, $m = 20$), keeping the ful
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{chapters/03_chapters/chapter1/image/fig_logistic_forest.png}
-    \caption{Presentation-time mortality model for the diagnostic cohort ($n = 3{,}391$, 498 deaths). (A)~Cross-validated ROC for the pre-specified logistic model and a random forest fit to the same imputed data. (B)~Adjusted odds ratios from the logistic model: age (per 10 years), CT value (per 5 cycles), days since onset (per week), and male sex (male vs female). Points are odds ratios pooled across 20 imputations by Rubin's rules, bars are 95\% confidence intervals, and the dashed line marks no association. The figure summarises broad clinical signal in widely available variables rather than defining a prognostic score.}
+    \caption{\textbf{Presentation-time mortality model for the diagnostic cohort ($n = 3{,}391$, 498 deaths).} (A)~Cross-validated ROC for the pre-specified logistic model and a random forest fit to the same imputed data. (B)~Adjusted odds ratios from the logistic model: age (per 10 years), CT value (per 5 cycles), days since onset (per week), and male sex (male vs female). Points are odds ratios pooled across 20 imputations by Rubin's rules, bars are 95\% confidence intervals, and the dashed line marks no association. The figure summarises broad clinical signal in widely available variables rather than defining a prognostic score.}
     \label{fig:logistic_forest}
 \end{figure}
 
@@ -235,7 +235,7 @@ Placed on a common scale by univariable Cox regression, every LASSO-retained rou
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_pathogenesis}
-    \caption{Mortality analysis in the harmonised pathogenesis subgroup. (A)~Cross-validated ROC for death on the complete-case routine panel ($n = 679$, 61 deaths): an L1-penalised (LASSO) logistic regression over 27 presentation, chemistry, and haematology variables and a random forest both outperform a presentation-only model of age, sex, and days since onset (grey dashed). (B)~Random-forest permutation importance for the eight markers the LASSO retained; an unpenalised refit left most of them individually non-significant, so importance is reported instead of an odds-ratio forest. Viral load (CT) is measured only on the viraemic draws and is not part of this panel. (C--E)~Kaplan--Meier time to death for the three markers ranked highest in (B), blood urea nitrogen, AST, and age, each split at the median except age, which is grouped into four bands (1--20, 21--40, 41--60, 60+ years). (F--H)~Kaplan--Meier time to death for \citet{Strampe2021-factors-associated-progression-death} three admission markers (PAI-1, sTNF-R1, soluble thrombomodulin), same median-split style. Panels C--H draw on the time-to-event cohort (379 patients with a datable admission-to-outcome interval, 52 deaths), restricted per panel to patients with that marker recorded.}
+    \caption{\textbf{Mortality analysis in the harmonised pathogenesis subgroup.} (A)~Cross-validated ROC for death on the complete-case routine panel ($n = 679$, 61 deaths): an L1-penalised (LASSO) logistic regression over 27 presentation, chemistry, and haematology variables and a random forest both outperform a presentation-only model of age, sex, and days since onset (grey dashed). (B)~Random-forest permutation importance for the eight markers the LASSO retained; an unpenalised refit left most of them individually non-significant, so importance is reported instead of an odds-ratio forest. Viral load (CT) is measured only on the viraemic draws and is not part of this panel. (C--E)~Kaplan--Meier time to death for the three markers ranked highest in (B), blood urea nitrogen, AST, and age, each split at the median except age, which is grouped into four bands (1--20, 21--40, 41--60, 60+ years). (F--H)~Kaplan--Meier time to death for \citet{Strampe2021-factors-associated-progression-death} three admission markers (PAI-1, sTNF-R1, soluble thrombomodulin), same median-split style. Panels C--H draw on the time-to-event cohort (379 patients with a datable admission-to-outcome interval, 52 deaths), restricted per panel to patients with that marker recorded.}
     \label{fig:pathogenesis}
 \end{figure}
 
@@ -273,7 +273,7 @@ To our knowledge this is the longest continuous single-centre series of confirme
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]{chapters/03_chapters/chapter1/image/fig_decision_surface}
-    \caption{Predicted mortality across age and CT value from the presentation-time logistic model, shown for male and female patients at the median symptom duration. Colour is the predicted probability of death; contours mark the 15\%, 30\%, and 50\% risk levels; points are individual patients (circles survived, triangles died). Risk rises with age and as CT falls (higher viral load), and the two combine rather than acting in isolation.}
+    \caption{\textbf{Predicted mortality across age and CT value from the presentation-time logistic model.} Shown for male and female patients at the median symptom duration. Colour is the predicted probability of death; contours mark the 15\%, 30\%, and 50\% risk levels; points are individual patients (circles survived, triangles died). Risk rises with age and as CT falls (higher viral load), and the two combine rather than acting in isolation.}
     \label{fig:decision_surface}
 \end{figure}
 
