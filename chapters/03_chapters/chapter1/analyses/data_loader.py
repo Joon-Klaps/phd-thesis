@@ -318,15 +318,29 @@ def get_diagnostic_patient_cohort(cohort: pd.DataFrame) -> pd.DataFrame:
 
 
 def get_pathogenesis_cohort(cohort: pd.DataFrame) -> pd.DataFrame:
-    """All specimens from Lassa-positive patients who have at least one
-    studyOrigin == 'p' specimen, with known outcome."""
+    """All pathogenesis-workflow specimens from patients enrolled in the
+    pathogenesis study, with a known outcome.
+
+    Every patient with at least one studyOrigin == 'p' specimen is treated as a
+    confirmed Lassa case: enrolment into the prospective pathogenesis study is
+    the inclusion criterion, not a positive PCR on each individual draw. This is
+    deliberate. The pathogenesis serum draws are collected for biochemistry and
+    serology and are largely never PCR-tested (~89% of the non-positive draws
+    carry no CT value), so filtering on ``hasLassaPresent == 1`` per specimen
+    would discard fully-populated specimens purely for lacking a PCR result and
+    would drop ~600 confirmed patients whose serial draws post-date viraemia.
+    The routine chemistry and haematology are equally complete on the
+    PCR-positive and the non-PCR-tested draws (~90-98%), so keeping all draws
+    widens the biomarker screen without losing signal. CT value, which exists
+    only on the viraemic (PCR-positive) draws, is therefore handled as a
+    viraemic-subset analysis downstream, not as a cohort-wide predictor.
+    """
     patho_patients = cohort.loc[
-        (cohort["studyOrigin"] == "p") & (cohort["hasLassaPresent"] == 1),
-        "idPatients",
+        cohort["studyOrigin"] == "p", "idPatients"
     ].unique()
     patho = cohort[
         (cohort["idPatients"].isin(patho_patients))
-        & (cohort["hasLassaPresent"] == 1)
+        & (cohort["studyOrigin"] == "p")
     ].copy()
     patho = patho[patho["outcome"].isin(["ALIVE", "DEAD"])].copy()
     return patho

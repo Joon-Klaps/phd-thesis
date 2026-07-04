@@ -4,7 +4,7 @@
 
 \subsection*{Supplementary Tables}
 
-\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thetable}{S\thechapter.\arabic{table}}
 \setcounter{table}{0}
 
 \footnotesize
@@ -294,8 +294,15 @@ Deafness / tinnitus          & \texttt{D[EA]+F+[NE]+S|BU+Z} \\
 \clearpage
 \subsection*{Supplementary Figures}
 
-\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thefigure}{S\thechapter.\arabic{figure}}
 \setcounter{figure}{0}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapters/03_chapters/chapter1/image/fig_completeness}
+    \caption{Variable completeness in the confirmed-positive diagnostic cohort ($n = 3{,}391$ patients). Bars show the fraction of patients with a non-missing value, annotated with the count. Core presentation-time variables (outcome, sex, state of origin, age, occupation, days since symptom onset) are near-complete; CT value and date of outcome are the only important variables that carry missingness. Completeness is shown for this positive diagnostic cohort alone because laboratory variables were measured only within specific study arms, so archive-wide completeness would mix true gaps with out-of-scope variables.}
+    \label{fig:completeness}
+\end{figure}
 
 \begin{figure}[ht]
     \centering
@@ -306,28 +313,26 @@ Deafness / tinnitus          & \texttt{D[EA]+F+[NE]+S|BU+Z} \\
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.8\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_decision_tree.png}
-    \caption{Shallow decision tree (depth three) for the diagnostic cohort, fit to one imputed dataset, with the mortality proportion at each leaf. CT value provides most of the splits, displaying the dominant presentation-time predictor directly. The tree is an interpretable snapshot rather than a replacement for the logistic model.}
-    \label{fig:decision_tree}
-\end{figure}
-
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_biomarkers_outcome.png}
-    \caption{Distribution of selected laboratory biomarkers stratified by patient outcome in the available complete-case subsets. $P$-values are from Mann--Whitney $U$ tests. AST, ALT, and creatinine are displayed on a log$_{10}$ scale. These comparisons are exploratory because laboratory ordering and specimen availability were not random.}
-    \label{fig:biomarkers}
-\end{figure}
-
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.6\textwidth]{chapters/03_chapters/chapter1/image/fig_symptom_heatmap.png}
-    \caption{Variable availability by outcome group, showing the fraction of surviving and fatal patients with non-missing values for representative diagnostic and laboratory variables. The figure illustrates why diagnostic-cohort analyses and selected laboratory analyses must be interpreted separately.}
-    \label{fig:symptom_heatmap}
-\end{figure}
-
-\begin{figure}[ht]
-    \centering
     \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories.png}
-    \caption{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome. Thin transparent lines represent individual patient trajectories; bold lines show LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are displayed on a log$_{10}$ scale. These trajectories are descriptive and should be interpreted in light of survivorship bias and selective serial sampling.}
+    \caption{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome. Thin transparent lines are individual patient trajectories; bold lines are LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are shown on a log$_{10}$ scale. These trajectories are descriptive and are subject to survivorship bias and selective serial sampling.}
     \label{fig:patho_trajectories}
 \end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_survival.png}
+    \caption{Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths). Time origin is the first pathogenesis specimen, and survivors are censored at discharge. Markers are the eight LASSO-retained routine variables (Figure~\ref{fig:pathogenesis}A--B) and \citet{Strampe2021-factors-associated-progression-death}'s three admission markers. The nine concentration-scale markers (BUN, AST, PAI-1, TNF-R1, soluble thrombomodulin, white-cell count, granulocytes, monocytes, total bilirubin) are expressed per doubling on a log$_2$ scale, because they span two orders of magnitude and skew heavily. On a linear per-standard-deviation scale the Cox fit for BUN and AST inverts. CT is expressed per 5-cycle decrease, age per decade, and days since onset per week, each on its own clinical unit, so that every marker's point moves in the same direction as increasing risk (days since onset excepted, which shows none). Units are stated beside each label. Markers flagged with an asterisk breach the proportional-hazards assumption (Schoenfeld $p < 0.05$), so their hazard ratio averages a time-varying effect. This analysis extends \citet{Strampe2021-factors-associated-progression-death}, who did not model time to death, and is hypothesis-generating given the small number of events.}
+    \label{fig:patho_survival}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_collinearity}
+    \caption{Collinearity of the pathogenesis biomarkers at admission, shown as Spearman rank correlations among the twelve predictors carried by the time-to-death forest (Figure~\ref{fig:patho_survival}): the eight LASSO-retained routine markers (BUN, AST, total bilirubin, white-cell count, granulocytes, monocytes, age, days since onset), \citet{Strampe2021-factors-associated-progression-death}'s three admission markers (PAI-1, soluble TNF receptor 1, soluble thrombomodulin), and viral load (CT). Correlations use the earliest specimen per patient ($n = 862$), the input to the biomarker screen. The host-response and organ-damage markers form one correlated block (pairwise $\rho$ 0.34--0.74) and all correlate negatively with CT, so higher values track higher viral load. The three cell counts form a second, tighter block (white-cell count, granulocytes, and monocytes, $\rho$ 0.70--0.90), while age and days since onset are nearly independent of the rest. This shared structure is why the random forest cannot credit each marker separately (Figure~\ref{fig:pathogenesis}B) and why a multivariable Cox cannot isolate their individual hazards.}
+    \label{fig:patho_collinearity}
+\end{figure}
+
+\makeatletter
+\renewcommand{\thefigure}{\ifnum\c@chapter>\z@ \thechapter.\fi\arabic{figure}}
+\renewcommand{\thetable}{\ifnum\c@chapter>\z@ \thechapter.\fi\arabic{table}}
+\makeatother

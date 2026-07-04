@@ -82,7 +82,17 @@ OUTCOME_ORDER = ["ALIVE", "DEAD"]
 PREVIEW_DPI = 50  # DPI for quick previews in notebooks; use 300 for final figures
 SAVE_DPI = 300   # DPI for saved figures (300 is standard for publication quality)
 
-PRIMARY_DIAGNOSTIC_VARS = ["age", "ct_gpc", "gender_clean", "outcome", "state", "days_since_onset", "dateOfDischarge",  "occupation"]
+# Pre-specified presentation-time predictors for the mortality model. These pass an
+# explicit screen: recorded at/before presentation, reliably codable, available at
+# scale in the diagnostic cohort, and clinically interpretable. State is deliberately
+# excluded from the model (a referral/catchment artefact, not bedside-actionable; kept
+# only as an auxiliary variable for imputation and for descriptive geography). Year,
+# symptoms, occupation, and laboratory markers are excluded; see chapter Methods.
+MODEL_PREDICTORS = ["age", "ct_gpc", "gender_clean", "days_since_onset"]
+
+# Variables pulled for the diagnostic-cohort analyses (predictors + outcome + auxiliary
+# fields used for imputation, descriptives, and the dropped survival check).
+PRIMARY_DIAGNOSTIC_VARS = ["age", "ct_gpc", "gender_clean", "outcome", "days_since_onset", "state", "dateOfDischarge"]
 
 FIGURE_FORMATS = ("png", "pdf")
 
