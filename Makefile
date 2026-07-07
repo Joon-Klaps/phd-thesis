@@ -42,7 +42,15 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
-.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast
+.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast \
+        release diff track major minor patch 1.0.0 0.1.0 0.0.1
+
+# A version-style word passed on the command line (e.g. `make release 0.1.0`)
+# arrives as an extra goal, not an argument. Grab it here and expose it to the
+# release/diff scripts; the literal goals below are no-ops so make doesn't error.
+BUMP_ARG := $(firstword $(filter major minor patch 1.0.0 0.1.0 0.0.1,$(MAKECMDGOALS)))
+major minor patch 1.0.0 0.1.0 0.0.1:
+	@:
 
 chapter-build:
 	@if [ -z "$(INCLUDE)" ]; then echo "Error: INCLUDE is required" >&2; exit 1; fi
@@ -107,6 +115,22 @@ fast:
 force: clean all
 
 references: allpapers.bib
+
+# Cut a versioned release: bump vX.Y.Z, clean build, tag, push, publish on GitHub.
+# Bump level from the argument (default patch): `make release`, `make release minor`,
+# or `make release 0.1.0` (1.0.0=major, 0.1.0=minor, 0.0.1=patch). Override with
+# BUMP=..., and use DRY_RUN=1 / ALLOW_DIRTY=1 as needed.
+release:
+	@bash scripts/release.sh "$(if $(BUMP),$(BUMP),$(BUMP_ARG))"
+
+# Build a tracked-changes PDF (blue=added, red=removed) of the working tree vs a
+# release. Base chosen by granularity (default latest tag): `make diff`,
+# `make diff 0.1.0` (latest minor), `make diff 1.0.0` (latest major). Override
+# with FROM=vX.Y.Z; FAST=1 drops figures.
+diff:
+	@bash scripts/make-diff.sh "$(if $(FROM),$(FROM),$(BUMP_ARG))"
+
+track: diff
 
 clean:
 	$(LATEXMK) -C $(MAIN)
