@@ -1,7 +1,174 @@
-\chapter{Appendix Chapter 2}
+% !TeX root = ../../../thesis.tex
+\chapter{Supplementary materials: nf-core/viralmetagenome pipeline}
+\label{app:ch2}
 
-% \graphicspath{%
-%     {chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/Fig/}%
-% }
+\graphicspath{%
+    {chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/Fig/}%
+}
 
-% \input{chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/supplementary-methods-content.tex}
+\section*{Supplementary Methods}
+Throughout this manuscript, sequence similarity is quantified using Average Nucleotide Identity (ANI), defined as:
+\begin{equation}
+    \text{ANI} = \frac{N_{\text{matches}}}{L_{\text{global alignment}}}
+    \label{eq:ani}
+\end{equation}
+where $L_{\text{global alignment}}$ is the total length of the pairwise global alignment and $N_{\text{matches}}$ is the number of exact matches, counting only identical nucleotide pairs (A--A, C--C, G--G, T--T). Figure~\ref{fig:scaffolding-impact} (S3) and Figure~\ref{fig:mixture-resolution} (S2), both in the main text, use this definition of ANI to evaluate reconstruction accuracy.
+
+\subsection*{Evaluation of nf-core/viralmetagenome on public data}
+A metagenomic dataset was constructed from publically available data by selecting a random subset of 2,000 records from the NCBI Virus database, targeting the following viruses: \textit{Orthonairovirus haemorrhagiae}, \textit{Mammarenavirus lassaense}, \textit{Zika virus}, \textit{West Nile virus}, \textit{Monkeypox virus}, \textit{Influenza A virus}, \textit{Severe acute respiratory syndrome coronavirus 2}, and \textit{Human respiratory syncytial virus A}. Records were filtered to retain only those with associated SRA data, sequenced on the Illumina platform, and with a LibraryStrategy other than `Amplicon'. From the resulting pool, 28 samples were randomly selected and downloaded using nf-core/fetchngs. Samples were then run with nf-core/viralmetagenome using default options with the exception of \texttt{--cluster\_method 'mmseqs-cluster'} due to sequence size limitations of cdhit, and \texttt{--skip\_read\_classification} to speed up the analysis.
+
+For plant pathogens, two samples were randomly selected from the SRA at every query: \textit{Tobacco mosaic virus}, \textit{Tomato spotted wilt virus}, \textit{Cucumber mosaic virus}, and \textit{Potato virus Y}. These were also downloaded using nf-core/fetchngs and processed with viralmetagenome using the same parameters (\texttt{--cluster\_method 'mmseqs-cluster'}, \texttt{--skip\_read\_classification}), with the addition of the Virosaurus plant virus database as annotation database (\texttt{--annotation\_db} \url{https://ftp.expasy.org/databases/viralzone/2020_4/virosaurus98_plant-20200330.fas.gz}) and RVDB's v29.0 unclustered database as reference pool (\texttt{--reference\_pool} \url{https://rvdb.dbi.udel.edu/download/U-RVDBv29.0.fasta.gz}).
+
+\subsection*{Sample mixture resolution}
+To evaluate the pipeline’s ability to distinguish viral genomes from the same species in mixed samples, we simulated a set of HIV-1 co-infections. We retrieved a random subset of 2,000 HIV-1 genomes (taxid: 11676) from NCBI Virus and selected MN090277.1 as the constant reference genome. We then calculated the pairwise Average Nucleotide Identity (ANI) between all 2,000 genomes and the constant reference genome (MN090277.1) using MMseqs2 \citep{Steinegger2017-ci}. Based on these ANI values, we binned the genomes into 0.5\% intervals (ranging from 74\% to 100\%) and selected one representative genome from each bin (n=38, Supplementary Table \ref{table:mixture}). Synthetic paired-end reads were generated for both the constant reference genome and the representative genome using InSilicoSeq v2.0.1\citep{Gourle2019-ox} in 'kde' mode with the 'MiSeq' error model. Mixtures were simulated at a 50:50 abundance ratio with 50x coverage for each genome.
+
+The simulated mixtures were analyzed using viralmetagenome with the parameters \texttt{--skip\_preprocessing}, \texttt{--skip\_read\_classification}, and with U-RVDBv29.0 as a reference pool.
+
+\subsection*{Influence of scaffolding reference}
+The choice of scaffolding reference can considerably influence the completeness of the reconstructed genome. To quantify this effect, we analysed a subset of 7 Lassa virus samples from our own sequencing efforts (Lassa virus - Illumina Miseq data with UMIs). We randomly selected samples based on their measured viral load during diagnostic testing, ensuring that the dataset encompassed different viral load categories (Supplementary Fig. \ref{fig:ct-distribution}). We compared consensus genomes generated using a gradient of scaffolding reference sequences ranging from 64\% to 100\% Average Nucleotide Identity (ANI) relative to the sample's baseline consensus.
+
+To establish this gradient, we first generated a baseline consensus for each sample using the unclustered RVDB (U-RVDBv29.0) as the reference pool. We then retrieved all \textit{Mammarenavirus lassaense} (taxid: \texttt{3052310}) sequences from NCBI on the 24th of October 2025 (n = 2804) and calculated their ANI against these baseline consensus genomes using MMseqs2 \citep{Steinegger2017-ci}.  From this pool, we selected one scaffolding reference genome at every 2\% ANI interval for each sample (Supplementary Fig. \ref{fig:reference-selection}).  In total, we selected 157 reference sequences across the 7 samples (19--30 references per sample), spanning both L and S segments (Table~\ref{table:n_references} in the main text). The Lassa virus samples exhibited differential coverage between segments (S segment median ~231X, L segment median ~68X; Figure~\ref{fig:coverages} in the main text), allowing us to evaluate scaffolding performance on both complete and fragmented assemblies.
+
+By default, nf-core/viralmetagenome selects the cluster centroid as a scaffolding reference. To assess the reference influence, we slightly modified the pipeline's code to force NCBI genomes as scaffolding reference. This version of the code repository is available in the release \url{https://github.com/Joon-Klaps/viralmetagenome/releases/tag/v1.0.0-force-external-centroid}.
+
+We then ran the pipeline with the following non-default parameters: \texttt{--with\_umi}, \texttt{--umi\_deduplicate both}, \texttt{--skip\_read\_classification}, \texttt{--skip\_precluster}, \texttt{--intermediate\_consensus\_caller ivar}, \texttt{--consensus\_caller ivar}.
+
+To quantify the impact of the scaffolding reference on the final output, we performed global alignments between each test consensus genome (generated with a forced scaffolding reference) and the corresponding baseline consensus genome (generated with automatic reference selection from U-RVDB) using MAFFT \citep{Katoh2002-ox} and determined their alignment statistics (number of exact matches, number of mismatches, and alignment length).
+
+Figure~\ref{fig:scaffolding-impact}B shows only consensus genomes for which the supplied database reference genome sequence was included in the cluster and used as scaffold reference. During the clustering step (CD-HIT-EST with a default similarity threshold of 0.85 in this benchmark), CD-HIT-EST excludes supplied database reference genome sequences too divergent from the \textit{de novo} contigs from the cluster. In such cases, the pipeline proceeds without a database reference genome sequence, producing the same \textit{de novo}-only output regardless of which distant reference was supplied. Consequently, Figure~\ref{fig:scaffolding-impact}B contains fewer data points than the total number of selected references shown in Supplementary Fig.~\ref{fig:reference-selection}.
+
+We observe an almost linear correlation between reference similarity and consensus accuracy for the L segment when database reference genomes were used for scaffolding (Figure~\ref{fig:scaffolding-impact}B; Figure~\ref{fig:coverages}A--B in the main text). For the S segment, this pattern is less apparent as \textit{de novo} assemblers could reconstruct near-complete genomes for most samples (Figure~\ref{fig:scaffolding-impact}B; Figure~\ref{fig:coverages}C--D in the main text). In the L segment, where coverage was lower, nf-core/viralmetagenome was particularly effective by connecting individual contigs to improve completeness, but the accuracy was dependent on the similarity of the scaffolding reference.
+
+\clearpage
+\section*{Supplementary Figures}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{supplfig2}
+    \caption{\textbf{Distribution of diagnostic viral loads.} The distribution of diagnostic PCR Ct values for the available Lassa virus samples. Samples are classified into empirical categories (Very low, Low, Mid, High, Very high) based on their Ct values. Up to 3 random samples were selected from each category to ensure a diverse representation of viral loads.}
+    \label{fig:ct-distribution}
+\end{figure}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{supplfig3}
+    \caption{\textbf{Selection of scaffolding reference genomes across a similarity gradient.} To assess how reference divergence affects scaffolding, we compared all available NCBI \textit{Mammarenavirus lassaense} genomes against the baseline consensus (generated with U-RVDB as a reference library supplied with \texttt{--reference\_pool}) for 7 Lassa virus samples. The y-axis displays the similarity (\% ANI) of these candidate references towards the baseline consensus. For the benchmarking experiment, specific references were selected at $\sim$2\% ANI intervals, highlighted in full dots, to establish a gradient of similarity ranging from 64\% to 100\%.}
+    \label{fig:reference-selection}
+\end{figure}
+
+\clearpage
+\section*{Supplementary Tables}
+
+\ifdim\textwidth<140mm\begin{landscape}\fi
+\begin{longtable}{p{2cm}p{1.8cm}p{1.8cm}p{8.5cm}p{2cm}}
+\caption{\textbf{Overview of computational tools and methods used in the nf-core/viralmetagenome pipeline.} The pipeline integrates multiple bioinformatics tools across different stages of viral metagenomic analysis, from preprocessing to consensus calling. Each tool was selected for its specific capabilities and performance characteristics relevant to viral sequence analysis.}
+\label{table:S1} \\
+\toprule
+\textbf{Stage} & \textbf{Step} & \textbf{Tool} & \textbf{Explanation} & \textbf{Reference} \\
+\midrule
+\endfirsthead
+
+\multicolumn{5}{c}{\textit{Table \ref{table:S1} continued from previous page}} \\
+\toprule
+\textbf{Stage} & \textbf{Step} & \textbf{Tool} & \textbf{Explanation} & \textbf{Reference} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{5}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+Pre-processing & Read trimming & fastp & A high-performance preprocessing solution built in C++ that consolidates multiple quality control operations into a single workflow. Fastp delivers enhanced processing speed compared to traditional alternatives, like Trimmomatic, while handling adapter removal, quality assessment, base correction, read and filtering. Fastp also features automated adapter detection capabilities for various Illumina sequencing protocols. & \citep{Chen2018-tu} \\
+\cmidrule{3-5}
+ &  & Trimmomatic & A comprehensive preprocessing solution tailored for Illumina sequencing platforms with specialised paired-end read handling capabilities. Provides multiple pre-processing options, including adapter removal, quality-based trimming using sliding window approaches, and length-based filtering. & \citep{Bolger2014-si} \\
+\cmidrule{2-5}
+ & Complexity filtering & bbduk & A high-performance, multi-threaded tool designed to combine various data-quality-related operations, including trimming, filtering, and masking, into a single pass. It is particularly effective for removing host and other contaminant DNA using k-mer matching strategies, which is crucial for accurate metagenomic analysis. (Website: \url{https://bbmap.org}) & \citep{Bushnell2014-qy}  \\
+\cmidrule{3-5}
+ &  & PRINSEQ++ & A C++ implementation that significantly improves upon its predecessor, prinseq-lite.pl, in terms of computational efficiency. It offers extensive quality control features, including filtering by length, GC content, quality scores, N content, and sequence complexity (entropy/DUST score). & \citep{Cantu2019-vs} \\
+\midrule
+
+Metagenomic diversity & Taxonomy classification & Kraken2 & An advanced taxonomic classification system with an improved k-mer-based approach through optimised memory usage and enhanced processing speed. Incorporates protein-level search capabilities for improved detection of divergent viral sequences, with a library of pre-built RefSeq indexes on \url{https://benlangmead.github.io/aws-indexes/k2} & \citep{Wood2019-jl} \\
+\cmidrule{3-5}
+ & & Kaiju & A protein-level taxonomic classifier that employs exact matching algorithms on translated sequences using the Burrows-Wheeler transform. It can optionally allow amino acid substitutions and tends to have higher sensitivity and precision compared to k-mer-based classifiers (Kraken2). Kaiju is particularly effective for organisms with limited reference representation. A library of pre-built indexes, including RVDB, can be found on \url{https://bioinformatics-centre.github.io/kaiju/downloads.html}. & \citep{Menzel2016-tz} \\
+\midrule
+
+Assembly \& polishing & Assembly & SPAdes & A de Bruijn graph-based assembler designed to overcome challenges in complex sequencing data, such as non-uniform coverage (using multisized de Bruijn graphs) and variable insert sizes. The Spades suite contains multiple specialised modes rnaSPAdes, coronaSPAdes, metaSPAdes for extra flexibility. & \citep{Meleshko2021-gb} \\
+\cmidrule{3-5}
+ & & MEGAHIT & A succinct de Bruijn graph-based assembler specifically designed for large and complex metagenomic datasets. MEGAHIT has demonstrated the ability to generate larger assemblies with longer contig N50 and average contig length. Its relatively low memory requirements make it well-suited for handling large datasets. & \citep{Li2016-sd} \\
+\cmidrule{3-5}
+ & & Trinity & A powerful modular transcriptome reconstruction tool, capable of fully reconstructing a large fraction of transcripts, including alternative splice isoforms and transcripts from recently duplicated genes, even in the absence of a reference genome. It partitions sequence data into individual de Bruijn graphs, processing each independently to extract full-length isoforms and resolve paralogous genes. Trinity's sensitivity is comparable to methods relying on genome alignments. & \citep{Grabherr2011-ef} \\
+\cmidrule{2-5}
+ & Read alignment & BWAmem2 & An optimized version of the BWA-MEM algorithm enhanced with Intel-specific acceleration feature, providing approximately a twofold speedup in alignment throughput over BWA-MEM while ensuring identical SAM output. It is highly efficient for aligning short reads to large reference genomes. & \citep{Vasimuddin2019-rb} \\
+\cmidrule{3-5}
+ & & Bowtie2 & A fast and memory-efficient alignment tool for aligning sequencing reads to long reference sequences, such as mammalian genomes. Bowtie2 supports gapped, local, and paired-end alignment modes, combining high speed, sensitivity, and accuracy & \citep{Langmead2019-wx} \\
+\midrule
+
+Clustering & & CD-HIT-EST & A highly efficient and widely used program for clustering large sets of protein or nucleotide sequences. Implementation constraints limit processing to genomes under 10Mbp with minimum 0.8. The program employs a greedy incremental algorithm. & \citep{Li2006-nj} \\
+\cmidrule{3-5}
+ & & MMSeqs & A powerful software suite for fast and sensitive deep clustering and searching of large protein sequence sets. It is significantly faster than other tools like BLASTclust and can cluster large databases down to low sequence identity thresholds. MMseqs offers a variety of clustering modes for a lot of flexibility. & \citep{Steinegger2017-ci} \\
+\cmidrule{3-5}
+ & & VSEARCH & An open-source, versatile alternative for USEARCH. VSEARCH supports processing very large datasets, limited primarily by available memory. & \citep{Rognes2016-ju} \\
+\cmidrule{3-5}
+ & & Mash & A non-alignment based clustering technique that applies MinHash algorithms for rapid genome and metagenome distance estimation. It compresses large sequences into small, representative sketches, enabling ultra-fast estimations of global mutation distances. Mash creates compact sequence representations enabling ultra-fast similarity assessments and large-scale clustering operations, though accuracy decreases below 95\% genome similarity. & \citep{Ondov2019-bo} \\
+\cmidrule{3-5}
+ & & vRhyme & A machine learning-based binning solution specifically developed for viral genome recovery from metagenomic datasets. VRhyme addresses the unique challenges of viral sequences, such as the lack of universal marker genes. Addresses unique viral sequence characteristics through supervised learning approaches combined with coverage-based analysis across multiple samples. Generates high-quality viral bins with minimal computational overhead, though it may produce empty results when insufficient viral evidence is detected. & \citep{Kieft2022-km} \\
+\midrule
+
+Variant \& consensus calling & Variant \& consensus calling & iVar & A computational package specifically designed for viral amplicon-based sequencing, integrating functions like consensus and variant calling (including iSNVs and insertions/deletions). It is a key component of best-practice pipelines for reconstructing consensus genomes from viral sequencing data. & \citep{Grubaugh2019-xd} \\
+\cmidrule{3-5}
+ & & BCFtools & A robust suite of utilities for manipulating variant calls in VCF and BCF formats. Provides extensive functionality for variant calling using multiallelic models, data filtering, file merging, and consensus sequence generation through variant application. & \citep{Danecek2021-je} \\
+\bottomrule
+\end{longtable}
+\ifdim\textwidth<140mm\end{landscape}\fi
+
+\begin{table}[htbp]
+    \centering
+    \caption{\textbf{Overview of the used references for the used sample mixtures} (Figure~\ref{fig:mixture-resolution} in the main text). Every 0.5\% ANI interval was represented by a single reference (representative reference genome), spanning a gradient of similarity to the constant reference genome (MN090277.1).}
+    \label{table:mixture}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Mixture ID} & \textbf{Bin Range} & \textbf{Bin Representative} & \textbf{Constant Genome} \\
+        \midrule
+        HM215250.1\_7474 & 73.5--74.0\% & HM215250.1 & MN090277.1  \\
+        MK457885.1\_8080 & 79.5--80.0\% & MK457885.1 & MN090277.1  \\
+        PV207457.1\_8080 & 80.0--80.5\% & PV207457.1 & MN090277.1  \\
+        MK458218.1\_8081 & 80.5--81.0\% & MK458218.1 & MN090277.1  \\
+        MK458244.1\_8182 & 81.0--81.5\% & MK458244.1 & MN090277.1  \\
+        MK457977.1\_8282 & 81.5--82.0\% & MK457977.1 & MN090277.1  \\
+        MZ766594.1\_8282 & 82.0--82.5\% & MZ766594.1 & MN090277.1  \\
+        MT194498.1\_8283 & 82.5--83.0\% & MT194498.1 & MN090277.1  \\
+        AF443074.1\_8384 & 83.0--83.5\% & AF443074.1 & MN090277.1  \\
+        KC156117.1\_8484 & 83.5--84.0\% & KC156117.1 & MN090277.1  \\
+        MN090437.1\_8484 & 84.0--84.5\% & MN090437.1 & MN090277.1  \\
+        MW006075.1\_8485 & 84.5--85.0\% & MW006075.1 & MN090277.1  \\
+        MN090406.1\_8586 & 85.0--85.5\% & MN090406.1 & MN090277.1  \\
+        MN187301.1\_8686 & 85.5--86.0\% & MN187301.1 & MN090277.1  \\
+        MN090741.1\_8686 & 86.0--86.5\% & MN090741.1 & MN090277.1  \\
+        FJ670529.1\_8687 & 86.5--87.0\% & FJ670529.1 & MN090277.1  \\
+        MW063100.1\_8788 & 87.0--87.5\% & MW063100.1 & MN090277.1  \\
+        MT929422.1\_8888 & 87.5--88.0\% & MT929422.1 & MN090277.1  \\
+        KU168259.1\_8888 & 88.0--88.5\% & KU168259.1 & MN090277.1  \\
+        MT191024.1\_8889 & 88.5--89.0\% & MT191024.1 & MN090277.1  \\
+        PV738262.1\_8990 & 89.0--89.5\% & PV738262.1 & MN090277.1  \\
+        AY835773.1\_9090 & 89.5--90.0\% & AY835773.1 & MN090277.1  \\
+        U69588.1\_9090 & 90.0--90.5\% & U69588.1 & MN090277.1  \\
+        U69584.1\_9091 & 90.5--91.0\% & U69584.1 & MN090277.1  \\
+        MN043582.1\_9192 & 91.0--91.5\% & MN043582.1 & MN090277.1  \\
+        MW881692.1\_9292 & 91.5--92.0\% & MW881692.1 & MN090277.1  \\
+        K02083.1\_9292 & 92.0--92.5\% & K02083.1 & MN090277.1  \\
+        K02013.1\_9293 & 92.5--93.0\% & K02013.1 & MN090277.1  \\
+        AY835777.1\_9394 & 93.0--93.5\% & AY835777.1 & MN090277.1  \\
+        MN090236.1\_9494 & 93.5--94.0\% & MN090236.1 & MN090277.1  \\
+        MN090204.1\_9596 & 95.0--95.5\% & MN090204.1 & MN090277.1  \\
+        MN090294.1\_9696 & 95.5--96.0\% & MN090294.1 & MN090277.1  \\
+        MN090187.1\_9898 & 98.0--98.5\% & MN090187.1 & MN090277.1  \\
+        MN090316.1\_9899 & 98.5--99.0\% & MN090316.1 & MN090277.1  \\
+        MN090271.1\_99100 & 99.0--99.5\% & MN090271.1 & MN090277.1  \\
+        MN090277.1\_100100 & 99.5--100.0\% & MN090277.1 & MN090277.1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\cleardoublepage
