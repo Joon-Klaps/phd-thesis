@@ -236,7 +236,7 @@ Symptom checklist         & 28 binary presence/absence variables (e.g. fever, he
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{3.9cm}p{7.8cm}@{}}
-\caption{\textbf{Regular expressions used to classify free-text symptom and comorbidity entries into binary presence/absence columns.} Each patient's symptom field (\texttt{SYMTOMS}) was upper-cased before matching. Where a dedicated structured column existed, it supplied the primary value; the regular expression resolved residual free-text entries. Patterns follow POSIX extended regex syntax as implemented in R's \texttt{grepl()}. The character class \texttt{[ A-Z]\{m,n\}} matches any upper-case letter or space repeated $m$ to $n$ times and absorbs intervening words or abbreviations. The \texttt{|} operator separates alternative sub-patterns.}
+\caption{\textbf{Regular expressions used to classify free-text symptom and comorbidity entries into binary presence/absence columns.} Each patient's symptom field (\texttt{SYMPTOMS}) was upper-cased before matching. Where a dedicated structured column existed, it supplied the primary value; the regular expression resolved residual free-text entries. Patterns follow POSIX extended regex syntax as implemented in R's \texttt{grepl()}. The character class \texttt{[ A-Z]\{m,n\}} matches any upper-case letter or space repeated $m$ to $n$ times and absorbs intervening words or abbreviations. The \texttt{|} operator separates alternative sub-patterns.}
 \label{tab:regex_symptoms} \\
 \toprule
 \textbf{Symptom / comorbidity} & \textbf{Regular expression} \\
