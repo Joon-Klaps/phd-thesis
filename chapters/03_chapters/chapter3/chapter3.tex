@@ -136,8 +136,12 @@ Four Lassa fever cases were sequenced from Conakry (capital city, western part o
     \includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{chapters/03_chapters/chapter3/image/phylo_LS}
 \end{figure}
 \clearpage
+% \captionof (caption pkg) zeroes \parskip; wrap in a group so the change stays
+% local and does not leak into later chapters (discussion, conclusion, appendices).
+\begingroup
 \captionof{figure}{\textbf{Temporal Evolution of the L and S Segments of Lassa virus in Guinea.} Time scaled Maximum Clade Credibility trees for the L-segment and S-segment. Tips are colored by country of origin. Sub-lineages are annotated and colored by their predominant geographic location (e.g., Kenema, Faranah, Ganta). Clades that fall outside the sequence diversity of interest (i.e.\ have no association with the sequences reported in this manuscript) are collapsed and annotated with the total number of sequences they include. Internal nodes with a clade credibility of over 80\% have a grey dot. Sequences reported in this manuscript have their sample identification codes indicated next to their respective tip. Two co-circulating sub-lineages of Lassa virus were detected in N'Z\'er\'ekor\'e: a locally established IVb lineage (M00539, M00541, G0405, G0870, G0934), and the IVa lineage linked to the Liberian region of Ganta (M00363, M00542, M00364, G0274). The sample from Gu\'eck\'edou (G0959) grouped within the Kenema, Sierra Leone, Lassa virus cluster, reflecting its travel-linked origin. Strains that form the nosocomial transmission chain with reassorted genomes have been highlighted in bold and have a star [*].}
 \label{fig:phylo}
+\endgroup
 \clearpage
 
 \subsection{Limitations}
@@ -147,42 +151,3 @@ Several limitations temper these inferences. Sampling is uneven and tied to labo
 \section{Conclusion}
 
 This study expands the LASV genomes available from human clinical cases in Guinea from four to 28, and sets them in a phylogeographic context. Many of the new genomes fall on long branches that imply years to decades of undetected circulation in the \textit{Mastomys natalensis} reservoir before each spillover, and date the common ancestor of lineage IV to the 17\textsuperscript{th}--18\textsuperscript{th} centuries in the forested south-east. The sampled diversity splits into three geographic clusters and records repeated cross-border movement, with introductions from Ganta in Liberia into N'Z\'er\'ekor\'e and a travel-linked importation from Kenema in Sierra Leone into Gu\'eck\'edou. In Conakry, a nosocomial transmission chain carried a reassortant variant. This work rests on strengthened diagnostics in the endemic forest region (Gu\'eck\'edou and N'Z\'er\'ekor\'e) and new sequencing capacity for viral haemorrhagic fevers at CRV-LFHVG, Conakry. Sustained genomic surveillance will be needed to guide outbreak response and the development of medical countermeasures.
-
-\subsection*{Declaration of interests}
-
-All authors declare no competing interests.
-
-\subsection*{Contributions}
-
-Conceived and designed the study: G.A., F.R.K., Y.S., S.G., N.F.M., S.Du., L.E.K., S.B.
-Collected data and/or performed laboratory diagnostics: J.C., G.A., K.I., F.R.K., Y.S., S.R., M.C., S.L.M., M.H., J.H.
-Performed sequencing and/or sequence validation: J.C., G.A., K.I., S.R., M.C., S.L.M., M.H., J.H., N.P.P., M.L., A.R.
-Formal phylogenetic analysis: J.C., G.A., J.K., K.I., S.R., M.C., S.L.M., S.De.
-Phylogeography analysis: J.K., S.De.
-Project implementation: J.C., G.A., J.K., K.I., F.R.K., Y.S., S.R., M.H., J.H., A.R., E.E.E., P.L., S.G., N.F.M., S.Du., L.E.K., S.B.
-Funding acquisition: P.L., S.G., N.F.M., S.Du., S.B.
-Wrote the manuscript: J.C., G.A., J.K., K.I., S.G., N.F.M., S.Du., L.E.K., S.B.
-Edited the manuscript: all authors.
-All authors read and approved the contents of the manuscript.
-
-\subsection*{Acknowledgments}
-
-The authors thank the Agence Nationale de S\'ecurit\'e Sanitaire (ANSS), the Ministry of Health of the Republic of Guinea, the ``D\'el\'egations R\'egionale et Pr\'efectorale de la Sant\'e'' and the healthcare workers involved in the response.
-
-\subsection*{Funding}
-
-The work was supported by the German Federal Ministry of Health through support of the WHO Collaborating Centre for Arboviruses and Hemorrhagic Fever Viruses at the Bernhard-Nocht-Institute for Tropical Medicine (agreement ZMV I1-2517WHO005), the Global Health Protection Program (GHPP, agreements ZMV I1-2517GHP-704, ZMVI1-2519GHP704, and ZMI1-2521GHP921 until end of 2022, and from 2023 agreements ZMI5-2523GHP006 and ZMI5-2523GHP008), the COVID-19 surge fund (BMG ZMVI1-2520COR001), the Research and Innovation Programme of the European Union under H2020 grant agreement n\textsuperscript{o}871029-EVA-GLOBAL, the Research Foundation -- Flanders (Fonds voor Wetenschappelijk Onderzoek -- Vlaanderen, G005323N and G051322N, 1SH2V24N, 12X9222N). The BNITM is a member of the German Center for Infection Research (DZIF, partner site Hamburg--L\"ubeck--Borstel--Riems, Hamburg, Germany) and all works performed in this study have been supported by DZIF. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript, or in the decision to publish the results.
-
-\subsection*{Declaration of generative AI and AI-assisted technologies in the writing process}
-
-During the preparation of this work the author(s) used ChatGPT / free version in order to edit some sentences. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the publication.
-
-\subsection*{About the Authors}
-
-Mr.\ Camara is leading the sequencing team at Centre de recherche en Virologie -- Laboratoire des Fi\`evres H\'emorragiques Virales de Guin\'ee (CRV-LFHVG) since 2023, where he oversees genomic sequencing activities and data generation.
-
-Dr.\ Annibaldis is based at the Bernhard Nocht Institute for Tropical Medicine (BNITM) in Hamburg, where she coordinates strengthening projects for viral hemorrhagic fevers (VHFs) surveillance. Her work focuses on sequencing capacity and laboratory system strengthening in Guinea and Nigeria.
-
-Mr.\ Klaps is working as a PhD student in the laboratory of Evolutionary and Computational Virology at the Rega Institute (KU Leuven, Belgium). His work focuses on expanding the computational infrastructure for virological surveillance and intra-host sequencing analyses.
-
-Mr.\ Ifono has worked at the Laboratoire des Fi\`evres H\'emorragiques Virales de Gu\'eck\'edou (LFHV-GKD) since 2017 and currently serves as Deputy Lead for diagnostic VHF surveillance in the same laboratory. From 2021 to 2022, he led the sequencing unit at CRV-LFHVG in Conakry.

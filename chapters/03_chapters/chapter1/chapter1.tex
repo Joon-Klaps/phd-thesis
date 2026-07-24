@@ -101,7 +101,7 @@ Conflicts were resolved in several rounds of manual review against the original 
 
 \begin{figure}
     \centering
-    \includegraphics[height=0.88\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/survey-form.png}
+    \includegraphics[height=0.88\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/survey-form}
     \caption{\textbf{Paper admission form completed for each suspected Lassa fever case at ISTH.} These forms served as the primary source of truth during manual batch review, consulted to resolve data conflicts that automated checks could not settle.}
     \label{fig:batch_audit_workflow}
 \end{figure}
@@ -208,15 +208,15 @@ The patient-level diagnostic cohort comprised 3,391 confirmed-positive patients 
     \label{fig:demographics}
 \end{figure}
 
-\subsubsection{Diagnostic Cohort: variables at presentation time}
+\subsubsection{Diagnostic Cohort: variables at presentation-time}
 We modelled mortality with a pre-specified, unpenalised multivariable logistic regression on four presentation-time variables: age, CT value, sex, and days since symptom onset (3,391 patients, 498 deaths). Missingness is unavoidable in a retrospective, multi-source archive.  However for the patients included in the primary analysis, the four presentation-time variables are near-complete, with outcome by construction (100\%), and sex, state of origin, and age each near 98\%. Date of discharge or death, however, was recorded far less consistently, at only 30\% (Supplementary Figure~\ref{fig:completeness}).
 
 Missing predictor values were multiply imputed (MICE, $m = 20$), keeping the full cohort. Lower CT value and older age were the dominant correlates of death (CT odds ratio 0.39 for every five-cycle rise, 95\% CI 0.35--0.44; age 1.22 per decade, 1.14--1.29), male sex was more protective (0.63, 0.50--0.79), and days since onset carried no signal (Figure~\ref{fig:logistic_forest}B). This logistic regression model on CT, age, sex, and onset had a cross-validated AUC of 0.83. A random forest fit to the same imputed data reached a near-identical cross-validated AUC (0.84) and ranked the same variables first, so the linear model was not missing major non-linear structure (Figure~\ref{fig:logistic_forest}A).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{chapters/03_chapters/chapter1/image/fig_logistic_forest.png}
-    \caption{\textbf{Presentation-time mortality model for the diagnostic cohort ($n = 3{,}391$, 498 deaths).} (A)~Cross-validated ROC for the pre-specified logistic model and a random forest fit to the same imputed data. (B)~Adjusted odds ratios from the logistic model: age (per 10 years), CT value (per 5 cycles), days since onset (per week), and male sex (male vs female). Points are odds ratios pooled across 20 imputations by Rubin's rules, bars are 95\% confidence intervals, and the dashed line marks no association. The figure summarises broad clinical signal in widely available variables rather than defining a prognostic score.}
+    \includegraphics[width=0.9\textwidth]{chapters/03_chapters/chapter1/image/fig_logistic_forest}
+    \caption{\textbf{Presentation-time mortality model for the diagnostic cohort ($\bm{n = 3{,}391}$, 498 deaths).} (A)~Cross-validated ROC for the pre-specified logistic model and a random forest fit to the same imputed data. (B)~Adjusted odds ratios from the logistic model: age (per 10 years), CT value (per 5 cycles), days since onset (per week), and male sex (male vs female). Points are odds ratios pooled across 20 imputations by Rubin's rules, bars are 95\% confidence intervals, and the dashed line marks no association. The figure summarises broad clinical signal in widely available variables rather than defining a prognostic score.}
     \label{fig:logistic_forest}
 \end{figure}
 

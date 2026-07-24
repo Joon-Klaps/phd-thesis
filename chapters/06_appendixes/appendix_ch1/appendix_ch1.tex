@@ -307,14 +307,14 @@ Deafness / tinnitus          & \texttt{D[EA]+F+[NE]+S|BU+Z} \\
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories.png}
+    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories}
     \caption{\textbf{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.} Thin transparent lines are individual patient trajectories; bold lines are LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are shown on a log$_{10}$ scale. These trajectories are descriptive and are subject to survivorship bias and selective serial sampling.}
     \label{fig:patho_trajectories}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_survival.png}
+    \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_survival}
     \caption{\textbf{Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).} Time origin is the first pathogenesis specimen, and survivors are censored at discharge. Markers are the eight LASSO-retained routine variables (Figure~\ref{fig:pathogenesis}A--B) and \citet{Strampe2021-factors-associated-progression-death}'s three admission markers. The nine concentration-scale markers (BUN, AST, PAI-1, TNF-R1, soluble thrombomodulin, white-cell count, granulocytes, monocytes, total bilirubin) are expressed per doubling on a log$_2$ scale, because they span two orders of magnitude and skew heavily. On a linear per-standard-deviation scale the Cox fit for BUN and AST inverts. CT is expressed per 5-cycle decrease, age per decade, and days since onset per week, each on its own clinical unit, so that every marker's point moves in the same direction as increasing risk (days since onset excepted, which shows none). Units are stated beside each label. Markers flagged with an asterisk breach the proportional-hazards assumption (Schoenfeld $p < 0.05$), so their hazard ratio averages a time-varying effect. This analysis extends \citet{Strampe2021-factors-associated-progression-death}, who did not model time to death, and is hypothesis-generating given the small number of events.}
     \label{fig:patho_survival}
 \end{figure}
