@@ -301,9 +301,14 @@
 
 % ---------------------------------------------------------------
 % Chapter-opener motif: an "evolving tree" ornament under the title.
-% One motif that grows across the thesis (a line -> a fork -> a tree),
+% One motif that grows across the thesis (a point -> a fork -> a tree),
 % where the number of OCHRE tips equals the printed chapter number.
 % Branches stay charcoal; the root is an open node.
+%
+% The x axis reads as time: tips sit at different x positions, as in a
+% heterochronous tree where lineages are sampled at different moments, and
+% the tree reaches further right with each chapter. Chapter one is a single
+% dot, one record with no history behind it yet.
 %
 % \chapteropenermotif      draws the tree for the current chapter
 % \chapteropenermotif[n]   draws the n-tip tree
@@ -335,74 +340,78 @@
       branch/.style={comotifb,line width=1.5pt,line cap=round},
       bmid/.style  ={comotifb,line width=1.25pt,line cap=round},
       twig/.style  ={comotifb,line width=1.0pt,line cap=round}]
-  \ifcase#1%
-    \or% 1 tip -- a record (a line)
-      \draw[branch] (0,0) to[out=6,in=182] (90,4);
-      \comotifnode{30}{1.4}\comotifnode{60}{2.7}%
-      \comotifroot\comotiftip{90}{4}%
-    \or% 2 tips -- an assembly (a fork)
-      \draw[branch] (0,0)  to[out=6,in=200] (46,3);
-      \draw[bmid]   (46,3) to[out=24,in=186] (90,15);
-      \draw[twig]   (46,3) to[out=-20,in=172](90,-9);
-      \comotifnode{46}{3}\comotifroot\comotiftip{90}{15}\comotiftip{90}{-9}%
-    \or% 3 tips -- a phylogeny (a small tree)
-      \draw[branch] (0,0)   to[out=6,in=202] (30,3);
-      \draw[bmid]   (30,3)  to[out=30,in=196](60,14);
-      \draw[twig]   (30,3)  to[out=-22,in=168](90,-13);
-      \draw[twig]   (60,14) to[out=20,in=182](90,20);
-      \draw[twig]   (60,14) to[out=-14,in=172](90,6);
-      \comotifnode{30}{3}\comotifnode{60}{14}%
-      \comotifroot\comotiftip{90}{20}\comotiftip{90}{6}\comotiftip{90}{-13}%
-    \or% 4 tips -- a balanced tree
-      \draw[branch] (0,0)    to[out=6,in=200] (28,1);
-      \draw[bmid]   (28,1)   to[out=32,in=198](60,16);
-      \draw[bmid]   (28,1)   to[out=-30,in=162](60,-14);
-      \draw[twig]   (60,16)  to[out=18,in=182](90,22);
-      \draw[twig]   (60,16)  to[out=-12,in=172](90,10);
-      \draw[twig]   (60,-14) to[out=12,in=182](90,-8);
-      \draw[twig]   (60,-14) to[out=-16,in=170](90,-20);
-      \comotifnode{28}{1}\comotifnode{60}{16}\comotifnode{60}{-14}%
+  % \relax closes the number scan explicitly, so TeX stops looking for further
+  % digits before it reaches the first \or.
+  \ifcase#1\relax
+    \or% 1 tip -- a single record: one point, no history yet
+      \comotiftip{0}{0}%
+    \or% 2 tips -- a first split, the two samples taken at different times
+      \draw[branch] (0,0)   to[out=6,in=200] (20,2);
+      \draw[bmid]   (20,2)  to[out=28,in=190](40,14);
+      \draw[twig]   (20,2)  to[out=-16,in=176](56,-8);
+      \comotifnode{20}{2}\comotifroot
+      \comotiftip{40}{14}\comotiftip{56}{-8}%
+    \or% 3 tips
+      \draw[branch] (0,0)   to[out=6,in=202] (20,1);
+      \draw[bmid]   (20,1)  to[out=30,in=196](40,13);
+      \draw[twig]   (20,1)  to[out=-26,in=170](36,-14);
+      \draw[twig]   (40,13) to[out=22,in=190](54,21);
+      \draw[twig]   (40,13) to[out=-12,in=176](70,7);
+      \comotifnode{20}{1}\comotifnode{40}{13}%
       \comotifroot
-      \comotiftip{90}{22}\comotiftip{90}{10}\comotiftip{90}{-8}\comotiftip{90}{-20}%
-    \or% 5 tips -- an unbalanced tree (one deep clade, one shallow)
-      \draw[branch] (0,0)    to[out=6,in=200] (26,1);
-      \draw[bmid]   (26,1)   to[out=34,in=198](54,17);
-      \draw[bmid]   (26,1)   to[out=-30,in=160](54,-14);
-      \draw[twig]   (54,17)  to[out=18,in=182](90,24);
-      \draw[twig]   (54,17)  to[out=-12,in=172](90,11);
-      \draw[twig]   (54,-14) to[out=22,in=190](72,-8);
-      \draw[twig]   (54,-14) to[out=-22,in=166](90,-25);
-      \draw[twig]   (72,-8)  to[out=14,in=184](90,-3);
-      \draw[twig]   (72,-8)  to[out=-12,in=172](90,-13);
-      \comotifnode{26}{1}\comotifnode{54}{17}\comotifnode{54}{-14}\comotifnode{72}{-8}%
+      \comotiftip{36}{-14}\comotiftip{54}{21}\comotiftip{70}{7}%
+    \or% 4 tips
+      \draw[branch] (0,0)    to[out=6,in=200] (18,0);
+      \draw[bmid]   (18,0)   to[out=32,in=198](38,13);
+      \draw[bmid]   (18,0)   to[out=-30,in=162](34,-13);
+      \draw[twig]   (38,13)  to[out=22,in=190](56,21);
+      \draw[twig]   (38,13)  to[out=-8,in=178](76,11);
+      \draw[twig]   (34,-13) to[out=-22,in=166](46,-22);
+      \draw[twig]   (34,-13) to[out=10,in=184](66,-10);
+      \comotifnode{18}{0}\comotifnode{38}{13}\comotifnode{34}{-13}%
       \comotifroot
-      \comotiftip{90}{24}\comotiftip{90}{11}\comotiftip{90}{-3}%
-      \comotiftip{90}{-13}\comotiftip{90}{-25}%
-    \or% 6 tips -- a full, symmetric tree
-      \draw[branch] (0,0)    to[out=6,in=200] (24,1);
-      \draw[bmid]   (24,1)   to[out=36,in=200](52,18);
-      \draw[bmid]   (24,1)   to[out=-32,in=158](52,-16);
-      \draw[twig]   (52,18)  to[out=24,in=192](74,25);
-      \draw[twig]   (52,18)  to[out=-16,in=172](90,8);
-      \draw[twig]   (52,-16) to[out=-22,in=166](74,-23);
-      \draw[twig]   (52,-16) to[out=18,in=188](90,-6);
-      \draw[twig]   (74,25)  to[out=12,in=184](90,29);
-      \draw[twig]   (74,25)  to[out=-10,in=174](90,20);
-      \draw[twig]   (74,-23) to[out=10,in=186](90,-19);
-      \draw[twig]   (74,-23) to[out=-12,in=172](90,-28);
-      \comotifnode{24}{1}\comotifnode{52}{18}\comotifnode{52}{-16}%
-      \comotifnode{74}{25}\comotifnode{74}{-23}%
+      \comotiftip{46}{-22}\comotiftip{56}{21}\comotiftip{66}{-10}\comotiftip{76}{11}%
+    \or% 5 tips -- the lower clade keeps splitting after the upper one is sampled
+      \draw[branch] (0,0)    to[out=6,in=200] (16,0);
+      \draw[bmid]   (16,0)   to[out=34,in=198](36,13);
+      \draw[bmid]   (16,0)   to[out=-32,in=160](32,-14);
+      \draw[twig]   (36,13)  to[out=24,in=190](50,21);
+      \draw[twig]   (36,13)  to[out=-4,in=180](64,11);
+      \draw[twig]   (32,-14) to[out=-22,in=170](54,-26);
+      \draw[bmid]   (32,-14) to[out=14,in=188](58,-9);
+      \draw[twig]   (58,-9)  to[out=-16,in=172](70,-15);
+      \draw[twig]   (58,-9)  to[out=10,in=184](82,-4);
+      \comotifnode{16}{0}\comotifnode{36}{13}\comotifnode{32}{-14}\comotifnode{58}{-9}%
       \comotifroot
-      \comotiftip{90}{29}\comotiftip{90}{20}\comotiftip{90}{8}%
-      \comotiftip{90}{-6}\comotiftip{90}{-19}\comotiftip{90}{-28}%
-    \else% fan for any higher chapter number
-      \draw[branch] (0,0) to[out=0,in=180] (30,0);
-      \comotifroot\comotifnode{30}{0}%
+      \comotiftip{50}{21}\comotiftip{54}{-26}\comotiftip{64}{11}%
+      \comotiftip{70}{-15}\comotiftip{82}{-4}%
+    \or% 6 tips -- one clade sampled early and left alone, the other still
+       % splitting at the right-hand edge
+      \draw[branch] (0,0)    to[out=6,in=200] (14,-2);
+      \draw[bmid]   (14,-2)  to[out=40,in=202](32,15);
+      \draw[twig]   (32,15)  to[out=26,in=192](44,23);
+      \draw[twig]   (32,15)  to[out=-4,in=180](66,14);
+      \draw[bmid]   (14,-2)  to[out=-30,in=160](26,-9);
+      \draw[twig]   (26,-9)  to[out=-28,in=168](46,-24);
+      \draw[bmid]   (26,-9)  to[out=10,in=186](48,-6);
+      \draw[twig]   (48,-6)  to[out=-28,in=158](58,-15);
+      \draw[bmid]   (48,-6)  to[out=14,in=190](64,-3);
+      \draw[twig]   (64,-3)  to[out=16,in=190](76,2);
+      \draw[twig]   (64,-3)  to[out=-14,in=172](90,-9);
+      \comotifnode{14}{-2}\comotifnode{32}{15}\comotifnode{26}{-9}%
+      \comotifnode{48}{-6}\comotifnode{64}{-3}%
+      \comotifroot
+      \comotiftip{44}{23}\comotiftip{46}{-24}\comotiftip{58}{-15}%
+      \comotiftip{66}{14}\comotiftip{76}{2}\comotiftip{90}{-9}%
+    \else% fan for any higher chapter number, tips staggered in time
+      \draw[branch] (0,0) to[out=0,in=180] (26,0);
+      \comotifroot\comotifnode{26}{0}%
       \pgfmathsetmacro{\Ntips}{#1}%
       \foreach \i in {1,...,#1}{%
         \pgfmathsetmacro{\yy}{(\i-(\Ntips+1)/2)*11}%
-        \draw[twig] (30,0) to[out=0,in=180] (90,\yy);
-        \comotiftip{90}{\yy}%
+        \pgfmathsetmacro{\xx}{62+22*mod(\i,3)/2}%
+        \draw[twig] (26,0) to[out=0,in=180] (\xx,\yy);
+        \comotiftip{\xx}{\yy}%
       }%
   \fi
   \end{tikzpicture}\par\endgroup
@@ -442,7 +451,11 @@
 % \nextchaptermotif{<drawing code>} just before its \chapter{...}. The
 % override applies to that one chapter and then resets.
 \makeatletter
-\newcommand{\thesis@nextmotif}{}
+% \gdef, not \newcommand: \newcommand makes the macro \long, and a \long
+% macro never \ifx-matches the short \def of \@empty. With \newcommand the
+% test below read as "an override is set" for the first chapter of the
+% document, which silently swallowed its motif.
+\gdef\thesis@nextmotif{}
 \newcommand{\nextchaptermotif}[1]{\gdef\thesis@nextmotif{#1}}
 \makeatother
 
@@ -482,7 +495,7 @@
         \chapteropenermotif[\numexpr\value{chapter}+1\relax]%
         \comotiffadedfalse
       \else
-        \chapteropenermotif
+        \chapteropenermotif[\value{chapter}]%
       \fi
     \else
       \thesis@nextmotif
