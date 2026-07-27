@@ -130,9 +130,33 @@
 %   math     newtxmath tuned to Charter, so formulae match the body
 % The KU Leuven cover pages set \sfdefault to Helvetica locally
 % (\helvetsfdefault), so the institutional covers are untouched by this.
-\usepackage{XCharter}
-\usepackage[charter,vvarbb,scaled=1.04]{newtxmath}
-\usepackage[scaled=0.94]{FiraSans}
+%
+% Every face carries an extra 1.05 on top of its own scaling, which puts the
+% body at an effective 10.5pt. kulphd only offers 10/11/12pt through report, so
+% scaling the faces is the way to reach the half point; because all three are
+% scaled together, \small, captions and footnotes follow in proportion. The
+% cover is unaffected -- it selects Helvetica itself.
+\usepackage[scaled=1.05]{XCharter}
+\usepackage[charter,vvarbb,scaled=1.092]{newtxmath} % 1.04 x 1.05
+\usepackage[scaled=0.987]{FiraSans}                 % 0.94 x 1.05
+
+% --- Leading ---------------------------------------------------------
+% Rung L4 of design/typography/leading-ladder.pdf: 10.5pt type on a 14.5pt
+% baseline, a ratio of 1.38. The class default is 1.20, which is tight for a
+% face with Charter's x-height and leaves 80 characters a line hard to track
+% back from. \linespread works off the class baseline of 12pt, so 14.5/12.
+% Costs roughly a fifth of the body in extra pages; the measure, the figure
+% widths and every table stay exactly where the template puts them.
+\linespread{1.208}
+\setlength{\parskip}{8pt}
+
+% Bigger type on the same 120mm measure leaves the line breaker less room, and
+% without help it pushes a handful of justified lines into the margin. Font
+% expansion lets microtype stretch glyphs by up to 2% instead of the word
+% spaces, which both absorbs those lines and evens out the word spacing that
+% makes justified text look blotchy. \emergencystretch catches the rest.
+\microtypesetup{expansion=true,stretch=20,shrink=20}
+\setlength{\emergencystretch}{3em}
 
 % --- Palette ---------------------------------------------------------
 % Single source of truth for every colour in the thesis interior.
@@ -151,7 +175,11 @@
 \usepackage{subcaption}
 % Captions stay black like the body text; only the label is set in the sans.
 % Ochre is reserved for the chapter openers (kicker and motif tips).
-\captionsetup{font=small,
+% stretch overrides the document's 1.208 inside captions only. \small on the
+% class's 11pt baseline lands a caption at 1.41 against its own glyph size,
+% barely above the body's 1.38; long captions here run many lines, so they get
+% a nudge past that to 1.47.
+\captionsetup{font={small,stretch=1.26},
               labelfont={small,bf,sf},
               labelsep=period}
 \AtBeginEnvironment{tabular}{\footnotesize}
@@ -229,16 +257,98 @@
 
 % Redefine abstract environment for chapter-level use.
 % The report class default uses \titlepage which resets the page counter.
+%
+% The summary has to share the opener page with the title, the motif and the
+% publication credit, and there is no warning when it stops fitting: it just
+% runs onto the next page and takes the credit with it. Rather than hand-tune a
+% size per chapter every time the type changes or a summary is reworded, the
+% environment measures itself. environ hands us the body as \BODY, so we can
+% set it into a box and compare that box against the room actually left.
+%
+% Leading is solved for, not searched. Line count depends on the type size but
+% not on the leading, so once a summary is set at a given size with \linespread
+% 1 its height is near enough linear in the stretch: the largest stretch that
+% fits is (room - slack)/(height - slack), where slack is the fixed 1.5mm rule
+% under the heading. That lands the summary at the exact leading its page
+% allows, instead of overshooting to the next rung down and leaving the page
+% half empty.
+%
+% Sizes are still a ladder, tried largest first, and a size is only accepted if
+% it can carry at least \thesis@minstretch: a cramped summary at the right size
+% reads worse than a comfortable one half a point smaller. The 1.28 ceiling
+% puts a summary at 1.45 against its own glyph size, a little looser than the
+% body's 1.38 since it is set smaller. The optional argument still caps the
+% starting size for a summary that should be small from the outset.
+\usepackage{environ}
+\newsavebox{\thesisabstractbox}
+\newsavebox{\thesiscreditprobe}
+\newlength{\thesisabstractavail}
 \makeatletter
-% Abstracts are set a size below body text and must fit the opener page. The
-% optional argument overrides the size for an abstract that still will not fit.
-\renewenvironment{abstract}[1][\footnotesize]{%
-  \par#1%
-  {\centering\sffamily\bfseries\footnotesize
-   \textls[120]{\MakeUppercase{\abstractname}}\par}%
-  \vspace{1.5mm}%
-  \ignorespaces
-}{\par\closechapteropener}
+% Set \BODY at the given size and leading.
+\newcommand{\thesis@setabstract}[3]{%
+  \gdef\thesis@abstractrung{#3}%
+  \sbox\thesisabstractbox{%
+    \begin{minipage}{\textwidth}%
+      % minipage zeroes \parskip, which the multi-paragraph summaries need.
+      \parskip=\thesis@abstractparskip
+      #1\linespread{#2}\selectfont
+      {\centering\sffamily\bfseries\footnotesize
+       \textls[120]{\MakeUppercase{\abstractname}}\par}%
+      \vspace{1.5mm}%
+      \BODY
+    \end{minipage}}}
+% Fixed vertical material inside the box that does not scale with the leading.
+\newcommand{\thesis@abstractslack}{4.3pt} % the 1.5mm under the heading
+\newcommand{\thesis@minstretch}{1.10}
+\newif\ifthesis@abstractdone
+% Try one type size: set it at \linespread 1, solve for the largest stretch
+% that fits, and accept the size if that stretch is not embarrassing.
+\newcommand{\thesis@tryabstractsize}[2]{%
+  \ifthesis@abstractdone\else
+    \thesis@setabstract{#1}{1}{#2}%
+    \@tempdima=\dimexpr\ht\thesisabstractbox+\dp\thesisabstractbox
+                       -\thesis@abstractslack\relax
+    \@tempdimb=\dimexpr\thesisabstractavail-\thesis@abstractslack\relax
+    \edef\thesis@stretch{%
+      \fpeval{min(1.28,round((\the\@tempdimb)/(\the\@tempdima),3))}}%
+    \ifnum\fpeval{\thesis@stretch>=\thesis@minstretch}=1
+      \thesis@setabstract{#1}{\thesis@stretch}{#2/\thesis@stretch}%
+      \global\thesis@abstractdonetrue
+    \fi
+  \fi}
+% Last resort: whatever stretch the smallest size can carry, floor 1.
+\newcommand{\thesis@forceabstractsize}[2]{%
+  \ifthesis@abstractdone\else
+    \thesis@setabstract{#1}{\fpeval{max(1,\thesis@stretch)}}%
+                       {#2/\fpeval{max(1,\thesis@stretch)}\space forced}%
+    \global\thesis@abstractdonetrue
+  \fi}
+\RenewEnviron{abstract}[1][\footnotesize]{%
+  \par\nopagebreak % exercise the page builder so \pagetotal is current
+  \edef\thesis@abstractparskip{\the\parskip}%
+  % Room left on the opener page: what the page has, less the chapter head
+  % already set, less the credit block and the gap \closechapteropener keeps
+  % in front of it (3mm measured + 5mm floor).
+  \@tempdimb=\pagegoal
+  \ifdim\@tempdimb>\textheight \@tempdimb=\textheight \fi
+  \@tempdima=\dimexpr\@tempdimb-\pagetotal-8mm\relax
+  \ifx\thesispubcredit\@empty\else
+    \sbox\thesiscreditprobe{\parbox{\textwidth}{\thesispubcredit}}%
+    \@tempdima=\dimexpr\@tempdima-\ht\thesiscreditprobe-\dp\thesiscreditprobe\relax
+  \fi
+  \thesisabstractavail=\@tempdima
+  % Largest size first; each is accepted if it can carry a decent leading.
+  \global\thesis@abstractdonefalse
+  \thesis@tryabstractsize{#1}{8pt}%
+  \thesis@tryabstractsize{\fontsize{7.5}{9}\selectfont}{7.5pt}%
+  \thesis@tryabstractsize{\scriptsize}{7pt}%
+  \thesis@forceabstractsize{\scriptsize}{7pt}%
+  % What each summary settled on is recorded in thesis.log: grep THESISFIT.
+  \wlog{THESISFIT chapter \thechapter\space summary set at \thesis@abstractrung
+        (box \the\dimexpr\ht\thesisabstractbox+\dp\thesisabstractbox\relax,
+        room \the\thesisabstractavail)}%
+  \noindent\usebox\thesisabstractbox\par
+  \closechapteropener}
 \makeatother
 
 \newcommand\xu{\rotatebox[origin=c]{180}{$\pi$}}
@@ -256,7 +366,9 @@
   \gdef\thesispubcredit{%
     {\centering\color{thesisfaint}\rule{34mm}{0.6pt}\par}%
     \vspace{2mm}%
-    {\footnotesize\sffamily\centering
+    % A three-line credit at the foot of the page does not need the body's
+    % 1.208; it is a caption, not something anyone reads at length.
+    {\footnotesize\sffamily\centering\linespread{1.08}\selectfont
       {\bfseries Published as} #2.\par
       \vspace{0.6mm}%
       \textit{#3}, #4.\ \mbox{#5}\par}}%
@@ -467,15 +579,42 @@
   {\firalight\fontsize{9}{9}\selectfont\color{thesisochre}%
    \textls[300]{\MakeUppercase{#1}}\par}}
 
+% \linespread{1} first: the document's 1.208 is meant for 10.5pt body text and
+% would put a 22pt display line on a 32.6pt baseline. Display type wants less
+% air, not more, and on a three-line chapter title the difference is 17pt of
+% opener page that the summary below needs.
 \newcommand{\thesischaptertitle}[1]{%
-  {\color{thesisink}\fontsize{22}{27}\selectfont\centering #1\par}}
+  {\color{thesisink}\linespread{1}\fontsize{22}{27}\selectfont\centering #1\par}}
 
 \newcommand{\thesischapterrule}{%
   {\color{thesisfaint}\rule{\textwidth}{0.6pt}}\par}
 
+% How high the opener block sits. The page carries a 35mm top margin and the
+% opener runs no running head, so starting the kicker above the text block
+% costs nothing visually and hands the summary below it 10mm of page it
+% otherwise would not have. Raise this (less negative) to drop the openers
+% back down; every opener moves together, with or without a summary.
+\newlength{\thesisopenerrise}
+\setlength{\thesisopenerrise}{-8mm}
+
+% Per-chapter motif size, in the drawing unit of \comotifunit (default 0.72mm).
+% Chapter 3 carries the longest summary in the thesis, and its opener cannot
+% hold title, full-size ornament, summary and publication credit on one page.
+% Something has to give, and it is better that the ornament does: openers sit
+% a dozen pages apart and differ in shape anyway, so a smaller tree reads as
+% far less of a break than a summary set two sizes below every other chapter's.
+% Appendices are excluded -- they restate a chapter's tree and carry no summary.
+\makeatletter
+\newcommand{\thesismotifunitforchapter}{%
+  \ifcase\value{chapter}\relax
+  \or% 1 introduction
+  \or% 2
+  \or\def\comotifunit{0.50mm}% 3 -- longest summary in the thesis
+  \fi}
+\makeatother
 \makeatletter
 \renewcommand{\@makechapterhead}[1]{%
-  \vspace*{2mm}%
+  \vspace*{\thesisopenerrise}%
   {\parindent\z@\centering\normalfont
     \ifnum\c@secnumdepth>\m@ne
       \ifthesisappendix
@@ -495,6 +634,7 @@
         \chapteropenermotif[\numexpr\value{chapter}+1\relax]%
         \comotiffadedfalse
       \else
+        \thesismotifunitforchapter
         \chapteropenermotif[\value{chapter}]%
       \fi
     \else
@@ -506,7 +646,7 @@
   }}
 
 \renewcommand{\@makeschapterhead}[1]{%
-  \vspace*{2mm}%
+  \vspace*{\thesisopenerrise}%
   {\parindent\z@\centering\normalfont
     \thesischaptertitle{#1}%
     \nobreak
@@ -550,7 +690,22 @@
 
 % \makefrontcoverXII
 
-\maketitle
+% The institutional title page pins its blocks at absolute millimetre
+% positions: author at y=105, examination committee at y=157.5, date at y=210.
+% Our opened leading and 1.05 type made the committee block outgrow the 52.5mm
+% it has, so its last line collided with the date. Two changes, both applied
+% here rather than in kulphd.cls, which stays untouched: the committee starts
+% 15mm higher, closing the gap under the author name, and the page is set at
+% the class's own leading so the block is the height its layout expects.
+\makeatletter
+\patchcmd{\maketitle}%
+  {\begin{textblock}{160}(17.5,157.5)}%
+  {\begin{textblock}{160}(17.5,142.5)}%
+  {}{\PackageWarning{thesis}{Could not reposition the examination committee
+     block on the title page -- check its coordinates in kulphd.cls}}
+\makeatother
+
+{\linespread{1}\selectfont\maketitle}
 
 \frontmatter % to get \pagenumbering{roman}
 
