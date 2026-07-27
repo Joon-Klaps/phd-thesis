@@ -10,7 +10,6 @@
 
 \chapter{nf-core/viralmetagenome: a comprehensive pipeline for viral metagenomics}
 \label{ch:viralmetagenome}
-\chapteropenermotif
 
 % Set the graphics path to include both local images and the submodule's figures
 \graphicspath{%
@@ -18,8 +17,11 @@
     {chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/Fig/}%
 }
 
-% Abstract
+% Abstract. Wrapped here rather than in the submodule so the thesis controls
+% the opener-page layout; \end{abstract} closes the opener page.
+\begin{abstract}
 \input{chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/abstract.tex}
+\end{abstract}
 
 % Include the main manuscript content
 % Note: This file contains sections but no document class or preamble

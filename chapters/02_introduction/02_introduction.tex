@@ -1,5 +1,6 @@
 % !TeX root = ../../thesis.tex
 \chapter{Introduction}
+\closechapteropener
 
 %% ============================================================
 %% SECTION 1: THE NATURAL HISTORY OF LASSA FEVER
@@ -10,7 +11,7 @@
 
 \section{The natural history of Lassa fever}
 
-\subsection{Disease burden and clinical context}
+\subsection{A portrait of the hospitalised}
 
 In January 1969, at a mission hospital in the village of Lassa in Northeastern Nigeria, an American nurse named Laura Wine fell ill with fever, back pain, a throat covered in ulcers, and a neck so swollen she could no longer swallow. Within days her kidneys began to fail. Staff arranged an evacuation by road and
 light plane to Bingham Memorial Hospital in Jos, but by the time she arrived she was convulsing and hypotensive. She died 24 hours later, six days after her
@@ -47,7 +48,7 @@ A patient who clears both barriers is therefore unrepresentative twice over. Tho
 
 Each distortion calls for a different corrective. The CEPI-supported ENABLE Lassa Research Programme addresses the first: launched in 2020 across five endemic countries (Benin, Guinea, Liberia, Nigeria, and Sierra Leone) to estimate the incidence and clinical features of Lassa fever outside hospital populations \citep{Penfold2023-prospective-multi-site-cohort}. Its first results, drawn from four of the five sites (Guinea's cohort not yet reported), followed over 20 000 participants for up to 30 months and found an overall symptomatic Lassa fever incidence of 1.27 per 1 000 person-years, with children aged 2--17 years at nearly twice the risk of adults \citep{EnableLassaResearchProgrammeEnable10Consortium2026-incidence-symptomatic-lassa-virus}. The geographic skew in the genomic record is harder to shift, since sequencing still depends on a handful of national reference laboratories working with external research institutes.
 
-\subsection{Reservoir, spillover, and zoonotic transmission}
+\subsection{A reservoir that lives in the walls}
 
 For Lassa virus, humans are incidental hosts: the virus is maintained primarily in a non-human reservoir \citep{Roberts2024-ut}. Although human-to-human transmission is possible, it is typically observed in clinical settings through contact with infected bodily fluids or contaminated medical equipment and is estimated to account for only 20\% of all Lassa transmission events \citep{Asogun2025-review-epidemiology-lassa-fever,LoIacono2015-using-modelling-disentangle-relative}. Lassa virus is therefore a zoonotic virus, one of many: more than 60\% of known human pathogens are zoonotic in origin \citep{Taylor2001-risk-factors-human-disease}, and most zoonotic diseases that emerged in recent decades (72\%) originated in wildlife \citep{Jones2008-global-trends-emerging-infectious,Woolhouse2005-host-range-emerging-reemerging}. Well-known zoonotic diseases include Ebola virus disease, which is believed to be transmitted to humans through contact with infected fruit bats or primates \citep{Leroy2005-fruit-bats-as-reservoirs}, or COVID-19, which is thought to have originated from a zoonotic spillover event involving bats, pangolins and possibly another intermediate host \citep{Andersen2020-proximal-origin-sars-cov}.
 
@@ -129,7 +130,7 @@ While \textit{M. natalensis} remains the primary reservoir, multiple additional 
 
 
 
-\subsection{Environmental drivers and projected range expansion}
+\subsection{The virus's range is not the rodent's}
 \label{sec:env_heterogeneity}
 
 Lassa fever sits at the meeting point of human, animal, and environmental health, the premise of the One Health approach \citep{Simons2026-one-health-trial-design}. That interdependence is clearest in the seasonality of human infection. Although cases occur year-round, human infections consistently peak during the dry season (January to March) \citep{Mckendrick2023-modelling-seasonality-lassa-fever,Davis2025-assessing-environmental-drivers-lassa,Shaffer2014-lassa-fever-post-conflict}.
@@ -201,7 +202,7 @@ When sequences carry geographic metadata, phylogenetic methods can reconstruct t
   \label{fig:continous-phylogeo}
 \end{figure}
 
-\subsection{Lineage structure and evolutionary timescales of LASV}
+\subsection{One kilometre a year, two thousand kilometres west}
 
 \citet{Andersen2015-clinical-sequencing-uncovers-origins} generated the first large LASV genomic dataset, sequencing approximately 200 clinical and rodent samples collected in Nigeria and Sierra Leone. Before that study, only 12 complete, bi-segmented LASV genome sequences had been published \citep{Djavani1997-completion-lassa-fever-virus,Vieth2004-sequence-analysis-l-rna}. Pairwise nucleotide divergence in that catalogue reached 32\% on the L segment and 25\% on S \citep{Andersen2015-clinical-sequencing-uncovers-origins}, a range comparable to HIV-1 group diversity (25--35\%; \citealp{Taylor2008-challenge-hiv-1-subtype-diversity}) and far exceeding the 3\% observed across Zaire EBOV strains sequenced during the concurrent West African epidemic.
 
@@ -238,7 +239,7 @@ The non-random geographic distribution of LASV lineages produces detectable diff
 
 Several questions remain open. \citet{Andersen2015-clinical-sequencing-uncovers-origins} showed that nonsynonymous mutations accumulate in predicted B and T cell epitopes of GPC within individual hosts and reduce predicted antibody binding; whether such within-host escape variants influence clinical outcome or onward transmission is unresolved. At the population scale, the corresponding question is whether inter-lineage GPC diversity affects antigenicity and vaccine cross-reactivity. Amino acid conservation within mapped B and T cell GPC epitopes varies markedly between lineages, and most vaccine candidates carry only the lineage IV Josiah glycoprotein, so a single-lineage immunogen may protect unevenly across the endemic range \citep{Ibukun2020-inter-lineage-variation-lassa}; the functional consequences in humans remain incompletely characterised. Whether the viral genotype itself shapes virulence is harder still to establish. The lineage-region differences in case fatality described above are confounded by where patients are treated and how they are managed, and because human infections are mostly dead-end spillovers that cluster by geography rather than by outcome, lineage and clinical setting are nearly collinear in the data available today \citep{Siddle2018-genomic-analysis-lassa-virus,Kafetzopoulou2019-lassa-metagenomics,Doohan2024-lassa-fever-outbreaks-mathematical}. To separate a genotype effect from host genetics, itself under selection in West African populations \citep{Andersen2012-genome-wide-scans-provide}, and from standard of care, we need individual-level linkage between viral sequence and clinical outcome, sampled densely enough to break the confounding between lineage and place, as in microbial genome-wide association studies where population structure must be controlled \citep{Power2017-microbial-genome-wide-association}. Current data infrastructure and sequencing coverage do not yet reach that scale.
 
-\subsection{The public LASV genomic record}
+\subsection{The genomic record tracks capacity, not virus}
 
 The LASV genomic record has grown rapidly, yet its coverage of West Africa remains uneven, with consequences for phylogeographic inference. For example, we know based on several simulations that geographic sampling bias changes both the number and the direction of inferred migration events and can pull estimated ancestral locations toward oversampled regions \citep{Liu2022-impact-sampling-bias-viral,Layan2023-impact-mitigation-sampling-bias}. Dense sampling around a few long-standing surveillance hubs can therefore inflate inferred migration rates into those hubs and mask dispersal events from poorly sampled regions \citep{Brito2022-global-disparities-sars-cov}.
 
@@ -265,7 +266,7 @@ These constraints were apparent in Guinea. Despite high human exposure \citep{Ke
 
 \section{Reconstructing LASV genomes from metagenomic sequencing}
 
-\subsection{From the sample to reads}
+\subsection{Reads that carry no address}
 
 The previous section read as if those genomes were simply given. They are not. No sequencing technology reads a chromosome from end to end the way a person reads a book; a genome has to be reconstructed from much shorter pieces. \citet{Compeau2015-ck} frame the underlying problem with a deliberately absurd image (Figure~\ref{fig:newspaper-assembly}). Stack a hundred copies of one day's newspaper on a pile of dynamite, light it, and recover nothing but a confetti of charred overlapping scraps; from those scraps, work out what the news was. The shreds cannot be reassembled like a jigsaw puzzle, because the copies were identical and the blast destroyed any record of where on the page each scrap belonged. The only route back is to overlap scraps from different copies until stretches of text grow contiguous.
 
@@ -310,7 +311,7 @@ Oxford Nanopore & Pore translocation, real time (long read) & up to Mb & $<$99.5
 
 For outbreak surveillance the decisive property is rarely accuracy alone. A nanopore run needs little laboratory infrastructure and can travel to the sample rather than shipping the sample to a distant reference centre; these properties made it the instrument of the first field-deployed viral genomic surveillance, in real time and on portable hardware, for Ebola virus in Guinea in 2015, Zika virus in the Americas in 2016 and Lassa virus in Nigeria in 2018 \citep{Quick2016-real-time-portable-genome,Quick2017-multiplex-pcr-method-minion,Kafetzopoulou2018-metagenomic-nanopore}, and the same advantage holds for Lassa, whose endemic laboratories lie within West Africa. The nf-core/viralmetagenome pipeline, as part of this thesis, was built with a different question in mind, the evolution of within-host diversity, where low-frequency variants are accurately recovered only at high per-site read depth \citep{Illingworth2017-effective-depth-viral-sequence}, for which short read sequencing is most suitable.
 
-\subsection{Targeted and metagenomic sequencing}
+\subsection{Fewer than one read in a thousand}
 
 For a clinical sample the newspaper analogy actually still understates the problem in one respect: the pile holds not one newspaper but many, and the patient's own genome is the most abundant title by far. Untargeted sequencing reads everything in proportion to its abundance, so the viral fraction it returns stays small even when the viral load is high. In whole blood from an Ebola patient at $10^7$ copies/mL, \citet{Greninger2015-rapid-metagenomic-identification-viral} recovered 41 of 13,090 reads as viral, 0.31\% of the total, the rest host. Lassa behaves the same way: across clinical blood isolates each sequenced to more than 20 million reads, \citet{Matranga2014-enhanced-methods-unbiased-deep} found fewer than 0.1\% aligned to the LASV reference, while most mapped to the human genome, roughly three-quarters of those to ribosomal RNA. Every enrichment strategy sets out to change that fraction, either by raising the viral share before sequencing or by amplifying the target so selectively that little else is left to sequence.
 
@@ -347,7 +348,7 @@ Instead of indexing every position, minimap2 reduces the reference to a sparse s
 
 However, reference mapping shares one limit, and for a virus as variable as LASV it is decisive. Because they seed on exact matches, a read can be placed only where it still closely resembles the reference: each substitution between the two breaks the seeds that would span it and leaves that stretch of read unanchored. LASV lineages diverge by up to 32\% on the L segment and 25\% on S \citep{Andersen2015-clinical-sequencing-uncovers-origins}, far beyond what any single reference can accurately map, so a reference-mapped consensus would miss too much of the genome to trust. The genome then has to be built from the reads themselves.
 
-\subsection{De novo assembly \& resolving de Bruijn graphs for LASV}
+\subsection{Assembly without a reference}
 
 Where reference mapping breaks on divergence, \textit{de novo} assembly answers by throwing the reference away: it reconstructs the genome from the overlaps between reads alone. That independence is also the catch. A reference lets even sparse reads be placed; with none to fall back on, an assembly is only as good as the reads beneath it, and where coverage thins the reads share too few overlaps to bridge the gap, leaving short contigs (contiguous stretches of assembled sequence) instead of a complete genome. Three assemblers are in common use for viral metagenomics: SPAdes \citep{Bankevich2012-spades-new-genome-assembly}, MEGAHIT \citep{Li2015-megahit-ultra-fast-single}, and Trinity \citep{Grabherr2011-ef}. All three represent the reads as a de Bruijn graph \citep{Pevzner2001-eulerian-path-approach-dna,Compeau2011-how-apply-de-bruijn}, though Trinity reaches one only after a greedy pre-assembly step. Other approaches exist, for instance the overlap graph used by dedicated quasispecies assemblers \citep{Baaijens2017-hw}, but they are not part of the nf-core/viralmetagenome pipeline (\autoref{ch:viralmetagenome}) and are not discussed here.
 
@@ -485,7 +486,7 @@ Trinity, a transcriptome assembler, differs on both counts. It does not begin fr
 %Skip flow for now, it's not necessary, especially noy when we are going to talk about combining these assemblers.
 
 
-\subsection{Reproducible workflows for outbreak-response genomics}
+\subsection{Same reads, different answers}
 
 Every step described so far involves decisions that change the output, such as which assembler to run or which values of $k$ to sweep, yet nothing so far guarantees that two complete analysis runs over the same set of reads agree. A surveillance result is interpretable only if those decisions are recorded and the analysis can be run again, by another person and on another machine, sometimes in a field laboratory rather than a sequencing centre. The gap between pipelines is wide enough to matter: given identical reads, 13 clinical metagenomic pipelines all recovered high-load viruses, but only 3 detected the low-abundance and mixed infections, and per-virus read counts ranged across two to three orders of magnitude \citep{de_Vries2021-po}. Because such decision points run through every stage from nucleic-acid extraction to taxonomic assignment or genome reconstruction, the STROBE-metagenomics reporting standard now asks studies to record software, versions, parameters, and where possible a version-controlled container of the complete pipeline, so a result can be reproduced and critically appraised \citep{VonElm2008-strengthening-reporting-observational-studies,Bharucha2020-strobe-metagenomics-strobe-extension}.
 
