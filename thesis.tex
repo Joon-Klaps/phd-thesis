@@ -119,7 +119,29 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{amssymb,amsthm}
 \usepackage{amsmath}
-\usepackage[Bjarne]{fncychap}
+
+% --- Typefaces -------------------------------------------------------
+% The class ships Latin Modern + Helvetica. We replace that pairing with the
+% one used in design/chapter-openers/DESIGN-SUMMARY.pdf so the interior
+% matches the chapter-opener artwork:
+%   body     XCharter (Bitstream Charter) -- large x-height, holds up at 11pt
+%            in print, and is noticeably darker on the page than Latin Modern
+%   headings Fira Sans (light weight available as \firalight for labels)
+%   math     newtxmath tuned to Charter, so formulae match the body
+% The KU Leuven cover pages set \sfdefault to Helvetica locally
+% (\helvetsfdefault), so the institutional covers are untouched by this.
+\usepackage{XCharter}
+\usepackage[charter,vvarbb,scaled=1.04]{newtxmath}
+\usepackage[scaled=0.94]{FiraSans}
+
+% --- Palette ---------------------------------------------------------
+% Single source of truth for every colour in the thesis interior.
+\definecolor{thesisink}{HTML}{23201D}       % near-black: titles
+\definecolor{thesischarcoal}{HTML}{4A4742}  % branches, running heads, captions
+\definecolor{thesissage}{HTML}{8C9A80}      % muted green: secondary labels
+\definecolor{thesisochre}{HTML}{9A6B34}     % accent: tips, numbers, kickers
+\definecolor{thesisfaint}{HTML}{CFC9BC}     % hairlines
+\definecolor{thesisparchment}{HTML}{FAF7F1} % box fills
 
 % Additional packages not part of the template
 \usepackage[super]{nth} % For superscript ordinal numbers
@@ -127,7 +149,11 @@
 
 \usepackage{caption} % For figure caption font size control
 \usepackage{subcaption}
-\captionsetup[figure]{font=small,labelfont={small,bf}}
+% Captions stay black like the body text; only the label is set in the sans.
+% Ochre is reserved for the chapter openers (kicker and motif tips).
+\captionsetup{font=small,
+              labelfont={small,bf,sf},
+              labelsep=period}
 \AtBeginEnvironment{tabular}{\footnotesize}
 
 % Auto-center table floats; auto-scale tabular to fit text width
@@ -160,16 +186,59 @@
 \usepackage{etoolbox} % block quotes
 \AtBeginEnvironment{quote}{\par\singlespacing\small}
 
+% ---------------------------------------------------------------
+% Chapter-opener pages stand alone: title, motif, abstract, and (for
+% published chapters) the publication credit. Nothing else. The body of
+% the chapter starts on the following page.
+%
+% \closechapteropener ends that page. The abstract environment calls it
+% automatically; chapters without an abstract (introduction, discussion,
+% conclusion) call it themselves right after \chapter{...}. Appendices do
+% not call it at all, so their tables follow straight on.
+% ---------------------------------------------------------------
+% \let (not \newcommand) so that \ifx\thesispubcredit\@empty is true when
+% unset: \newcommand would make it \long, and \long\def never \ifx-matches
+% the short \def of \@empty.
+\makeatletter
+\let\thesispubcredit\@empty
+\makeatother
+\newsavebox{\thesiscreditbox}
+% The credit sits at the foot of the opener page. \vfill will not do it:
+% infinite glue fills the page, so anything after it is carried to the next
+% one. Instead the credit is boxed (one unbreakable item) and preceded by a
+% measured skip, with a floor of 8mm if the abstract runs long.
+\makeatletter
+\newcommand{\closechapteropener}{%
+  \par\nopagebreak % contributing a penalty exercises the page builder, so
+                   % that \pagetotal below reflects the abstract just set
+  \ifx\thesispubcredit\@empty\else
+    \sbox\thesiscreditbox{\parbox{\textwidth}{\thesispubcredit}}%
+    \@tempdimb=\pagegoal
+    \ifdim\@tempdimb>\textheight \@tempdimb=\textheight \fi
+    \@tempdima=\dimexpr\@tempdimb-\pagetotal
+                       -\ht\thesiscreditbox-\dp\thesiscreditbox-3mm\relax
+    \ifdim\@tempdima<5mm \@tempdima=5mm \fi
+    \vskip\@tempdima\nopagebreak
+    % \parskip is 7.2pt in this class and would be inserted ahead of the
+    % credit paragraph, overshooting the space measured above.
+    {\parskip\z@\noindent\usebox\thesiscreditbox\par}%
+    \global\let\thesispubcredit\@empty
+  \fi
+  \clearpage}
+\makeatother
+
 % Redefine abstract environment for chapter-level use.
 % The report class default uses \titlepage which resets the page counter.
 \makeatletter
-\renewenvironment{abstract}{%
-  \small
-  \begin{center}%
-    {\bfseries \abstractname\vspace{-.5em}\vspace{\z@}}%
-  \end{center}%
-  \quotation
-}{\endquotation}
+% Abstracts are set a size below body text and must fit the opener page. The
+% optional argument overrides the size for an abstract that still will not fit.
+\renewenvironment{abstract}[1][\footnotesize]{%
+  \par#1%
+  {\centering\sffamily\bfseries\footnotesize
+   \textls[120]{\MakeUppercase{\abstractname}}\par}%
+  \vspace{1.5mm}%
+  \ignorespaces
+}{\par\closechapteropener}
 \makeatother
 
 \newcommand\xu{\rotatebox[origin=c]{180}{$\pi$}}
@@ -177,18 +246,20 @@
 
 % Publication info page for published chapters
 % Usage: \chapterpubinfo{title}{authors}{journal}{year}{doi/status}
+% Publication credit for chapters that appeared as papers.
+% Usage is unchanged -- \chapterpubinfo{title}{authors}{journal}{year}{doi} sits
+% just before \chapter{...} -- but it no longer sets a page of its own. It
+% stores the credit, which \closechapteropener prints at the foot of the
+% chapter-opener page. A full-page reprise of a title and author list that the
+% opener and the following page both repeat was one page too many.
 \newcommand{\chapterpubinfo}[5]{%
-  \thispagestyle{empty}%
-  \vspace*{\fill}%
-  \begin{center}%
-    {\Large\bfseries #1}\\[2em]%
-    {\normalsize #2}\\[2em]%
-    {\large\itshape #3}\\[0.5em]%
-    {\normalsize #4}\\[0.5em]%
-    {\normalsize #5}%
-  \end{center}%
-  \vspace*{\fill}%
-  \cleardoublepage
+  \gdef\thesispubcredit{%
+    {\centering\color{thesisfaint}\rule{34mm}{0.6pt}\par}%
+    \vspace{2mm}%
+    {\footnotesize\sffamily\centering
+      {\bfseries Published as} #2.\par
+      \vspace{0.6mm}%
+      \textit{#3}, #4.\ \mbox{#5}\par}}%
 }
 
 \usepackage{rotating}
@@ -203,15 +274,17 @@
 \usetikzlibrary{automata,positioning,arrows.meta}
 \newtcolorbox[auto counter,number within=chapter]{conceptbox}[2][]{
   enhanced,
-  colback=blue!3!white,
-  colframe=blue!40!black,
+  colback=thesisparchment,
+  colframe=thesischarcoal,
   coltitle=white,
-  fonttitle=\bfseries,
+  fonttitle=\sffamily\bfseries\small,
   title={Box~\thetcbcounter\ifstrempty{#2}{}{:\ #2}},
-  arc=2mm,
-  boxrule=0.8pt,
-  top=4pt, bottom=4pt, left=6pt, right=6pt,
-  before upper={\small},
+  arc=1mm,
+  boxrule=0.5pt,
+  left rule=2.2pt,          % ochre spine down the left edge
+  borderline west={2.2pt}{0pt}{thesisochre},
+  top=5pt, bottom=5pt, left=7pt, right=7pt,
+  before upper={\small\color{thesisink}},
   breakable,
   #1, % optional extra tcolorbox keys
 }
@@ -226,34 +299,43 @@
 % }% Ok, `\includegraphics does nothing any longer
 % \fi
 
-\makeatletter
-\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{-20\p@}}{}{}
-\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{-20\p@}}{}{}
-\patchcmd{\DOTI}{\vskip 80\p@}{\vskip 40\p@}{}{}
-\patchcmd{\DOTIS}{\vskip 40\p@}{\vskip 0\p@}{}{}
-\makeatother
-
 % ---------------------------------------------------------------
 % Chapter-opener motif: an "evolving tree" ornament under the title.
 % One motif that grows across the thesis (a line -> a fork -> a tree),
-% where the number of OCHRE tips equals the printed chapter number
-% (\value{chapter}). Branches stay charcoal; the root is an open node.
-% Call \chapteropenermotif in-flow right after \chapter{...}.
+% where the number of OCHRE tips equals the printed chapter number.
+% Branches stay charcoal; the root is an open node.
+%
+% \chapteropenermotif      draws the tree for the current chapter
+% \chapteropenermotif[n]   draws the n-tip tree
+% \comotiffadedtrue        switches to the muted palette used by appendices
+%
+% The motif is emitted automatically by \@makechapterhead below, so chapter
+% files no longer call it themselves.
 % ---------------------------------------------------------------
 \usetikzlibrary{calc}
-\definecolor{motifcharc}{HTML}{4A4742}
-\definecolor{motifochre}{HTML}{9A6B34}
-\newcommand{\comotifroot}{\draw[motifcharc,line width=0.9pt,fill=white] (0,0) circle (1.5);}
-\newcommand{\comotiftip}[2]{\fill[motifochre] (#1,#2) circle (1.8);}
-\newcommand{\comotifnode}[2]{\fill[motifcharc] (#1,#2) circle (1.4);}
-\newcommand{\chapteropenermotif}{%
-  \par\nopagebreak\vspace{5mm}%
-  \begin{center}%
-  \begin{tikzpicture}[x=1mm,y=1mm,
-      branch/.style={motifcharc,line width=1.5pt,line cap=round},
-      bmid/.style  ={motifcharc,line width=1.25pt,line cap=round},
-      twig/.style  ={motifcharc,line width=1.0pt,line cap=round}]
-  \ifcase\value{chapter}%
+\colorlet{motifcharc}{thesischarcoal}
+\colorlet{motifochre}{thesisochre}
+\newif\ifcomotiffaded
+% Drawing unit for the motif. Coordinates below are written in "mm at full
+% size"; this scales the whole ornament so the opener page keeps room for the
+% abstract.
+\newcommand{\comotifunit}{0.72mm}
+\newcommand{\comotifroot}{\draw[comotifb,line width=0.9pt,fill=white] (0,0) circle (1.5);}
+\newcommand{\comotiftip}[2]{\fill[comotift] (#1,#2) circle (1.8);}
+\newcommand{\comotifnode}[2]{\fill[comotifb] (#1,#2) circle (1.4);}
+\newcommand{\chapteropenermotif}[1][\value{chapter}]{%
+  \par\nopagebreak\vspace{4mm}%
+  \ifcomotiffaded
+    \colorlet{comotifb}{thesischarcoal!35}\colorlet{comotift}{thesisochre!45}%
+  \else
+    \colorlet{comotifb}{thesischarcoal}\colorlet{comotift}{thesisochre}%
+  \fi
+  \begingroup\centering
+  \begin{tikzpicture}[x=\comotifunit,y=\comotifunit,baseline=0mm,
+      branch/.style={comotifb,line width=1.5pt,line cap=round},
+      bmid/.style  ={comotifb,line width=1.25pt,line cap=round},
+      twig/.style  ={comotifb,line width=1.0pt,line cap=round}]
+  \ifcase#1%
     \or% 1 tip -- a record (a line)
       \draw[branch] (0,0) to[out=6,in=182] (90,4);
       \comotifnode{30}{1.4}\comotifnode{60}{2.7}%
@@ -282,20 +364,169 @@
       \comotifnode{28}{1}\comotifnode{60}{16}\comotifnode{60}{-14}%
       \comotifroot
       \comotiftip{90}{22}\comotiftip{90}{10}\comotiftip{90}{-8}\comotiftip{90}{-20}%
+    \or% 5 tips -- an unbalanced tree (one deep clade, one shallow)
+      \draw[branch] (0,0)    to[out=6,in=200] (26,1);
+      \draw[bmid]   (26,1)   to[out=34,in=198](54,17);
+      \draw[bmid]   (26,1)   to[out=-30,in=160](54,-14);
+      \draw[twig]   (54,17)  to[out=18,in=182](90,24);
+      \draw[twig]   (54,17)  to[out=-12,in=172](90,11);
+      \draw[twig]   (54,-14) to[out=22,in=190](72,-8);
+      \draw[twig]   (54,-14) to[out=-22,in=166](90,-25);
+      \draw[twig]   (72,-8)  to[out=14,in=184](90,-3);
+      \draw[twig]   (72,-8)  to[out=-12,in=172](90,-13);
+      \comotifnode{26}{1}\comotifnode{54}{17}\comotifnode{54}{-14}\comotifnode{72}{-8}%
+      \comotifroot
+      \comotiftip{90}{24}\comotiftip{90}{11}\comotiftip{90}{-3}%
+      \comotiftip{90}{-13}\comotiftip{90}{-25}%
+    \or% 6 tips -- a full, symmetric tree
+      \draw[branch] (0,0)    to[out=6,in=200] (24,1);
+      \draw[bmid]   (24,1)   to[out=36,in=200](52,18);
+      \draw[bmid]   (24,1)   to[out=-32,in=158](52,-16);
+      \draw[twig]   (52,18)  to[out=24,in=192](74,25);
+      \draw[twig]   (52,18)  to[out=-16,in=172](90,8);
+      \draw[twig]   (52,-16) to[out=-22,in=166](74,-23);
+      \draw[twig]   (52,-16) to[out=18,in=188](90,-6);
+      \draw[twig]   (74,25)  to[out=12,in=184](90,29);
+      \draw[twig]   (74,25)  to[out=-10,in=174](90,20);
+      \draw[twig]   (74,-23) to[out=10,in=186](90,-19);
+      \draw[twig]   (74,-23) to[out=-12,in=172](90,-28);
+      \comotifnode{24}{1}\comotifnode{52}{18}\comotifnode{52}{-16}%
+      \comotifnode{74}{25}\comotifnode{74}{-23}%
+      \comotifroot
+      \comotiftip{90}{29}\comotiftip{90}{20}\comotiftip{90}{8}%
+      \comotiftip{90}{-6}\comotiftip{90}{-19}\comotiftip{90}{-28}%
     \else% fan for any higher chapter number
       \draw[branch] (0,0) to[out=0,in=180] (30,0);
       \comotifroot\comotifnode{30}{0}%
-      \pgfmathsetmacro{\Ntips}{\value{chapter}}%
-      \foreach \i in {1,...,\value{chapter}}{%
+      \pgfmathsetmacro{\Ntips}{#1}%
+      \foreach \i in {1,...,#1}{%
         \pgfmathsetmacro{\yy}{(\i-(\Ntips+1)/2)*11}%
         \draw[twig] (30,0) to[out=0,in=180] (90,\yy);
         \comotiftip{90}{\yy}%
       }%
   \fi
-  \end{tikzpicture}%
-  \end{center}%
-  \nopagebreak\vspace{3mm}\par
+  \end{tikzpicture}\par\endgroup
+  \nopagebreak\vspace{3mm}%
 }
+
+% No ornament. Unnumbered chapters (preface, summary, contents, list of
+% figures, bibliography) sit outside the numbered arc and open on the title
+% and hairline alone; \nextchaptermotif{\chapternomotif} gives a numbered
+% chapter the same treatment.
+\newcommand{\chapternomotif}{\par\nopagebreak\vspace{2mm}}
+
+% ---------------------------------------------------------------
+% Chapter openers.
+% Replaces fncychap's Bjarne style, which set every title in full caps
+% (unreadable at four lines) and framed it in heavy black rules. The
+% layout here follows the design exploration: a letterspaced ochre
+% kicker, the title centred in the body serif, the motif, a hairline.
+% ---------------------------------------------------------------
+
+% Every chapter opens on a recto (right-hand) page, with a blank verso
+% inserted before it where needed -- the convention for a bound book.
+% The class passes "twoside" to report, but report defaults to "openany",
+% so chapters were landing on whichever side fell next. \@openrighttrue
+% makes \chapter (starred and unstarred alike) call the class's
+% \cleardoublepage, which inserts a \thispagestyle{empty} filler page.
+% Use \@openrightfalse instead to let chapters start anywhere, which saves
+% a handful of pages in a screen-only PDF.
+\makeatletter
+\@openrighttrue
+\makeatother
+
+\newif\ifthesisappendix
+\AtBeginEnvironment{appendices}{\thesisappendixtrue}
+
+% Escape hatch: a chapter file may override the opener ornament by calling
+% \nextchaptermotif{<drawing code>} just before its \chapter{...}. The
+% override applies to that one chapter and then resets.
+\makeatletter
+\newcommand{\thesis@nextmotif}{}
+\newcommand{\nextchaptermotif}[1]{\gdef\thesis@nextmotif{#1}}
+\makeatother
+
+\newcommand{\thesisnumword}[1]{%
+  \ifcase#1 zero\or one\or two\or three\or four\or five\or six\or seven\or
+  eight\or nine\or ten\or eleven\or twelve\else\number#1\fi}
+
+\newcommand{\thesischapterkicker}[1]{%
+  {\firalight\fontsize{9}{9}\selectfont\color{thesisochre}%
+   \textls[300]{\MakeUppercase{#1}}\par}}
+
+\newcommand{\thesischaptertitle}[1]{%
+  {\color{thesisink}\fontsize{22}{27}\selectfont\centering #1\par}}
+
+\newcommand{\thesischapterrule}{%
+  {\color{thesisfaint}\rule{\textwidth}{0.6pt}}\par}
+
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{2mm}%
+  {\parindent\z@\centering\normalfont
+    \ifnum\c@secnumdepth>\m@ne
+      \ifthesisappendix
+        \thesischapterkicker{\appendixname\ \thechapter}%
+      \else
+        \thesischapterkicker{\chaptername\ \thesisnumword{\value{chapter}}}%
+      \fi
+      \vskip 3mm
+    \fi
+    \thesischaptertitle{#1}%
+    \nobreak
+    % Appendices restate the tree of the chapter they support (A -> chapter 2,
+    % B -> chapter 3, C -> chapter 4), drawn muted to mark them as secondary.
+    \ifx\thesis@nextmotif\@empty
+      \ifthesisappendix
+        \comotiffadedtrue
+        \chapteropenermotif[\numexpr\value{chapter}+1\relax]%
+        \comotiffadedfalse
+      \else
+        \chapteropenermotif
+      \fi
+    \else
+      \thesis@nextmotif
+    \fi
+    \gdef\thesis@nextmotif{}%
+    \thesischapterrule
+    \vskip 5mm
+  }}
+
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{2mm}%
+  {\parindent\z@\centering\normalfont
+    \thesischaptertitle{#1}%
+    \nobreak
+    \chapternomotif
+    \thesischapterrule
+    \vskip 5mm
+  }}
+\makeatother
+
+% ---------------------------------------------------------------
+% Section headings, running heads, contents.
+% ---------------------------------------------------------------
+\allsectionsfont{\sffamily\color{thesisink}}
+
+% Running heads: charcoal text with a faint hairline instead of a black one.
+\fancyhf{}
+\fancyhead[RO]{\scriptsize\sffamily\color{thesischarcoal}%
+  \rightmark\ {\color{thesisfaint}\hrulefill}\ \thepage}
+\fancyhead[RE]{\scriptsize\sffamily\color{thesischarcoal}%
+  \thepage\ {\color{thesisfaint}\hrulefill}\ \leftmark}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\scriptsize\sffamily\color{thesischarcoal}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}}
+
+\renewcommand{\cftchapfont}{\sffamily\bfseries\color{thesisink}}
+\renewcommand{\cftchappagefont}{\sffamily\bfseries\color{thesischarcoal}}
+\renewcommand{\cftsecfont}{\color{thesischarcoal}}
+\renewcommand{\cftsecpagefont}{\color{thesischarcoal}}
+\renewcommand{\cftsubsecfont}{\color{thesischarcoal}}
+\renewcommand{\cftsubsecpagefont}{\color{thesischarcoal}}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
