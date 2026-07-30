@@ -11,7 +11,11 @@
 %% New arc:
 %%   1. How little we still know        (this section: motivation + spine)
 %%   2. The record cohort outlasts the result itself (Ch1: contribution + referral-selection limit)
-%%   3. Genome analysis should be less restricted (Ch2: reproducible/portable; single-reference-vs-pangenome-graph argument; Ch2/3 as siblings)
+%%   3. The template should be a graph not a sequence (Ch2: single-reference-vs-
+%%      pangenome-graph argument; Ch2/3 as siblings). Retitled 2026-07-29: the
+%%      old "less restricted" heading was orphaned -- "restrict" survived only in
+%%      the title, the body having been reworded to "narrowing" in an earlier
+%%      collision fix. Keep this line in sync with the \section{} below.
 %%   4. A slow virus needs local sampling (Ch3: Guinea; slow dispersal -> dense local sampling; data-sharing/Pathoplexus as a SHORT honest aside, secondary)
 %%   5. Brief future directions          (virulence short; consolidated list -> Conclusion ch05)
 %% ============================================================
@@ -90,7 +94,7 @@ That selection bears directly on what the linkage was meant to open up. As seque
 %% CUT and keep cut: the standalone "where it paid off" para (re-told Conakry a
 %% 3rd time; its amplicon-vs-metagenomics closer is Kafetzopoulou's headline
 %% argument, chapter CLAUDE.md HARD TRAP).
-\section{Genome reconstruction should be less restricted}
+\section{The reference should be a graph not a sequence}
 
 The second piece is the genome reconstruction itself. A pipeline returns what its assumptions allow it to see, and one of the biggest challenges in metagenomic analysis is how far the virus may sit from a sequence that is already known. Reads that sit far from any reference align poorly, and a classifier keyed to exact nucleotides leaves an under-represented lineage unread \citep{Kafetzopoulou2019-lassa-metagenomics,Menzel2016-tz}. The pipeline of \autoref{ch:viralmetagenome} is built for that case. Beyond narrowing the search to eukaryotic viruses it assumes nothing about which pathogen a sample holds, reading each sample by protein as well as by nucleotide so that synonymous change cannot hide a lineage, and we validated it across eight viral families rather than on Lassa alone. Because it is version-pinned and community-maintained under nf-core, the Nextflow pipeline community \citep{Ewels2020-kk}, two laboratories running it on the same dataset get the same genomes back, which is what turns a method into infrastructure.
 
@@ -98,28 +102,17 @@ Two dependencies on a single reference nonetheless survive in the pipeline. The 
 
 The second dependency is comparison, and it appears once the consensus is finished. Variants are called against each sample's own polished consensus (\autoref{ch:viralmetagenome}), the most accurate backbone available for that sample but the wrong one for comparing samples, since every genome then carries a coordinate system of its own. Mapping everything back onto one shared reference is the usual remedy, and it reintroduces exactly what the assembly step was built to avoid: reads too divergent to map are lost at the alignment step, and they are lost most where diversity is highest, so the positions that drop out are the ones carrying the most information \citep{Duchen2024-hepatitis-b-virus-hbv}. Whatever survives the alignment inherits the bias, in the variants called, the distances between them and the trees built from those distances \citep{ValienteMullor2021-one-is-not-enough}. Variation described this way is the variation of genomes that already resemble the reference.
 
-%% NB the contig variation graph of Baaijens2019 is built from the sample's OWN
-%% contigs, so it carries no species diversity -- which is what the closing
-%% sentence proposes changing. Do not blur the two.
 Both dependencies come from the same limit: one sequence carries one genome's worth of variation, whether it is serving as a template or as a coordinate system, and a species as diverse as Lassa is served badly either way. A pangenome relaxes that limit by holding multiple genomes in one graph, where nodes are stretches of sequence and each genome is a path through them, so a read aligns to the path it matches rather than to an arbitrary member of the set (Figure~\ref{fig:pangenome}; \citealp{Liao2023-draft-human-pangenome-reference,Garrison2018-variation-graph-toolkit-improves,Hickey2024-pangenome-graph-construction-genome}). For variant comparison the gain is direct: variation called on the graph lands in a coordinate system every sample shares and none of them owns. Scaffolding admits the same substitution. Where assembly leaves contigs shorter than the whole genome, tools already exist that extend them to full length by resolving their paths through a variation graph built from the contigs themselves, rather than laying them along a reference sequence \citep{Baaijens2022-computational-graph-pangenomics-tutorial,Baaijens2019-full-length-de-novo}. The step itself would not change, only its backbone: the diversity of the species in place of one genome pulled from a database.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{pangenome-mod}
-  \caption{\textbf{A pangenome graph stores variation as alternative paths, and can be extended with alleles it did not hold.} Nodes are stretches of sequence and each coloured line is one haplotype's route through them, so a read is placed on the path it matches instead of being forced onto a single sequence. \textbf{Reference pangenome (top):} a graph built from the six haplotypes of three diploid human genomes, with further assemblies omitted (dots). Where haplotypes differ, the graph opens into a bubble whose branches hold the alternative alleles (GCA against TT, GA against CC), and an allele only some haplotypes carry sits on a node the others bypass (T). \textbf{Augmented pangenome (bottom):} alleles called from reads that consistently diverge from every existing path are added as new nodes and edges, which can mean subdividing a node that carried no variation before. Here the ten-base CTTTGGGAGG is split into CTTTG and GAGG so that the new C allele can sit beside the G it replaces, and a second new allele (A) joins the bubble that already held T. The original haplotypes are faded and the newly added paths are drawn in full colour. Augmentation of this kind runs on variants that have already been called, so the graph grows only after a divergent genome has been detected, not while it is being reconstructed. Modified from \citet{Ashraf2026-building-applying-pangenome-references}}
+  \caption{\textbf{A pangenome graph stores variation as alternative paths, and can be extended with alleles it did not hold.} Nodes are stretches of sequence and each coloured line is one haplotype's route through them, so a read is placed on the path it matches instead of being forced onto a single sequence. \textbf{Reference pangenome (top):} a graph built from the six haplotypes of three diploid human genomes. Where haplotypes differ, the graph opens into a bubble whose branches hold the alternative alleles (GCA against TT, GA against CC), and an allele only some haplotypes carry sits on a node the others bypass (T). \textbf{Augmented pangenome (bottom):} alleles called from reads that consistently diverge from every existing path are added as new nodes and edges, which can mean subdividing a node that carried no variation before. Here the ten-base CTTTGGGAGG is split into CTTTG and GAGG so that the new C allele can sit beside the G it replaces, and a second new allele (A) joins the bubble that already held T. The original haplotypes are faded and the newly added paths are drawn in full colour. Modified from \citet{Ashraf2026-building-applying-pangenome-references}}
   \label{fig:pangenome}
 \end{figure}
 
 None of this would need building from scratch. In human genomics graphs are settled infrastructure. One pangenome built across the whole genomes of 28,075 Icelanders was used to genotype 89.4 million sequence variants \citep{Eggertsson2017-graphtyper-enables-population-scale}, and the same approach now reaches structural variants across thousands of diverse genomes \citep{Siren2021-pangenomics-enables-genotyping-known,Ebler2022-pangenome-based-genome-inference}. Species-level graphs have appeared for some viruses too, but more as a proof of concept, keeping reads and yielding consensus sequences that no single representative reference can \citep{Duchen2024-hepatitis-b-virus-hbv,Downing2026-using-pangenome-variation-graphs}. To my knowledge none exists for Lassa, nor for any segmented virus, where one would be needed per segment.
 
-%% VERIFIED 2026-07-29: the frequency-threshold claim is Ashraf2026's own
-%% framing, not a finding it repeats, so citing the review is correct here.
-%% "pangenome efforts aim to capture the amount of genetic diversity needed to
-%% represent all sequences present above a certain haplotype frequency", with
-%% the worked cutoff "99% of all variants segregating in population at an allele
-%% frequency of at least 1%". Do not re-flag as a review-as-primary problem.
-%% NB two Ashraf extractions exist in data/manuscripts/; the "Ashraf 2026" one
-%% is TRUNCATED (263 lines). Always check "Ashraf et al. 2026" (1668 lines).
 Building one would not be enough on its own. A graph encodes only the diversity chosen for it, usually only variation above some frequency threshold \citep{Ashraf2026-building-applying-pangenome-references}, so a strain divergent enough to matter finds no path close to it. This is why the viral graphs published so far are resources rather than infrastructure, each fixed at the diversity that happened to be available when it was built. We can add a new strain afterwards, but only once it has been detected, which for a divergent Lassa genome is the original problem restated. The circle opens if the graph is extended while a genome is being assembled rather than consulted once it is finished. An assembler already builds a graph of everything its reads support, and the divergent path sits in that graph before the consensus step discards the alternatives; some assemblers, like SPAdes, already take known sequence into that graph and walk it \citep{Prjibelski2020-using-spades-de-novo,Meleshko2021-gb}. Seed that step with a pangenome rather than with one genome and the same run that finds a new strain writes its route into the reference.
 
 Nextclade is a widely used tool for assigning a new genome to a lineage, and it works from a dataset curated for each virus it covers, each keyed to one reference genome \citep{Aksamentov2021-nextclade}. That curation is manual and repeated per virus, and a species too diverse or too segmented for one reference needs a separate dataset for each part of it. Most viruses still have none. A graph would let one dataset hold the whole species: each lineage is a path through it, the mutations defining that lineage are the nodes that path crosses, and a new genome is assigned by finding which path it follows. Tools built this way could cover viruses that have no dataset today, and would return a lineage from an alignment rather than from a newly built tree. What they would need is a graph kept current, and that kind of upkeep is already routine:  Nextclade updates its datasets as new sequences accumulate \citep{Aksamentov2021-nextclade}, and UShER holds a single SARS-CoV-2 phylogeny current enough for new genomes to be placed on it in real time \citep{Turakhia2021-ultrafast-sample-placement-existing}. Giving up the single reference genome these tools are built around is the harder half of the proposal.
@@ -129,28 +122,137 @@ Nextclade is a widely used tool for assigning a new genome to a lineage, and it 
 %%  - What does Ch3 resolve, and why is the in-country scale what catches it?
 %%    (4->28 genomes, clusters, cross-border, reassortment; slow dispersal.)
 %%  - How did lineage IV reach the region? (Two hypotheses, both speculative.)
+%%    Its AGE is not new (Wiley2019, Andersen2015 agree); its inferred LOCATION is,
+%%    and that is the part sampling moves. Carries a staked position: the Nigerian
+%%    root of the species is worth re-estimating now that Benin/Togo/Ghana have
+%%    yielded lineages VII, VIII and IX.
 %%  - Data-sharing (SHORT, sceptical aside): the submission lag is an incentive
 %%    problem; in-country generation + attribution-preserving sharing.
 %%  - The ceiling: dead-end host -> deep dating is the real limit.
+%% CONDENSED 2026-07-29 (Joon: too long, too specific -- a general discussion asks
+%% the big questions, it does not re-report results). 8 paragraphs -> 5, 1390 words
+%% -> ~780, in line with the other sections. Chapter-3 specifics (three clusters,
+%% Ganta/N'Zerekore, Kenema/Gueckedou, the reassortant's mutation counts) are left
+%% in \autoref{ch:guinea} and only the consequence is carried up here.
+%%
+%% ACCURACY TRAPS, verified -- do not re-break when editing:
+%%  - The lineage IV DATE is not ours. Wiley2019 already put entry into the Mano
+%%    River Union at 300--350 ya (Liberia as entry point) and Andersen2015 the
+%%    Guinea/MRU tMRCA at ~220 ya; Ch3's 17th--18th c. agrees. What moved with our
+%%    sampling is the inferred PLACE. That contrast is the section's argument.
+%%  - Only lineages I, VI and VIII are BASAL to most others (Olayemi2026).
+%%    Lineage VIII is from Benin AND Ghana. Lineage IX is a SISTER CLADE to
+%%    lineage II (~600 ya), NOT basal; lineage VII (Togo) is sister to II on the L
+%%    gene with unstable placement elsewhere (Whitmer2018). Never list VII or IX
+%%    among the basal lineages.
+%%  - Rodents are trapped; lineages are recovered from them.
+%%  - Nigeria-origin cites the primaries, not the Klitting review that collects
+%%    them. AUDIT 2026-07-30: Ehichioya2011 REMOVED from that stack. Klitting2023
+%%    lists it under ">1,000 years ago", but the paper itself concludes "a
+%%    divergence of Lassa virus into the West African lineages during the past 300
+%%    to 800 years" and warns "this result may be interpreted with caution". Only
+%%    Andersen2015 ("more than a thousand years ago") and Oloniniyi2018 ("supports
+%%    the emergence of LASV in Nigeria > 1,000 years ago") state it themselves.
+%%    NB the same mis-attribution is still live in 02_introduction.tex:220.
+%%  - Submission-delay figure is generated by the "Delay in sequence submission"
+%%    cell of chapters/02_introduction/analyses/making-images.ipynb into the
+%%    INTRODUCTION's image dir, and included here by full path so there is one
+%%    generated copy. Binning is by RELEASE year; binning by collection year
+%%    right-censors recent years and flatters the delay.
 \section{A slow virus needs local sampling}
 
-The third piece is the surveillance record itself. \autoref{ch:guinea} raises the number of complete human Lassa genomes from Guinea from four to twenty-eight, all lineage IV, recovered from cases confirmed across the national network between 2020 and 2024. Placed on a dated tree, they resolve the sampled diversity into geographic clusters that record repeated cross-border movement, an introduction from Ganta in Liberia into the N'Zérékoré region (Guinea) and a travel-linked importation from Kenema in Sierra Leone into Guéckédou (Guinea), as well as a reassortant nosocomial cluster in Conakry. Those short, country-to-country links are visible only because Guinean teams sampled inside Guinea. Lassa lineages disperse at roughly 0.8 to 1.0 kilometres a year, slower than every zoonotic virus compiled alongside them except Nova virus in Belgian moles, and slower than rabies in any of its reservoirs by an order of magnitude \citep{Klitting2022-predicting-evolution-lassa-virus}, so the connections a phylogeography can recover are local ones and only sampling at that scale catches them. The continental collections that dominate the public record are built by pooling outbreaks across countries, so the nearest sampled relative of any genome in them usually sits hundreds of kilometres away, which at a kilometre a year is centuries of reservoir circulation. A tree of that kind places a genome in a country without tracing its movement within one.
+%% DONE 2026-07-30 (Joon's five comments on this paragraph):
+%%  - "What makes links that short legible..." cut (signposting).
+%%  - "the connections a tree can recover are local ones" was opaque. Stated
+%%    concretely instead: near cases share a recent ancestor, distant ones are
+%%    separated by centuries, so recent movement is only visible between cases
+%%    collected close together.
+%%  - DO NOT frame the network as laboratories placed ON the borders. It oversells
+%%    and reads as hostile, as if Guinea built labs to catch what the neighbours
+%%    send. Frame it as what it is: local diagnostic laboratories in the regions
+%%    where cases occur, doing work that is paying off.
+%%  - Kenema/Irrua comparison dropped. It undercut the paragraph ("this young
+%%    network is good, but not as good as the established ones") and the section
+%%    is arguing FOR building standing capacity. The honesty it was there to
+%%    supply survives in "across most of the endemic range", which already
+%%    concedes that some places are sampled densely; sec 1 names Nigeria's
+%%    dedicated treatment centres as the main exception in any case.
+%%  - CORRECTED 2026-07-30: the paragraph claimed local sampling makes RECENT
+%%    MOVEMENT legible. It does not, and it contradicted the closing paragraph.
+%%    Ch3 reports branch lengths of years to decades before each human case, and
+%%    the Conakry chain was "a previously identified nosocomial transmission
+%%    chain" -- the genomes confirmed it, they did not find it. The Ganta links
+%%    have common ancestors in the 1950s--1980s. What local sampling actually buys
+%%    is STRUCTURE (co-circulating sub-lineages, repeated introductions over
+%%    decades, the reassortment), never transmission. Do not restore the stronger
+%%    claim. The "human-borne change is visible" guard from the chapter CLAUDE.md
+%%    is now carried here by the Conakry mutation counts, not in the closing
+%%    paragraph, so the cluster is discussed once.
+The third piece is the surveillance record itself. \autoref{ch:guinea} raises the number of complete human Lassa genomes from Guinea from four to twenty-eight and places them in a dated phylogeographic context, which highlights a reassortant nosocomial cluster as well as cross-border introductions from Liberia and Sierra Leone into Guinea. Lassa lineages disperse at roughly 0.8 to 1.0 kilometres a year, slower than every zoonotic virus compiled alongside them except Nova virus in Belgian moles \citep{Klitting2022-predicting-evolution-lassa-virus}, so a lineage fifty kilometres from its nearest relative has possibly been travelling for half a century. Structure laid down that slowly is only visible to sampling of a matching grain, which is what a national network with laboratories in the regions where cases occur can provide.
 
-These genomes date the arrival of lineage IV without explaining it. The chapter puts the most recent common ancestor of the sampled lineage in the seventeenth or eighteenth century, in the forested south-east (\autoref{ch:guinea}), and two explanations remain open. One is slow natural dispersal through the reservoir. The deepest branches of the Lassa tree sit well to the east: lineages I, VI and VIII are basal to most others and were all found in Nigeria or Benin, and central Benin, where lineages VIII and IX were trapped, now looks like a centre of the virus's early evolution \citep{Olayemi2026-non-mastomys-rodents-harbour}. Dispersal would therefore mean a westward creep of well over a thousand kilometres, which at the pace the virus moves through rodents is a span of millennia, carried by a continuous chain of rodent populations. Only sampling the corridor in between could show whether that chain exists, and the corridor is the emptiest part of the record. Its one stretch sampled to any depth, Mali and C\^ote d'Ivoire, yielded lineage V, a recent sister to lineage IV rather than the deep intermediate a westward creep would predict \citep{Manning2015-lassa-virus-isolates-mali}. East of there it all but stops: Ghana and Togo have confirmed human Lassa fever and a handful of sequences between them, and Burkina Faso, which borders all four, has never contributed one \citep{Alao2026-Public-genomic-visibility-of-Lassa}.
-% TODO: verify -- Alao2026 reports Ghana/Togo counts only in its Figure 2, not in
-% the extracted text. Confirm the exact number (was "eight") against the figure or
-% recount from NCBI before restoring a specific figure here.
-The other explanation is human-mediated introduction through the movement of people, including the trans-Atlantic slave trade active across the region in the same centuries, though shared timing is as easily a coincidence as a link \citep{Fichet-Calvet2014-ft,Manning2015-lassa-virus-isolates-mali}. Nothing in the present data separates the two.
+One limit comes from the virus itself rather than from how we sampled it. Humans are close to a dead end for Lassa: modelling of the case series at Kenema Government Hospital put close to 20\% of cases there down to human-to-human transmission \citep{LoIacono2015-using-modelling-disentangle-relative}, and most infections are independent spillovers from a genetically diverse reservoir, with rodent-to-rodent chains forming clusters of their own and rodent and human samples intermingling across the tree \citep{Andersen2015-clinical-sequencing-uncovers-origins}. The distance between two sequenced cases is therefore set mostly in the reservoir rather than in the weeks of human infection, which is why the branches typically stay long however locally the cases are collected. Even a cluster with limited diversity can be hard to trace back to its source, since near-identical genomes can mean one human transmission chain or repeated spillovers out of the same rodent population. Every ancestral date rests on the diversity sampled so far, so a seventeenth-century origin is a floor that one more divergent genome can push back \citep{Klitting2023-lassa-virus-genetics}.
 
-%% DONE 2026-07-28: eastern ancestral diversity worked into the natural-dispersal
-%% case above, from Olayemi2026-non-mastomys-rodents-harbour. Accuracy note: only
-%% lineages I, VI and VIII are BASAL to most others in that paper. Lineage IX is
-%% a SISTER CLADE to lineage II, not basal -- do not list IX with the basal ones.
+%% DONE 2026-07-30 (Joon's four comments on this paragraph):
+%%  - "That geometry decides more than the resolution of one tree" cut, and the
+%%    "still returns ancestral locations, since that is what the model is for"
+%%    hedge with it. States the point plainly instead: sparse sampling drives the
+%%    inferred ancestral location.
+%%  - METHOD CORRECTION. Wiley2019 ran a DISCRETE (country-level) reconstruction,
+%%    we ran a CONTINUOUS one, and they were explicit about the weakness:
+%%    "Liberia was identified as the most likely location for the MRCA of lineages
+%%    IV and V, although the low posterior support indicates ambiguity in this
+%%    assignment with the current dataset ... these tMRCAs will likely need further
+%%    revision with the addition of more sequence data." So the honest telling is
+%%    that they predicted their own revision, not that they got it wrong. Their
+%%    additions were 23 Liberian genomes against 3 Guinean (abstract), which is
+%%    the concrete version of the pull. NB their node is the MRCA of lineages IV
+%%    AND V, ours is lineage IV, so do not state the two dates as one estimate.
+%%  - GHANA REMOVED. Olayemi2026 lists M. baoulei "in Ghana and Benin [10],[11]"
+%%    as RESERVOIR-SPECIES records. Ref [11] is Kronmann 2013, "Two Novel
+%%    ArenavIruses Detected in Pygmy Mice, Ghana" -- novel arenaviruses, NOT LASV.
+%%    Ref [10] is Yadouleton 2019, "Lassa Virus in Pygmy Mice, Benin". Lineage
+%%    VIII LASV is central Benin only. Do not put lineage VIII in Ghana.
+%%  - TIGHTENED 2026-07-30: the Wiley passage was two sentences of method detail
+%%    (23 vs 3 genome counts, "discrete reconstruction over countries", "low
+%%    posterior support") and is now one. The discrete-vs-continuous contrast
+%%    survives as "reconstructing ancestral states over countries" against "a
+%%    continuous reconstruction", which is the part that carries the argument.
+%%  - Joon's "...." placeholder filled: Olayemi2026 is what licenses raising the
+%%    doubt at species level, so it now opens the move instead of being appended.
+%%    DO NOT use the Guinea savanna belt as the distinguishing region: Figure 1 of
+%%    Olayemi2026 shows lineages I, II, III, VI and VII all sitting in it, so
+%%    "the belt has produced three lineages of its own" carved out nothing. The
+%%    argument is a phylogenetic one, not an ecological one: lineages basal to most
+%%    of the tree are now known from BOTH Nigeria (I, VI) and Benin (VIII), so
+%%    whichever of them branches first, the MRCA of all Beninese and all Nigerian
+%%    sequences is the root of the sampled tree. That is what removes the grounds
+%%    for placing the origin inside Nigeria. NB lineage IX (Benin) is sister to
+%%    lineage II (Nigeria) at ~600 ya, so do NOT write that the two countries'
+%%    diversity meets ONLY at the root -- individual lineages pair up far later.
+%%  - The north-west root prediction is Joon's, kept as a stated expectation and
+%%    not as a result. Central Benin (~9N, 2E) is north and west of the Edo/Ondo
+%%    hotspot (~6.7N, 6.2E), so the direction is right; lineage I in north-eastern
+%%    Nigeria pulls the other way, which is why this stays a prediction.
+When sampling is sparse, the inferred ancestral locations can be biased and should be interpreted with caution \citep{Liu2022-impact-sampling-bias-viral,Layan2023-impact-mitigation-sampling-bias}. The published history of Lassa's lineage origins is a good example of this. \citet{Wiley2019-lasv-liberia} placed the entry of the virus into the Mano River Union in Liberia some three centuries back, reconstructing ancestral states over countries from a set their own Liberian genomes dominated, and noted that the assignment was weakly supported and would need revising as more sequences arrived. The Guinean genomes are part of that arrival, and a continuous reconstruction now places the ancestor of lineage IV in the forested south-east of Guinea, around Gu\'eck\'edou or N'Z\'er\'ekor\'e, at a date of the same order (\autoref{ch:guinea}; Figure~\ref{fig:phylogeo}). New rodent sequences from central Benin raise the same doubt at a larger scale. Lassa is taken to have emerged in present-day Nigeria more than a thousand years ago because the deepest branches separate Nigerian strains \citep{Andersen2015-clinical-sequencing-uncovers-origins,Oloniniyi2018-genetic-characterization-lassa-virus}, but one of the lineages basal to most of the tree has now been recovered from rodents trapped in central Benin \citep{Olayemi2026-non-mastomys-rodents-harbour}. Observed Beninese and Nigerian Lassa diversity therefore coalesces at the root itself, and the deepest branches no longer point to Nigeria alone. I would therefore not treat a Nigerian origin as given any more. It deserves a formal re-estimate on the full set, and I would expect that to pull the root north-west, towards the Benin border if not across it.
 
-% Maybe also add a sentence that it's not a LASV specific problem, but a general problem, dunno if we discussed it in the introduction or not, but we can definetly use the code & plot made with ## Delay in sequence submission in introduction/analyses/making-images.ipynb to show. Should then prob also add a footnote when the data was collected, using which search terms and how it's defined etc.
-In-country sequencing also changes who decides when a genome is released, though that sits at the edge of this argument. Lassa genomes reach the public databases about two and a half years after the sample is taken, an average that has fallen by roughly nine months per calendar year over four decades and is still nothing like the five to twelve days that a SARS-CoV-2 genome took from swab to submitted sequence \citep{Daodu2026-lassa-virus-live-tracking,Choi2025-genomic-spatial-epidemiology-lessons}. That gap is less a technical problem than an incentive one, the reluctance to release data before publishing on it. Pathoplexus lets a submitter restrict use of a sequence for up to a year, and any publication drawing on it in that window must carry a submitter as an author \citep{DallaVecchia2024-pathoplexus-towards-fair-transparent}, an attempt to make early release something a group would choose rather than resent. I doubt the habit of sitting on data breaks that easily, but generating the genomes in-country at least leaves the decision with the people who made them.
+%%  - ADDED 2026-07-30 (Joon): the reservoir-diffusion hypothesis does not fit
+%%    inside the dated tree. The paragraph already commits to "millennia" for the
+%%    crossing, and Andersen2015 puts the whole tree at ~1,057 ya (L segment), so
+%%    diffusion implies a root well older than current estimates and a sampled
+%%    diversity that is a thin recent slice. Stated as a CONDITIONAL on the
+%%    diffusion being real, not as a claim. It is the same lower-bound logic the
+%%    dead-end paragraph states in general, applied here one level up.
+%%  - ORDER 2026-07-30: this paragraph must stay DIRECTLY after the sampling-bias
+%%    one. "With this in mind" hands off from the root question (where is the
+%%    root) to this one (how did it get west). The dead-end paragraph was briefly
+%%    inserted between the two and broke that handoff; it now sits after the
+%%    opening paragraph, which is what its "however locally the cases are
+%%    collected" clause answers.
+% Still needs to be reread, the Ghana example needs to be put into context, what does a 3-4% seroprevalence mean in comparison to countries like nigeria, guinea, liberia, sierra leone? Is it a high number or a low number, or normal?
 
-The last limit comes from the virus rather than from how we sampled it. Humans are close to a dead end for Lassa. Modelling of the case series at Kenema Government Hospital in Sierra Leone put close to 20\% of cases there down to human-to-human transmission, the rest to the reservoir \citep{LoIacono2015-using-modelling-disentangle-relative}, and a catalogue of almost 200 clinical and rodent sequences found most human infections to be independent transmissions from a genetically diverse reservoir \citep{Andersen2015-clinical-sequencing-uncovers-origins}. The genetic distance between two sequenced cases is therefore set mostly in the sparsely sampled reservoir rather than in the weeks of human infection before diagnosis. This does not make human-borne change invisible. The Conakry cluster accumulates a handful of mutations along its chain (\autoref{ch:guinea}). But it does bound how deep the dating can go. The long branches leading to the Guinean genomes measure reservoir evolution between spillovers, so the seventeenth-century origin is a floor that a future, more divergent genome can push back rather than a fixed age \citep{Klitting2023-lassa-virus-genetics}.
+With this in mind, an additional question arises, one that the current record cannot yet answer: whether the virus came west through the reservoir or with the people moving through it. Diffusion through the reservoir, an overland spread of well over a thousand kilometres, would take millennia at the pace Lassa moves through rodents, and would need an unbroken chain of rodent populations to carry it. That is longer than the tree itself is usually given, a little over a thousand years \citep{Andersen2015-clinical-sequencing-uncovers-origins}, so a spread of that kind would push the root well before that and leave the sampled genomes a thin recent slice of what has existed or currently exists. Human-mediated introduction needs no such chain, and the trans-Atlantic slave trade was active across the region in the same centuries, though shared timing is as easily a coincidence as a link \citep{Fichet-Calvet2014-ft,Manning2015-lassa-virus-isolates-mali}. Only the corridor in between separates them: Togo, Ghana, C\^ote d'Ivoire, Mali and Burkina Faso. That corridor is the emptiest part of the record, and its one stretch sampled to any depth is Mali and C\^ote d'Ivoire \citep{Manning2015-lassa-virus-isolates-mali}. Ghana shows what that emptiness can hide. A 2006 survey found Lassa antibodies in three to four per cent of healthy Ghanaians, before the country had any officially confirmed case \citep{Emmerich2006-reverse-elisa-igg-igm}. That sits at the low end of the 4 to 60\% pooled across West African serosurveys \citep{Moore2025-ne}. Two outbreaks have been confirmed since, in 2011 and 2023 \citep{Akowuah2025-epidemiology-lassa-fever-ghana}, yet NCBI Virus holds no human Lassa genome from the country, only four partial rodent sequences. Burkina Faso, bordered on several sides by countries that do report sequences, has never contributed a sequence at all \citep{Alao2026-Public-genomic-visibility-of-Lassa}.
+
+Emptiness is not only spatial. A genome that exists but sits unreleased is, for inference, a genome that does not exist, and Lassa genomes reach the public databases about two and a half years after the sample is taken \citep{Daodu2026-lassa-virus-live-tracking}. Pathoplexus partly resolves this by letting a submitter restrict use of a sequence for a year and requiring that anything published from it in that window carry a submitter as an author \citep{DallaVecchia2024-pathoplexus-towards-fair-transparent}. I doubt the habit of sitting on data breaks that easily, but generating the genomes in-country at least leaves the decision with the people who made them.
 
 %% Questions this section answers:
 %%  - What single question runs under all three pieces, and why can the thesis
