@@ -171,6 +171,15 @@
 \usepackage[super]{nth} % For superscript ordinal numbers
 \usepackage[round,authoryear,sort&compress]{natbib} % For more control over bibliography and in-line citation formatting
 
+% The reference list runs to a large fraction of the page count. \bibfont is
+% natbib's hook for the whole list; \small at singlespacing (vs. the body's
+% 1.208 stretch) saves a meaningful number of pages without going small enough
+% to hurt readability. \bibsep (the gap between entries) is a fixed length
+% natbib captures from the 10pt article default at load time, so it doesn't
+% shrink on its own when \bibfont does; tightened by hand here too.
+\renewcommand{\bibfont}{\small\singlespacing}
+\setlength{\bibsep}{2pt}
+
 \usepackage{caption} % For figure caption font size control
 \usepackage{subcaption}
 % Captions stay black like the body text; only the label is set in the sans.
