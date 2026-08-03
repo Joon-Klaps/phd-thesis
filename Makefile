@@ -52,6 +52,17 @@ BUMP_ARG := $(firstword $(filter major minor patch 1.0.0 0.1.0 0.0.1,$(MAKECMDGO
 major minor patch 1.0.0 0.1.0 0.0.1:
 	@:
 
+# Explicit tags arrive the same way (`make diff v0.2.0 v0.1.0`). Collect them and
+# neutralise them as goals. One tag diffs the working tree against that release,
+# two diff the releases against each other.
+TAG_ARGS := $(filter v%,$(MAKECMDGOALS))
+ifneq ($(TAG_ARGS),)
+$(TAG_ARGS):
+	@:
+endif
+
+DIFF_ARGS := $(strip $(if $(TAG_ARGS),$(TAG_ARGS),$(if $(FROM),$(FROM) $(TO),$(BUMP_ARG))))
+
 chapter-build:
 	@if [ -z "$(INCLUDE)" ]; then echo "Error: INCLUDE is required" >&2; exit 1; fi
 	@printf '\\includeonly{%s}\n\\input{$(MAIN)}\n' "$(INCLUDE)" > _chapter_build.tex
@@ -123,12 +134,14 @@ references: allpapers.bib
 release:
 	@bash scripts/release.sh "$(if $(BUMP),$(BUMP),$(BUMP_ARG))"
 
-# Build a tracked-changes PDF (blue=added, red=removed) of the working tree vs a
-# release. Base chosen by granularity (default latest tag): `make diff`,
-# `make diff 0.1.0` (latest minor), `make diff 1.0.0` (latest major). Override
-# with FROM=vX.Y.Z; FAST=1 drops figures.
+# Build a tracked-changes PDF (blue=added, red=removed). By default the working
+# tree is compared against a release chosen by granularity: `make diff`,
+# `make diff 0.1.0` (latest minor), `make diff 1.0.0` (latest major), or
+# `make diff v0.2.0` for a named tag. Give two tags to compare releases with each
+# other: `make diff v0.2.0 v0.1.0` (order irrelevant, the older one is the base).
+# Also settable as FROM=vX.Y.Z TO=vX.Y.Z; FAST=1 drops figures.
 diff:
-	@bash scripts/make-diff.sh "$(if $(FROM),$(FROM),$(BUMP_ARG))"
+	@bash scripts/make-diff.sh $(DIFF_ARGS)
 
 track: diff
 

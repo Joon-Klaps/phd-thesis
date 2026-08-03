@@ -6,12 +6,17 @@
 #   scripts/make-diff.sh [major|minor|patch]
 #   scripts/make-diff.sh [1.0.0|0.1.0|0.0.1]
 #   scripts/make-diff.sh vX.Y.Z          # explicit base tag
+#   scripts/make-diff.sh vX.Y.Z vA.B.C   # two releases against each other
 #
-# The argument selects, by granularity, which release to compare the current
-# working tree against:
+# With one (or no) argument the current working tree is compared against a
+# release, selected by granularity:
 #   (none) / patch / 0.0.1  -> latest tag of any kind
 #   minor  / 0.1.0          -> latest vX.Y.0 (last minor milestone)
 #   major  / 1.0.0          -> latest vX.0.0 (last major milestone)
+#
+# With two arguments the working tree is not involved at all: both sides come
+# from tagged releases. The order given does not matter, the older tag is always
+# the base (its text renders as removed) and the newer one the target.
 #
 # latexdiff is run per-file (the kulphd class hides chapters behind custom
 # \includechapter macros that --flatten cannot expand), so the \include tree is
@@ -31,27 +36,54 @@ cd "$root"
 git fetch --tags --quiet 2>/dev/null || true
 
 sel="${1:-}"
+sel2="${2:-}"
 pick() { git tag -l "$1" --sort=-v:refname | head -n1; }
-case "$sel" in
-  major | 1.0.0) base=$(pick 'v[0-9]*.0.0') ;;
-  minor | 0.1.0) base=$(pick 'v[0-9]*.[0-9]*.0') ;;
-  patch | 0.0.1 | "") base=$(pick 'v[0-9]*') ;;
-  v*) base="$sel" ;;
-  *)
-    echo "error: unknown selector '$sel' (use major|minor|patch, 1.0.0|0.1.0|0.0.1, or vX.Y.Z)" >&2
-    exit 2
-    ;;
-esac
 
-if [[ -z "$base" ]]; then
-  echo "error: no matching release tag found for '${sel:-patch}'. Run 'make release' first." >&2
-  exit 3
+# Turn a selector (granularity word or explicit tag) into a tag name.
+resolve() {
+  case "$1" in
+    major | 1.0.0) pick 'v[0-9]*.0.0' ;;
+    minor | 0.1.0) pick 'v[0-9]*.[0-9]*.0' ;;
+    patch | 0.0.1 | "") pick 'v[0-9]*' ;;
+    v*) printf '%s\n' "$1" ;;
+    *)
+      echo "error: unknown selector '$1' (use major|minor|patch, 1.0.0|0.1.0|0.0.1, or vX.Y.Z)" >&2
+      return 2
+      ;;
+  esac
+}
+
+require_tag() {
+  if [[ -z "$1" ]]; then
+    echo "error: no matching release tag found for '${2:-patch}'. Run 'make release' first." >&2
+    exit 3
+  fi
+  if ! git rev-parse -q --verify "refs/tags/$1" >/dev/null; then
+    echo "error: tag '$1' does not exist." >&2
+    exit 3
+  fi
+}
+
+# target="" means "the current working tree".
+target=""
+if [[ -n "$sel2" ]]; then
+  a=$(resolve "$sel")
+  b=$(resolve "$sel2")
+  require_tag "$a" "$sel"
+  require_tag "$b" "$sel2"
+  if [[ "$a" == "$b" ]]; then
+    echo "error: both selectors resolve to $a; nothing to diff." >&2
+    exit 2
+  fi
+  # Oldest release is always the base, so the argument order is irrelevant.
+  base=$(git tag -l "$a" "$b" --sort=v:refname | head -n1)
+  target=$(git tag -l "$a" "$b" --sort=v:refname | tail -n1)
+  echo ">> diffing release $base against release $target"
+else
+  base=$(resolve "$sel")
+  require_tag "$base" "$sel"
+  echo ">> diffing working tree against release $base"
 fi
-if ! git rev-parse -q --verify "refs/tags/$base" >/dev/null; then
-  echo "error: tag '$base' does not exist." >&2
-  exit 3
-fi
-echo ">> diffing working tree against release $base"
 
 work=$(mktemp -d)
 keep_work="${KEEP:-0}"
@@ -62,27 +94,58 @@ old="$work/old"
 new="$work/new"
 mkdir -p "$old" "$new"
 
+# Submodule paths, needed twice below: their content is absent from `git archive`
+# of the main repo, and they must be excluded from the diff (see prune).
+subpaths=()
+while read -r _ path; do
+  [[ -n "$path" ]] && subpaths+=("$path")
+done < <(git config -f "$root/.gitmodules" --get-regexp 'submodule\..*\.path' 2>/dev/null)
+
+# Restore each submodule's working files into an extracted tree: at the commit
+# the given tag pins if that commit is available locally, otherwise from the
+# current checkout.
+populate_submodules() {
+  local ref="$1" dest="$2" p sha
+  for p in "${subpaths[@]:-}"; do
+    [[ -n "$p" ]] || continue
+    mkdir -p "$dest/$p"
+    if sha=$(git rev-parse -q --verify "$ref:$p" 2>/dev/null) &&
+      git -C "$root/$p" cat-file -e "$sha^{commit}" 2>/dev/null; then
+      git -C "$root/$p" archive "$sha" | tar -x -C "$dest/$p"
+    else
+      echo ">> submodule $p: commit for $ref unavailable, using current checkout" >&2
+      rsync -a --exclude='.git' "$root/$p/" "$dest/$p/"
+    fi
+  done
+}
+
 # OLD: exactly the tagged source.
 git archive "$base" | tar -x -C "$old"
 
-# NEW: current working tree (uncommitted edits included), minus heavy/irrelevant
-# trees and stale build artifacts so the diff build starts clean.
-rsync -a \
-  --exclude='.git/' \
-  --exclude='.venv/' \
-  --exclude='data/' \
-  --exclude='.github/' \
-  --exclude='design/' \
-  --exclude='example/' \
-  --exclude='example-thesis/' \
-  --exclude='thesis*.pdf' \
-  --exclude='*.aux' --exclude='**/*.aux' \
-  --exclude='*.toc' --exclude='*.lof' --exclude='*.lot' \
-  --exclude='*.out' --exclude='*.bbl' --exclude='*.blg' \
-  --exclude='*.gls' --exclude='*.glo' --exclude='*.glg' \
-  --exclude='*.acr' --exclude='*.acn' --exclude='*.alg' \
-  --exclude='*.fls' --exclude='*.fdb_latexmk' --exclude='*.synctex.gz' \
-  ./ "$new/"
+if [[ -n "$target" ]]; then
+  # NEW: the other tagged release, plus submodule content so it can compile.
+  git archive "$target" | tar -x -C "$new"
+  populate_submodules "$target" "$new"
+else
+  # NEW: current working tree (uncommitted edits included), minus heavy/irrelevant
+  # trees and stale build artifacts so the diff build starts clean.
+  rsync -a \
+    --exclude='.git/' \
+    --exclude='.venv/' \
+    --exclude='data/' \
+    --exclude='.github/' \
+    --exclude='design/' \
+    --exclude='example/' \
+    --exclude='example-thesis/' \
+    --exclude='thesis*.pdf' \
+    --exclude='*.aux' --exclude='**/*.aux' \
+    --exclude='*.toc' --exclude='*.lof' --exclude='*.lot' \
+    --exclude='*.out' --exclude='*.bbl' --exclude='*.blg' \
+    --exclude='*.gls' --exclude='*.glo' --exclude='*.glg' \
+    --exclude='*.acr' --exclude='*.acn' --exclude='*.alg' \
+    --exclude='*.fls' --exclude='*.fdb_latexmk' --exclude='*.synctex.gz' \
+    ./ "$new/"
+fi
 
 # latexdiff options. Section/figure headings and captions ARE marked up: added
 # text is colour-only (blue, no ulem) so it survives moving arguments, and
@@ -103,11 +166,11 @@ empty="$work/empty.tex"
 
 # Submodules are versioned independently and are absent from `git archive` of the
 # main repo, so diffing them against the tag would mark every line as added.
-# Prune them: their working-tree content is kept as-is (unmarked).
+# Prune them: their content is kept as-is (unmarked).
 prune=()
-while read -r _ path; do
+for path in "${subpaths[@]:-}"; do
   [[ -n "$path" ]] && prune+=(-path "./$path" -prune -o)
-done < <(git config -f "$root/.gitmodules" --get-regexp 'submodule\..*\.path' 2>/dev/null)
+done
 
 cd "$new"
 diff_fail=0
@@ -153,7 +216,7 @@ else
   latexmk -pdf -f -pdflatex="pdflatex -interaction=nonstopmode -file-line-error" thesis || true
 fi
 
-out="$root/thesis-diff-${base}.pdf"
+out="$root/thesis-diff-${base}${target:+-to-${target}}.pdf"
 if [[ -f thesis.pdf ]]; then
   cp thesis.pdf "$out"
   echo ">> wrote $out"
