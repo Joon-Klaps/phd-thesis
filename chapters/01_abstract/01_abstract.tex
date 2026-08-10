@@ -1,3 +1,158 @@
+% !TeX root = ../../thesis.tex
 \chapter*{Summary}
 
-TODO: Write summary here.
+%% ============================================================
+%% PLAN (2026-08-07). Corpus evidence for the shape, deletable once settled.
+%%
+%% SHAPE: Faria 2013's four moves -- framing -> positioning -> one paragraph
+%% per results chapter in book order -> synthesis close. Six paragraphs.
+%%
+%% CORPUS FACTS (5 of 9 department theses have a summary at all; Potter,
+%% Bollen, Vrancken and Bielejec have none):
+%%   - Length 150-600 words, 1-2 pages. Never longer. Median ~500.
+%%   - ZERO citations in all six summaries checked.
+%%   - ZERO limitations. Not one states a caveat.
+%%   - Forward-looking content capped at ONE sentence, and only 3 of 6 have it.
+%%   - No "I", no reflection, no personal voice anywhere.
+%%   - Numbers optional (Faria has none) but naming the actual finding is not.
+%%
+%% HARD RULES:
+%%   - No citations. No \citep/\citet.
+%%   - No limitations, no sampling-bias caveats, no 2%-of-endemic-area
+%%     footnote. Those are discussion sec 2-4.
+%%   - Do not reuse the conclusion's "distance between where Lassa is studied
+%%     and where it is caught" line. That ending stays unique to ch:conclusion.
+%%   - Abbreviations kept to a minimum. Most terms written in full instead.
+%%
+%% LENGTH: 653 words at the 2026-08-07 sign-off, 720 after the 2026-08-10
+%% revision. The growth is in paragraph 3 (the hospital took over the subject
+%% position, which needs a sentence the old opening did without) and in
+%% paragraph 5 (the SARS-CoV-2 origin of the Conakry capacity). Draft 1 was
+%% 734 and ran to four pages; this one sets two, pages 4-5, which is what the
+%% corpus band of 1-2 pages actually constrains. Sits over the corpus word
+%% band (150-600) because our 120mm measure is narrower than the corpus
+%% theses, so their word counts and their page counts are not the same target
+%% here. The manual sets no page limit on the summary.
+%% IMBALANCE: paragraph 5 is now 176 words against 121-134 for the other two
+%% chapter paragraphs. It reads fine, but if you want it evened out, the
+%% cheapest cut is "That capacity did not leave with the study", which the new
+%% opening sentence now half-states already.
+%% ============================================================
+
+
+% PARAGRAPH 1 -- FRAMING: what Lassa is, then how little we know about it.
+% Basinski's modelled range (897,700 to 4.4 million) is set against the
+% 100,000-300,000 figure that traces to one serosurvey from 1987, because the
+% gap between them IS the ignorance point and does the framing work in one
+% sentence instead of three.
+% LAST SENTENCE REWRITTEN (2026-08-10) per your comment that it was hard to
+% read. The difficulty was the abstract subject: "the capacity to look"
+% arriving and leaving, with "it" doing double duty. The subject is now a
+% concrete noun (laboratories) with two plain verbs.
+% The message is the one you signed off on and no more. An intermediate draft
+% said the ANSWERS had come from project-built laboratories that closed,
+% which is a stronger claim than yours and one the preceding sentence
+% contradicts: the 900,000-4.4 million range comes from modelling reservoir
+% ecology, not from a field laboratory anywhere in the region.
+% It also sets up the arc that closes in paragraph 5: capacity that stays.
+% This is also not a good sentence 'In much of the endemic region, the laboratories that could answer such questions are built by research projects and close when the funding ends.' give me a couple of alternatives.
+Lassa fever is a viral haemorrhagic fever endemic to West Africa, caused by a zoonotic arenavirus that people acquire from the Natal multimammate mouse, a rodent living in and around houses across the region. How often this happens is not well established. The figure of 100\,000 to 300\,000 infections a year, cited for decades, traces to a single serosurvey conducted in Sierra Leone in the 1980s, while recent modelling of reservoir ecology puts the range nearer 900\,000 to 4.4 million. Where the virus circulates is no better settled, and nine lineages are now described, four of them within the past decade. In much of the endemic region, the laboratories that could answer such questions are built by research projects and close when the funding ends.
+
+% PARAGRAPH 2 -- POSITIONING. REBUILT AGAIN (2026-08-10) on both your comments.
+% CUT: "None of that is answered by better software or tidier records". You
+% are right that it argues against chapter 2 in the same breath as announcing
+% it. The paragraph now makes the positive claim instead: the diagnosis and
+% record-keeping already sit in the endemic countries, and infrastructure is
+% what extends them. That is the claim all three chapters actually support.
+% CUT: "A surveillance network that reliably identifies Lassa fever still
+% cannot say which lineages are circulating, or where they came from."
+% Deleted rather than softened, per your point that it reads as a claim about
+% what local teams can do.
+% SECOND PASS on the replacement, per your comment on "support far more than
+% case counts": that phrasing had the same fault in a quieter register. It
+% measured their records against a deficit and implied counts were the
+% ceiling of what anyone there was getting out of them. The sentence is now
+% about method rather than about people -- what can be asked of ANY record
+% depends on the infrastructure available to work with it, which is a
+% statement that applies to Leuven exactly as much as to Irrua or Conakry.
+% Watch this in the other direction too: any sentence here that names what a
+% record or a network "still cannot" do will read as naming who cannot.
+% The same two sentences stood word for word in 02_introduction.tex:516
+% (Research objectives) and were fixed there the same way on 2026-08-10.
+% The two paragraphs are deliberately close but not identical: the intro
+% version says "diagnosed, recorded and increasingly sequenced", which it has
+% earned by that point (02_introduction.tex:264, Africa CDC capacity), while
+% the summary opens cold and cannot lean on anything.
+% THIRD OBSTACLE now "sequencing capacity that has not been extended to Lassa
+% fever", which is the gap paragraph 5 closes, and it no longer reads as a
+% missing dataset while the other two read as missing capabilities.
+% This they do have, we need to discuss a couple of atlernatives 'no portable route from metagenomic reads to viral', nanopore is portable and the seqeuncing pipeline is also portable, we shouldn't just oversell, we have the correct upsides of our scaleable pipeline, untargeted and accurate pipeline that can easily detect comorbidities.
+Lassa fever is now diagnosed and recorded in the endemic countries themselves. What can be asked of those records depends on the infrastructure available to work with them, and three practical obstacles sit between the clinical and genomic records of Lassa fever and their use in epidemiology: clinical archives too fragmented to analyse, no portable route from metagenomic reads to viral genomes, and sequencing capacity that has not been extended to Lassa fever. Each chapter of this thesis takes on one.
+
+% PARAGRAPH 3 -- CHAPTER 1 (harmonisation).
+% REORDERED (2026-08-10) per your comment. "We first brought" put us in the
+% subject position of the opening sentence, which read as though we arrived
+% at Irrua and produced the archive. The hospital is now the subject and the
+% accumulation is theirs; our verb comes second, after the problem exists.
+% Superlative: chapter1.tex:242 supports "the primary referral centre for
+% Lassa fever in Nigeria" (national Centre of Excellence, 2001) and
+% chapter1.tex:18 supports Nigeria carrying the largest share of the regional
+% burden. I used those two rather than "one of the largest treatment centres
+% in the world", which I cannot source from anything in the chapter. Say the
+% word if you have a citation for the world-level claim and I will use it.
+% The size of the archive is carried by 30,179 / 42,785 instead.
+% CUT (earlier round, kept out): the on-site audit sentence (1277 / 94.6%)
+% and the cohort numbers (3391 patients, 498 deaths). AUC kept.
+% THIS IS GOOD!
+The Irrua Specialist Teaching Hospital is the primary referral centre for Lassa fever in Nigeria, the country carrying the largest share of the regional burden. Thirteen years of its case data (2009--2022) had accumulated across more than fifty source files with identifiers that no longer matched. We brought that archive into a single queryable form. Mapped onto one data dictionary, the source files became a relational database of 30\,179 patients and 42\,785 specimens, in which patients and specimens hold separate keys, so that every sampling event ties back to one patient. A demonstration analysis found viral load and age to be the dominant correlates of death, separating survivors from fatal cases with a cross-validated area under the curve of 0.83. The record set, rather than the model built on it, is the contribution.
+
+% PARAGRAPH 4 -- CHAPTER 2 (nf-core/viralmetagenome).
+% REVISED per your comment: the step-by-step list is gone, replaced by what
+% the pipeline is for -- untargeted, hands-free, portable. The protein and
+% nucleotide classification is out, as you asked.
+% Kept the scaffolding-template sentence, because it is the one design choice
+% that follows from "untargeted" and it is what separates this from IRMA and
+% viral-ngs. Say if you want it out too; the paragraph survives without it.
+% Removed the duplicate nf-core mention (it appeared twice in your edit).
+% JOURNAL NAME: set back to \textit{Bioinformatics}, which is the journal's
+% actual title; "Oxford Bioinformatics" is how people refer to it but is not
+% the name on the masthead. Change it back if you prefer the informal form.
+Reconstructing a viral genome for Lassa fever from untargeted metagenomic reads has meant curating contigs and matching references by hand, which scales neither to large studies nor to outbreak response. We present nf-core/viralmetagenome, a Nextflow pipeline that takes short-read data through to per-segment consensus genomes without manual curation at any step, and runs the same way on a laptop as on an institutional cluster. Rather than fixing a reference in advance, it draws its scaffolding template from the data itself, per segment and per haplotype. We validated it across eight viral families and showed that it resolves co-infections. Because it is version-pinned and maintained under nf-core, two laboratories running the same release on the same data recover the same genomes.
+
+% PARAGRAPH 5 -- CHAPTER 3 (Guinea).
+% FOLD FIGURE: dropped it. 28/4 is seven-fold as a multiplier but reads as
+% six-fold if taken as an increase, which is exactly the ambiguity you spotted.
+% "from four to 28" has no such reading and is one word shorter.
+% Fixed "occured".
+% CUT for length: the three geographic clusters, and the named origins of the
+% cross-border movements (Ganta into N'Zerekore, Kenema into Guedekou), now
+% just "from Liberia and Sierra Leone". Say if you want the place names back;
+% they are the most concrete thing in the paragraph.
+% FIRST SENTENCE REPLACED (2026-08-10) per your comment. The old one said
+% Guinea confirmed cases "without the in-country sequencing to identify the
+% lineages behind them", which reads as a claim about what the Conakry team
+% can do rather than about what the network was set up to do. Gone.
+% The origin story replaces it: the nanopore capacity was built for
+% SARS-CoV-2 and has since been turned to viral haemorrhagic fevers. Sourced
+% from chapter3.tex:67 (targeted nanopore established during the pandemic
+% \citep{Magassouba2026-guinea-roadmap}, extended 2022-2023 to metagenomic
+% VHF sequencing \citep{Camara2025-dengue-guinea, Koundouno2022-marburg-guinea}).
+% Our verb stays "strengthened" rather than "established", because the
+% metagenomic extension to VHFs predates this work; what we added is Lassa.
+% ABBREVIATION: "the coronavirus pandemic", with no abbreviation at all.
+% "COVID-19" would be a first mention in this unit and the first-mention rule
+% would force "coronavirus disease 2019 (COVID-19)", which is heavy in a
+% summary that is otherwise abbreviation-free. \newacronym{COVID} exists
+% (thesis.tex:776) for the chapters that do use the short form.
+% YOUR WIDER POINT (the COVID origin is under-stated across the thesis) is
+% logged as a separate item, not fixed here. Chapter 3 states it once at
+% line 67; the introduction's Africa-CDC paragraph (02_introduction.tex:264)
+% makes the regional version of the same argument but never connects it to
+% Conakry. Worth a pass, and it is bigger than the summary.
+% Fixed "occured"; also dropped the trailing "occurred" (lifeless verb).
+In Guinea, the nanopore sequencing capacity built at the Centre de recherche en virologie in Conakry during the coronavirus pandemic has since been turned to focus on other infectious diseases. We strengthened metagenomic sequencing for Lassa fever there and at the satellite laboratories in the forest region, and applied it to cases confirmed across the national surveillance network between 2020 and 2024. Twenty-eight of 36 confirmed cases were sequenced, all lineage IV, taking the Guinean human genome record from four sequences to 28. Dated phylogeographic reconstruction places the common ancestor of lineage IV in the seventeenth to eighteenth century in the forested south-east, and records cross-border introductions from Liberia and Sierra Leone, while four cases in a nosocomial chain in Conakry carried a reassortant variant. Many of the new genomes sit on branches long enough to imply years to decades of undetected circulation in the rodent reservoir before each spillover.
+
+% PARAGRAPH 6 -- CLOSE. Unchanged, no comments left on it.
+% One forward-looking sentence, which is the corpus ceiling (Faria, Membrebe
+% and Heeren each have exactly one; Li, Hong and Kafetzopoulou have none).
+What this thesis leaves behind is the tools and infrastructure rather than findings. A record set that can be queried and a pipeline that runs without a bioinformatician on staff both reduce what the next study has to rebuild, and the sequencing capacity in Conakry does that work in the country where the cases occur. The linked clinical and genomic records open questions about how the virus evolves within a single infection, and about whether viral genotype leaves a mark on how patients fare, neither of which could be asked before.
