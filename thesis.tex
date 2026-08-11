@@ -693,6 +693,12 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% kulphd.cls:851 expands \abstractnlname inside \includeabstractnl but never
+% defines it anywhere, so the macro crashes rather than printing the class's
+% own "input file does not exist" message when the file cannot be found.
+% Supplied here because the class file itself stays untouched.
+\providecommand{\abstractnlname}{Samenvatting}
+
 \begin{document}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -719,8 +725,9 @@
 \frontmatter % to get \pagenumbering{roman}
 
 \includepreface{00_preface}
+% Dutch popularized one-pager comes FIRST, before the English summary.
+\includeabstractnl{01_abstract_nl}
 \includeabstract{01_abstract}
-% \includeabstractnl{01_abstract_nl}
 
 % To create a list of abbreviations, there are 2 options
 % 1. manual creation of list of abbreviations and inclusion as a chapter
