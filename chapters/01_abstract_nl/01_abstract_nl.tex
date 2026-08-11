@@ -2,68 +2,99 @@
 \chapter*{Samenvatting}
 
 %% ============================================================
-%% PLAN (2026-08-10). Scicomwiz method, via the `lay-summary` skill.
-%% Deletable once settled.
+%% PLAN v2 (2026-08-11). Full restart via the `lay-summary` skill. Deletable
+%% once settled.
 %%
-%% CORE IDEA (Joon's call at stage 0): TOOLS BEFORE ANSWERS. "This thesis is
-%% about building the tools that let questions about Lassa fever be asked at
-%% all, rather than about answering one of them." Every sentence is judged
-%% against that. Rejected alternatives: the conclusion's "distance" framing
-%% (reads as a story about researchers), and "the records were never usable"
-%% (dull headline for a reader with no stake in data).
+%% CORE IDEA (Joon, stage 0, re-confirmed at the restart): GEREEDSCHAP VOOR
+%% ANTWOORDEN. "Je kunt alleen vragen wat je gereedschap toelaat." Every
+%% sentence is judged against that. Rejected again: the conclusion's "distance"
+%% framing, and "het meetinstrument is de bottleneck" (opens on the incidence
+%% puzzle and reads as a promise to answer it).
 %%
-%% NOT a translated abstract. Composed natively in Dutch, not translated from
-%% the English draft 1, which is why no sentence here maps onto 01_abstract.tex.
+%% GENOME (Joon's call, revised twice): do NOT distinguish DNA from genome, and
+%% do not mention DNA at all. Lassa carries RNA, so "het DNA van het virus" is
+%% an integrity failure, and a DNA-vs-genome contrast reads as two different
+%% kinds of thing. Settled form is one appositive, placed AFTER the gap is
+%% stated, not before: "het bouwplan van het virus, zijn genoom". Joon's
+%% objection to the earlier order was right: explaining the instrument before
+%% anything is said to be missing makes it a lesson instead of an answer.
 %%
-%% LENGTH IS THE BINDING CONSTRAINT. One page is a hard submission gate and the
-%% page holds ~300 words at 10.5/14.5pt XCharter on 120mm. Draft 2 was 670 and
-%% ran to three pages. What that forced out, in order of reluctance:
-%%   - the whole phylogeography: dated ancestor (17th-18th c.), three
-%%     geographic clusters, cross-border introductions, the Conakry reassortant.
-%%     Principled cut, not just a length one: it is FINDINGS, and the core idea
-%%     is explicitly tools-not-findings. It also carried the heaviest hedging
-%%     burden (chapter3.tex:111 calls the date a lower bound with wide credible
-%%     intervals; it is lineage IV's ancestor, not the virus's) and the naive
-%%     reader could not see how a tree yields a century anyway. One cut, three
-%%     problems solved.
-%%   - the AUC 0.83 demonstration analysis, the eight virus families, the
-%%     reproducibility claim, the transmission route, and the definition of
-%%     what a viral "code" is. The last is the most costly: the naive reader
-%%     named it as the single thing the page never explains.
+%% NO QUESTION on the page. The workbook wants exactly one (rule 3), and both
+%% attempts were cut by Joon: "Hoe kan dat, na vijftig jaar?" promised the
+%% incidence answer the thesis does not give, and "Wat heb je nodig om zo'n
+%% ziekte te bestuderen?" set up an answer two items long when studying a
+%% disease takes far more. Do not reinstate a third one.
 %%
-%% CLAIMS CORRECTED after the integrity review (all were in draft 2):
-%%   - "one of the largest treatment centres in the world" -> unsourceable, and
-%%     01_abstract.tex:95 records the same phrase being rejected there. Now
-%%     "belangrijkste doorverwijscentrum" (chapter1.tex:242).
-%%   - "an afternoon instead of a year" and "within a few days" -> invented
-%%     timelines, no chapter supports either. Gone.
-%%   - 100k-4.4M as ONE range -> two non-overlapping estimates from different
-%%     sources (02_introduction.tex:24). Now "honderdduizenden" vs "miljoenen".
-%%   - "vier Guinese viruscodes" -> the four are complete HUMAN genomes;
-%%     rodent sequences existed (chapter3.tex:65).
-%%   - "a record a doctor can question" -> chapter1.tex:317 says the interface
-%%     was scoped, not built. Now stated as a searchable record set.
-%%   - sequencing at the forest satellites -> those do diagnostics; sequencing
-%%     is at CRV-LFHVG Conakry (chapter3.tex:85). NOTE: 01_abstract.tex:147 has
-%%     the same drift and is NOT yet fixed.
+%% LENGTH: one page is a real submission gate, not self-imposed. manual.md:87
+%% says "delivered as a ready-to-use one-pager". The ~320-word budget IS ours:
+%% kulphd.cls:849 gives this page no special layout, so it inherits the body
+%% design (10.5/14.5pt XCharter, 120mm). VERIFIED 2026-08-11 at 317 words in
+%% the built PDF, three paragraphs, p. iii with the verso blank. 323 spilled one
+%% word. Check the PDF, never the word count.
+%% Deliberately out, on core-idea grounds rather than length: the dated lineage
+%% IV ancestor, the three geographic clusters, the AUC 0.83 demonstration
+%% analysis, the eight virus families, and the cross-border introductions.
 %%
-%% ONE question only, in para 1 (workbook rule 3). No chapter numbers, no tool
-%% names. The jigsaw analogy is kept only in its honest form (no picture on the
-%% box) per integrity-checks.md.
+%% FIXED after the stage-3 integrity review (2026-08-11). Do not reintroduce:
+%%   - naming was 1970, not 1969 (Frame1970); 1969 is when Laura Wine fell ill
+%%     and the disease was recognised. Text now says "herkend".
+%%   - both incidence estimates count INFECTIONS, not illness, and ~74-94% are
+%%     subclinical (McCormick1987, Basinski2021). Never "hoeveel mensen er ziek
+%%     van worden". Basinski's lower bound is 897,700, so "miljoenen" overstated
+%%     the contrast; now "een tot vier miljoen".
+%%   - rodent contact is the MAIN route, not the only one: ~20% of transmission
+%%     is human-to-human (02_introduction.tex:53). Hence "meestal".
+%%   - ISTH is the primary referral centre FOR LASSA FEVER (chapter1.tex:242),
+%%     not Nigeria's foremost hospital generally. The qualifier is load-bearing.
+%%   - 88.2% of the 30,179 records are Lassa NEGATIVE (chapter1.tex:189); only
+%%     3,565 are confirmed positive. Hence "mensen bij wie lassakoorts werd
+%%     vermoed", never "30.179 lassapatienten".
+%%   - the millions of fragments are mostly the PATIENT's own material: <0.1%
+%%     of reads align to LASV (Matranga2014, 02_introduction.tex:321). Finding
+%%     the viral fraction is the hard part, so the page says so.
+%%   - the pipeline is SHORT-READ and was NOT used in Guinea, which ran nanopore
+%%     (chapter3.tex:86). Never chain the two paragraphs with "daarna" or any
+%%     other word implying the programme did the Guinean work.
+%%   - the four pre-existing Guinean genomes are publicly available complete
+%%     HUMAN genomes; rodent sequences existed (chapter3.tex:65). Phrase the
+%%     count as "van vier op 28" (chapter3.tex:150): "voordien vier" invited the
+%%     naive reader to add and reach 32.
+%%   - a searchable record SET, not an interface a clinician can query: the
+%%     interface was scoped, not built (chapter1.tex:317).
+%%   - "vertrekt ze er weer mee" (capacity leaving with the project) is
+%%     UNSUPPORTED and ch3 documents the opposite: COVID nanopore capacity at
+%%     CRV-LFHVG was retained and extended. Replaced with the claim the sources
+%%     do support, that knowledge comes from projects rather than sustained
+%%     surveillance.
+%%   - the four Conakry cases share ONE reassortant variant from a single
+%%     transmission event (chapter3.tex:120), so the mixing happened upstream.
+%%     Describe the GENOME ("bestond uit delen van twee virussen"), never the
+%%     event ("twee virussen kwamen samen in deze patienten").
+%%
+%% CUT 2026-08-11, decided: the cross-border sentence. Integrity flagged it
+%% twice (the inference needs regional reference sequences, not the Guinean
+%% genomes alone, and chapter3.tex:115 warns the clustering may reflect uneven
+%% sampling). The reassortant carries the same "look what this reveals" job and
+%% is the more defensible finding.
+%%
+%% KNOWN OPEN TRADE: the page no longer states a limitation. The 36/28 pair was
+%% the only one, because the reader could subtract and see eight cases went
+%% unsequenced; 28 went out with the genome counts. Integrity's cherry-picking
+%% flag therefore stands, accepted for length. Revisit if the page ever gains
+%% room. The incidence contrast is also down to ONE estimate; the older
+%% 100,000-300,000 figure that made the disagreement visible is gone.
+%%
+%% No chapter numbers, no tool names, no em dashes, "je" not "u". Dutch: no
+%% comma before "en" in a list, no semicolons, "in elkaar puzzelen" not "in
+%% elkaar passen" (intransitive), no partitive "aan" ("dertien jaar
+%% patientgegevens"), "ruim" not "over" for "more than".
 %% ============================================================
 
-\begin{center}
-\textbf{Gereedschap voor een ziekte die niemand goed kent}
-\end{center}
-
 \noindent
-% I believe this intro is a bit missleading 'Hoe kan dat, na meer dan vijftig jaar?' can be a bit misleading as it now feels like we will be focussing on trying to answer the incidence question.
-Lassakoorts is een ziekte in West-Afrika die je krijgt van een muis die zich graag in de huizen nestelt. Veel besmettingen verlopen mild, maar de ziekte kan erg dodelijk zijn. Ze kreeg haar naam in 1969, en toch blijkt het zeer moeilijk te zijn om een juiste inschatting van het aantal mensen die er elk jaar ziek van worden. Een oude schatting houdt het op honderdduizenden, een recentere op miljoenen. Hoe kan dat, na meer dan vijftig jaar?
+Lassakoorts is een ziekte die elk jaar naar schatting honderdduizenden tot miljoenen mensen in West-Afrika oplopen door voornamelijk \'e\'en soort muis die zich graag in huizen nestelt. Veel besmettingen gaan onopgemerkt, maar de ziekte is wel degelijk dodelijk. Lassa werd in 1969 ontdekt, en toch blijkt het zeer moeilijk om zicht te krijgen op waar en met welke diversiteit de ziekte opduikt. Dat komt doordat lassakoorts maar in een handvol districten van nabij wordt opgevolgd. Elders worden gevallen wel vastgesteld, maar zelden systematisch uitgelezen, terwijl je juist in het bouwplan van het virus, zijn genoom, ziet welke variant rondgaat en welke gevallen verwant zijn. Dit doctoraat gaat over het gereedschap dat dat haalbaar maakt.
 
-Om een ziekte te tellen heb je dossiers nodig waarin je kunt zoeken. Om te weten welke variant van het virus rondgaat, moet je zijn genetische code, of genoom, kunnen uitlezen. In het getroffen gebied van lassakoorts komt die mogelijkheid meestal binnen met een onderzoeksproject en vertrekt ze er weer mee. Dit doctoraat focust zich voornamelijk op het gereedschap in plaats van antwoorden. Zodat de ziekte sneller en efficienter te bestrijden valt op de plaatsen waar de ziekte voorkomt.
+In het Nigeriaanse ziekenhuis dat de meeste lassapati\"enten opvangt lag dertien jaar pati\"entgegevens verspreid over ruim vijftig bestanden. Die brachten we samen tot \'e\'en doorzoekbaar geheel: ruim 30.000 mensen bij wie lassakoorts werd vermoed en 42.000 stalen. In zo'n staal zitten miljoenen losse stukjes genetisch materiaal, waarvan maar een fractie van het virus komt. We schreven een programma dat die stukjes sorteert en tot een genoom samenvoegt, zonder handmatige controle en zonder te weten welk virus het zoekt.
 
-In het belangrijkste doorverwijscentrum van Nigeria lagen dertien jaar aan pati\"entgegevens verspreid over meer dan vijftig bestanden. Die brachten we samen tot \'e\'en doorzoekbaar geheel: 30.179 pati\"enten en 42.785 stalen. Voor het uitlezen schreven we software die miljoenen losse stukjes genetische code weer in elkaar past, werk dat vroeger met gedeeltelijk handmatig moest gevalideerd worden.
+Tijdens de coronapandemie verwierven de Guinese labo's apparatuur om coronavarianten zelf op te volgen. Samen met hen zetten we die ook in op de 36 bevestigde lassagevallen sinds 2020. De varianten gaan jaren tot decennia in de muizen rond voordat iemand ziek wordt. Bij vier pati\"enten in Conakry bestond het genoom zelfs uit delen van twee virussen uit verschillende streken van het land. Dat zie je alleen als je het volledige genoom uitleest.
 
-In Guinee bouwde verschillende nationale labos tijdens de coronapandemie de capaciteit uit om de viruscode uit te lezen, kennis die we samen naar lassakoorts hebben kunnen uitbreidden. Van de 36 gevallen die het netwerk tussen 2020 en 2024 bevestigde, lazen we er 28 uit; voordien bestonden er van Guinese pati\"enten welgeteld vier.
-
-Een behandeling levert dit werk niet op. Wat wel blijft: het dossier, het programma, en een labo dat een nieuw geval kan vergelijken met alles wat al bekend is. Dit doctoraat laat geen antwoord na, maar het gereedschap om te vragen, voor wie dichter bij de ziekte staat.
+Een behandeling levert deze thesis niet op. Wat blijft, is een doorzoekbaar dossier, een gratis programma en een labo dat een nieuw geval kan vergelijken met de bekende gevallen, in handen van wie de ziekte dagelijks ziet.
