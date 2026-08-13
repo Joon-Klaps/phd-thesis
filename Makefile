@@ -42,7 +42,7 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
-.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast \
+.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast word comments \
         release diff track major minor patch 1.0.0 0.1.0 0.0.1
 
 # A version-style word passed on the command line (e.g. `make release 0.1.0`)
@@ -144,6 +144,17 @@ diff:
 	@bash scripts/make-diff.sh $(DIFF_ARGS)
 
 track: diff
+
+word:
+	@.venv/bin/python scripts/tex-to-docx.py $(PARTS) $(if $(SPLIT),--split,)
+
+WHO ?= XX
+VERSION ?= $(patsubst v%,%,$(shell git describe --tags --abbrev=0 2>/dev/null))
+DOCX ?= reviews/word/thesis.docx
+comments:
+	@.venv/bin/python scripts/docx-comments.py "$(DOCX)" \
+		--who "$(WHO)" --version "$(VERSION)" \
+		-o "reviews/$(WHO)$(VERSION).md"
 
 clean:
 	$(LATEXMK) -C $(MAIN)

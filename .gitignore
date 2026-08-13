@@ -45,3 +45,6 @@ thesis.fdb_latexmk
 data/
 example/
 .vscode/
+# Word review round-trip (scripts/tex-to-docx.py): generated, never source
+reviews/word/
+.docx-cache/
