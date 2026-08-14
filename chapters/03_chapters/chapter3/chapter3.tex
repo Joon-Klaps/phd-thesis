@@ -39,7 +39,7 @@ Liana Eleni Kafetzopoulou\textsuperscript{4,11,\dag},
 Sanaba Boumbaly\textsuperscript{1,\dag}
 
 \medskip
-\noindent\textsuperscript{*}contributed equally \quad \textsuperscript{\dag}contributed equally
+\noindent\textsuperscript{*}these first authors contributed equally \quad \textsuperscript{\dag}these senior authors contributed equally
 
 \medskip
 \noindent\textsuperscript{\ding{41}}corresponding author: Giuditta Annibaldis, Bernhard Nocht Institute for Tropical Medicine (BNITM), Bernhard Nocht Stra\ss e 74, 220359, Hamburg, Germany; giuditta.annibaldis@bnitm.de
@@ -91,18 +91,17 @@ All publicly available Lassa virus sequences were downloaded from National Cente
 
 \subsection{Time-calibrated phylogeography}
 
-Time-calibrated phylogenies were estimated in Bayesian evolutionary analysis by sampling trees (BEAST) X v10.5.0 \citep{Baele2025-beastx} with a chain of $2 \times 500$ billion states, % TODO: verify chain length (500 billion states is unusually large)
-using a general time reversible (GTR)$+\Gamma_4$ substitution model with codon partitions, an uncorrelated lognormal relaxed molecular clock, and a Bayesian SkyGrid coalescent prior for population dynamics. Spatial diffusion was modelled with a relaxed random walk. Logs were combined after a 10-million-state burn-in, and posterior trees were summarised as maximum clade credibility (MCC) trees with 80\% highest posterior density (HPD) location polygons using TreeAnnotator v10.5.0 \citep{Baele2025-beastx}. The spatiotemporal dispersal history was visualised with the \texttt{ggphylogeo} v0.1.2 and \texttt{ggtree} v4.0.4 R packages \citep{Baele2025-beastx, Klaps2026-ggphylogeo}.
+Time-calibrated phylogenies were estimated in Bayesian evolutionary analysis by sampling trees (BEAST) X v10.5.0 \citep{Baele2025-beastx} with a chain of $2 \times 500$ billion states, using a general time reversible (GTR)$+\Gamma_4$ substitution model with codon partitions, an uncorrelated lognormal relaxed molecular clock, and a Bayesian SkyGrid coalescent prior for population dynamics. Spatial diffusion was modelled with a relaxed random walk. Logs were combined after a 10-million-state burn-in, and posterior trees were summarised as maximum clade credibility (MCC) trees with 80\% highest posterior density (HPD) location polygons using TreeAnnotator v10.5.0 \citep{Baele2025-beastx}. The spatiotemporal dispersal history was visualised with the \texttt{ggphylogeo} v0.1.2 and \texttt{ggtree} v4.0.4 R packages \citep{Klaps2026-ggphylogeo, Yu2020-using-ggtree-visualize-data}.
 
 \subsection{Reassortment analysis}
 
-Reassortment between the concatenated L and S segments was assessed in RDP4 \citep{Martin2021-rdp5} using a full exploratory recombination scan. Samples G0795, G0796, and G0797 were identified as significant recombinants, strongly supported by five of nine algorithms: Bootscan ($p = 1.65 \times 10^{-3}$), MaxChi ($p = 4.70 \times 10^{-12}$), Chimaera ($p = 3.33 \times 10^{-7}$), SiScan ($p = 4.42 \times 10^{-50}$), and 3Seq ($p = 2.83 \times 10^{-19}$), but not by RDP, GENECONV, PhylPro, or LARD \citep{Weiller1998-phylopro, Smith1992-mosaic, Posada2001-recombination, Padidam1999-geneconv, Martin2005-bootscan, Martin2000-rdp, Lam2018-3seq, Holmes1999-recombination-dengue, Gibbs2000-siscan}.
+Reassortment between the concatenated L and S segments was assessed in RDP4 \citep{Martin2015-rdp4-detection-analysis-recombination} using a full exploratory recombination scan. Samples G0795, G0796, and G0797 were identified as significant recombinants, strongly supported by five of nine algorithms: Bootscan ($p = 1.65 \times 10^{-3}$), MaxChi ($p = 4.70 \times 10^{-12}$), Chimaera ($p = 3.33 \times 10^{-7}$), SiScan ($p = 4.42 \times 10^{-50}$), and 3Seq ($p = 2.83 \times 10^{-19}$), but not by RDP, GENECONV, PhylPro, or LARD \citep{Weiller1998-phylopro, Smith1992-mosaic, Posada2001-recombination, Padidam1999-geneconv, Martin2005-bootscan, Martin2000-rdp, Lam2018-3seq, Holmes1999-recombination-dengue, Gibbs2000-siscan}.
 
 \section{Results and Discussion}
 
 \subsection{Twenty-eight genomes, all lineage IV}
 
-We applied in-country metagenomic nanopore sequencing at CRV-LFHVG to the Lassa fever cases confirmed across the surveillance network. Of the 36 confirmed cases, 28 were sequenced to sufficient coverage for downstream phylogenetic analysis, and most yielded near-complete genomes for both the S and L segments (Table~S1). All 28 sequences were classified as LASV lineage IV. The sequenced cases spanned 2020 to 2024 and originated from Gu\'eck\'edou, N'Z\'er\'ekor\'e, Yomou, Beyla, Faranah, Kissidougou, and Conakry (Table~S1). These 28 samples will vastly expand the number of publicly available complete LASV human genomes from Guinea, which previously numbered only four  \citep{Magassouba2020-lasv-guinea-2019, Wiley2019-lasv-liberia}.
+We applied in-country metagenomic nanopore sequencing at CRV-LFHVG to the Lassa fever cases confirmed across the surveillance network. Of the 36 confirmed cases, 28 were sequenced to sufficient coverage for downstream phylogenetic analysis, and most yielded near-complete genomes for both the S and L segments (Supplementary Table~\ref{tab:ch3_suppl_table1}). All 28 sequences were classified as LASV lineage IV. The sequenced cases spanned 2020 to 2024 and originated from Gu\'eck\'edou, N'Z\'er\'ekor\'e, Yomou, Beyla, Faranah, Kissidougou, and Conakry (Supplementary Table~\ref{tab:ch3_suppl_table1}). These 28 samples will vastly expand the number of publicly available complete LASV human genomes from Guinea, which previously numbered only four  \citep{Magassouba2020-lasv-guinea-2019, Wiley2019-lasv-liberia}.
 
 \subsection{Deep divergence and the origin of lineage IV}
 
