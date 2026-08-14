@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import functools
 import re
 import shutil
 import subprocess
@@ -96,6 +97,46 @@ def display(path: Path) -> str:
         return str(path.relative_to(ROOT))
     except ValueError:
         return str(path)
+
+
+@functools.lru_cache(maxsize=1)
+def label_map() -> dict[str, str]:
+    """Label -> the text \\autoref would print, e.g. `ch:guinea` -> `Chapter 4`.
+
+    Pandoc has no notion of \\autoref, so it emits the raw `[ch:guinea]`, which
+    reads to a reviewer as a broken reference. LaTeX has already worked out both
+    the number and the kind of thing each label points at, and left them in the
+    per-chapter .aux files as
+    `\\newlabel{ch:guinea}{{4}{89}{title}{chapter.4}{}}`. The fourth group names
+    the counter, which is what turns a bare number into `Chapter 4`.
+    """
+    prefixes = {"chapter": "Chapter", "section": "Section",
+                "subsection": "Section", "subsubsection": "Section",
+                "figure": "Figure", "table": "Table", "equation": "Equation"}
+    out: dict[str, str] = {}
+    for aux in sorted(ROOT.glob("chapters/**/*.aux")) + sorted(ROOT.glob("*.aux")):
+        text = aux.read_text(encoding="utf-8", errors="replace")
+        for label, number, anchor in re.findall(
+                r"\\newlabel\{([^}]*)\}\{\{([^{}]*)\}\{[^{}]*\}"
+                r"\{(?:[^{}]|\{[^{}]*\})*\}\{([^.}]*)[.}]", text):
+            prefix = prefixes.get(anchor)
+            if prefix and number:
+                out[label] = f"{prefix} {number}"
+    return out
+
+
+def resolve_autorefs(tex: str, labels: dict[str, str],
+                     warnings: list[str]) -> str:
+    """Replace \\autoref{label} with the text it renders to in the PDF."""
+    def sub(m: re.Match) -> str:
+        label = m.group(1).strip()
+        if label in labels:
+            return labels[label]
+        warnings.append(f"unresolved \\autoref{{{label}}} "
+                        "(build the thesis first so the .aux files are current)")
+        return "the relevant chapter"
+
+    return re.sub(r"\\autoref\s*\{([^}]*)\}", sub, tex)
 
 
 def bib_key_map() -> dict[str, str]:
@@ -380,6 +421,7 @@ def preprocess(tex_path: Path, image_dirs: list[Path], cache: Path,
     tex = fix_column_types(tex)
     warnings: list[str] = []
     tex = replace_tikz(tex, cache, tex_path.stem, warnings)
+    tex = resolve_autorefs(tex, label_map(), warnings)
 
     # \chapterpubinfo{title}{authors}{journal}{year}{doi} is an opener-page
     # layout macro; pandoc dumps all five arguments as one run-on paragraph.
