@@ -29,6 +29,12 @@ for Health Research Ethics, Responsible Conduct of Biomedical Research, Human Re
 Good Clinical Practice.
 
 
+\section*{Time to death in the pathogenesis subgroup}
+\label{sec:ch1_survival}
+We traced how each marker evolved after onset, smoothing the serial measurements into outcome-group trajectories (locally weighted scatterplot smoothing, LOWESS); for the routine chemistry and haematology markers this separation is weak and uneven, blunted by the survivorship bias that serial sampling imposes. Because the pathogenesis study, unlike the diagnostic linelist, recorded outcome dates for survivors and deaths alike, we also estimated time to death for this subgroup with Kaplan--Meier curves \citep{Kaplan1958-ei} and Cox regression \citep{Cox1972-cv}, taking the first pathogenesis specimen as the time origin. For each marker we split the cohort at its median, grouping age into four bands, and compared the Kaplan--Meier curves with a log-rank test; to place the markers on one scale we fitted a univariable Cox model per marker on a $\log_2$ scale, so hazard ratios read per doubling of the marker (age per decade). Deaths need a recorded outcome date to enter these models, but survivors do not, so as a sensitivity check we refitted them after keeping survivors who lack a discharge date and censoring each at their last recorded specimen.
+
+The steepest slopes belonged to the haematology and liver markers, white-cell count, total bilirubin, monocytes, and granulocytes. Several markers breach the proportional-hazards assumption, each flagged in Supplementary Figure~\ref{fig:patho_survival} (Schoenfeld $p < 0.05$), meaning the true hazard ratio rises or falls over time and the reported estimate is a time-weighted average of it. BUN gave a shallower slope but the highest concordance of any marker (0.88). When predictors are this collinear, a tree ensemble recovers most of the shared signal from whichever markers are most completely recorded, here BUN and AST (about 370 patients each, against roughly 127 for the host proteins), and credits the rest less.
+
 \section*{Supplementary Tables}
 
 \footnotesize
