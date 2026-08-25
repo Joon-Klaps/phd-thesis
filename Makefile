@@ -43,7 +43,7 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
 .PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast word comments \
-        release diff track major minor patch 1.0.0 0.1.0 0.0.1
+        release diff track jury major minor patch 1.0.0 0.1.0 0.0.1
 
 # A version-style word passed on the command line (e.g. `make release 0.1.0`)
 # arrives as an extra goal, not an argument. Grab it here and expose it to the
@@ -144,6 +144,13 @@ diff:
 	@bash scripts/make-diff.sh $(DIFF_ARGS)
 
 track: diff
+
+# Build the A4 "to the jury" version (kulphd's `tothejury` class option)
+# in an isolated copy of the tree, so thesis.tex and thesis.pdf are never
+# touched. Writes thesis-A4.pdf. FAST=1 drops figures, NOOPEN=1 skips
+# opening the result.
+jury:
+	@bash scripts/make-tothejury.sh
 
 word:
 	@.venv/bin/python scripts/tex-to-docx.py $(PARTS) $(if $(SPLIT),--split,)
