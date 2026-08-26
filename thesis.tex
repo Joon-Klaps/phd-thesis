@@ -41,8 +41,8 @@
                               % that 'B-3001 Heverlee' is _incorrect_!!
                               % /[https://www.kuleuven.be/communicatie/marketing/intranet/huisstijl/taalgebruik.html]
 
-\date{[Month] [Year]}
-\copyyear{[Year]}
+\date{December 2026}
+\copyyear{2026}
 %\udc{XXX.XX}            % UDC, deposit number and ISBN are no longer necessary.
 %\depot{XXXX/XXXX/XX}    % Leave out the initial D/ (it is added
                          % automatically)
@@ -724,10 +724,14 @@
 
 \frontmatter % to get \pagenumbering{roman}
 
-\includepreface{00_preface}
+% \includepreface{00_preface}
 % Dutch popularized one-pager comes FIRST, before the English summary.
 \includeabstractnl{01_abstract_nl}
 \includeabstract{01_abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
 
 % To create a list of abbreviations, there are 2 options
 % 1. manual creation of list of abbreviations and inclusion as a chapter
@@ -747,10 +751,6 @@
 %    \nomenclature[cB]{$c_B(\vec{x})$}{Characteristic function of $B$}
 % \myprintnomenclature
 
-\tableofcontents
-\listoffigures
-% \listoftables
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \mainmatter % to get \pagenumbering{arabic}
@@ -760,7 +760,6 @@
 
 % Put all glossary definitions in one location
 % NOTE: glossary entries should not end in `.' characters, as those are automatically added by the template
-\newacronym{AEC}{AEC}{Acute encephalitis case}
 \newacronym{AI}{AI}{Artificial intelligence}
 \newacronym{ALT}{ALT}{Alanine aminotransferase}
 \newacronym{ANI}{ANI}{Average nucleotide identity}
@@ -803,7 +802,6 @@
 \newacronym{LAMP1}{LAMP1}{Lysosomal-associated membrane protein 1}
 \newacronym{LASSO}{LASSO}{Least absolute shrinkage and selection operator}
 \newacronym{LASV}{LASV}{Lassa virus}
-\newacronym{LFHVG}{LFHVG}{Laboratoire des Fi\`evres H\'emorragiques Virales de Guin\'ee}
 \newacronym{LLM}{LLM}{Large language model}
 \newacronym{LOWESS}{LOWESS}{Locally weighted scatterplot smoothing}
 \newacronym{LVID}{LVID}{Lassa Virus ID}

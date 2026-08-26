@@ -40,7 +40,7 @@ The steepest slopes belonged to the haematology and liver markers, white-cell co
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{3.6cm}p{5.8cm}p{2.1cm}@{}}
-\caption{\textbf{Core data dictionary onto which the variable names from the more than 50 source files were mapped.} The dictionary holds 32 patient-, specimen-, and diagnostic-level variables (listed here) together with a 28-item symptom checklist (final row; categories and matching expressions in Table~\ref{tab:regex_symptoms}), 60 canonical variables in total. Deep haematology, biochemistry, and immunology panels are held in separate assay tables (Tables~\ref{tab:haematology}--\ref{tab:immunology}) and are not part of the core dictionary and were taken as is. Variables shown in canonical form; several were reconciled from differently named or differently formatted source fields during harmonisation.}
+\caption[Core data dictionary onto which the variable names from the more than 50 source files were mapped.]{\textbf{Core data dictionary onto which the variable names from the more than 50 source files were mapped.} The dictionary holds 32 patient-, specimen-, and diagnostic-level variables (listed here) together with a 28-item symptom checklist (final row; categories and matching expressions in Table~\ref{tab:regex_symptoms}), 60 canonical variables in total. Deep haematology, biochemistry, and immunology panels are held in separate assay tables (Tables~\ref{tab:haematology}--\ref{tab:immunology}) and are not part of the core dictionary and were taken as is. Variables shown in canonical form; several were reconciled from differently named or differently formatted source fields during harmonisation.}
 \label{tab:data_dictionary} \\
 \toprule
 \textbf{Canonical variable} & \textbf{Description} & \textbf{Type / encoding} \\
@@ -108,7 +108,7 @@ Symptom checklist         & 28 binary presence/absence variables (e.g. fever, he
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{2.8cm}p{8.9cm}@{}}
-\caption{\textbf{Haematology panel (full blood count) held in the dedicated haematology assay table, keyed to specimen.} These measurements sit outside the core data dictionary (Table~\ref{tab:data_dictionary}) and were taken from the source records as is, without unit re-harmonisation.}
+\caption[Haematology panel (full blood count) held in the dedicated haematology assay table, keyed to specimen.]{\textbf{Haematology panel (full blood count) held in the dedicated haematology assay table, keyed to specimen.} These measurements sit outside the core data dictionary (Table~\ref{tab:data_dictionary}) and were taken from the source records as is, without unit re-harmonisation.}
 \label{tab:haematology} \\
 \toprule
 \textbf{Abbreviation} & \textbf{Marker} \\
@@ -145,7 +145,7 @@ Symptom checklist         & 28 binary presence/absence variables (e.g. fever, he
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{2.8cm}p{8.9cm}@{}}
-\caption{\textbf{Clinical biochemistry analytes held in the blood-biomarker assay table, keyed to specimen.} These measurements sit outside the core data dictionary (Table~\ref{tab:data_dictionary}) and were taken from the source records as is.}
+\caption[Clinical biochemistry analytes held in the blood-biomarker assay table, keyed to specimen.]{\textbf{Clinical biochemistry analytes held in the blood-biomarker assay table, keyed to specimen.} These measurements sit outside the core data dictionary (Table~\ref{tab:data_dictionary}) and were taken from the source records as is.}
 \label{tab:biochemistry} \\
 \toprule
 \textbf{Abbreviation} & \textbf{Analyte} \\
@@ -178,7 +178,7 @@ Symptom checklist         & 28 binary presence/absence variables (e.g. fever, he
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{2.8cm}p{8.9cm}@{}}
-\caption{\textbf{Immunological and multiplex-immunoassay analytes (cytokines, chemokines, growth factors, soluble receptors and adhesion molecules, and coagulation/endothelial markers) recorded almost exclusively in the pathogenesis arm and held in the blood-biomarker assay table, keyed to specimen.} These measurements sit outside the core data dictionary (Table~\ref{tab:data_dictionary}) and were taken from the source records as is. The final two entries retain their raw source labels and could not be unambiguously identified.}
+\caption[Immunological and multiplex-immunoassay analytes (cytokines, chemokines, growth factors, soluble receptors and adhesion molecules, and coagulation/endothelial markers) recorded almost exclusively in the pathogenesis arm and held in the blood-biomarker assay table, keyed to specimen.]{\textbf{Immunological and multiplex-immunoassay analytes (cytokines, chemokines, growth factors, soluble receptors and adhesion molecules, and coagulation/endothelial markers) recorded almost exclusively in the pathogenesis arm and held in the blood-biomarker assay table, keyed to specimen.} These measurements sit outside the core data dictionary (Table~\ref{tab:data_dictionary}) and were taken from the source records as is. The final two entries retain their raw source labels and could not be unambiguously identified.}
 \label{tab:immunology} \\
 \toprule
 \textbf{Abbreviation} & \textbf{Analyte} \\
@@ -269,7 +269,7 @@ Symptom checklist         & 28 binary presence/absence variables (e.g. fever, he
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}p{3.9cm}p{7.8cm}@{}}
-\caption{\textbf{Regular expressions used to classify free-text symptom and comorbidity entries into binary presence/absence columns.} Each patient's symptom field (\texttt{SYMPTOMS}) was upper-cased before matching. Where a dedicated structured column existed, it supplied the primary value; the regular expression resolved residual free-text entries. Patterns follow POSIX extended regex syntax as implemented in R's \texttt{grepl()}. The character class \texttt{[ A-Z]\{m,n\}} matches any upper-case letter or space repeated $m$ to $n$ times and absorbs intervening words or abbreviations. The \texttt{|} operator separates alternative sub-patterns.}
+\caption[Regular expressions used to classify free-text symptom and comorbidity entries into binary presence/absence columns.]{\textbf{Regular expressions used to classify free-text symptom and comorbidity entries into binary presence/absence columns.} Each patient's symptom field (\texttt{SYMPTOMS}) was upper-cased before matching. Where a dedicated structured column existed, it supplied the primary value; the regular expression resolved residual free-text entries. Patterns follow POSIX extended regex syntax as implemented in R's \texttt{grepl()}. The character class \texttt{[ A-Z]\{m,n\}} matches any upper-case letter or space repeated $m$ to $n$ times and absorbs intervening words or abbreviations. The \texttt{|} operator separates alternative sub-patterns.}
 \label{tab:regex_symptoms} \\
 \toprule
 \textbf{Symptom / comorbidity} & \textbf{Regular expression} \\
@@ -327,35 +327,35 @@ Deafness / tinnitus          & \texttt{D[EA]+F+[NE]+S|BU+Z} \\
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.8\textwidth]{chapters/03_chapters/chapter1/image/fig_completeness}
-    \caption{\textbf{Variable completeness in the confirmed-positive diagnostic cohort ($n = 3\,391$ patients).} Bars show the fraction of patients with a non-missing value, annotated with the count. Core presentation-time variables (outcome, sex, state of origin, age, occupation, days since symptom onset) are near-complete; CT value and date of outcome are the only important variables that carry missingness. Completeness is shown for this positive diagnostic cohort alone because laboratory variables were measured only within specific study arms, so archive-wide completeness would mix true gaps with out-of-scope variables.}
+    \caption[Variable completeness in the confirmed-positive diagnostic cohort ($n = 3\,391$ patients).]{\textbf{Variable completeness in the confirmed-positive diagnostic cohort ($n = 3\,391$ patients).} Bars show the fraction of patients with a non-missing value, annotated with the count. Core presentation-time variables (outcome, sex, state of origin, age, occupation, days since symptom onset) are near-complete; CT value and date of outcome are the only important variables that carry missingness. Completeness is shown for this positive diagnostic cohort alone because laboratory variables were measured only within specific study arms, so archive-wide completeness would mix true gaps with out-of-scope variables.}
     \label{fig:completeness}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.7\textwidth]{chapters/03_chapters/chapter1/image/fig_state_map}
-    \caption{\textbf{Geographic distribution of the diagnostic cohort across Nigerian states.} Case counts are dominated by Edo, the location of ISTH, and reflect the hospital catchment and referral pattern rather than population incidence.}
+    \caption[Geographic distribution of the diagnostic cohort across Nigerian states.]{\textbf{Geographic distribution of the diagnostic cohort across Nigerian states.} Case counts are dominated by Edo, the location of ISTH, and reflect the hospital catchment and referral pattern rather than population incidence.}
     \label{fig:state_map}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories}
-    \caption{\textbf{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.} Thin transparent lines are individual patient trajectories; bold lines are LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are shown on a log$_{10}$ scale. These trajectories are descriptive and are subject to survivorship bias and selective serial sampling.}
+    \caption[Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.]{\textbf{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.} Thin transparent lines are individual patient trajectories; bold lines are LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are shown on a log$_{10}$ scale. These trajectories are descriptive and are subject to survivorship bias and selective serial sampling.}
     \label{fig:patho_trajectories}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_survival}
-    \caption{\textbf{Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).} Time origin is the first pathogenesis specimen, and survivors are censored at discharge. Markers are the eight LASSO-retained routine variables (Figure~\ref{fig:pathogenesis}A--B) and \citet{Strampe2021-factors-associated-progression-death}'s three admission markers. The nine concentration-scale markers (BUN, AST, PAI-1, TNF-R1, soluble thrombomodulin, white-cell count, granulocytes, monocytes, total bilirubin) are expressed per doubling on a log$_2$ scale, because they span two orders of magnitude and skew heavily. On a linear per-standard-deviation scale the Cox fit for BUN and AST inverts. CT is expressed per 5-cycle decrease, age per decade, and days since onset per week, each on its own clinical unit, so that every marker's point moves in the same direction as increasing risk (days since onset excepted, which shows none). Units are stated beside each label. Markers flagged with an asterisk breach the proportional-hazards assumption (Schoenfeld $p < 0.05$), so their hazard ratio averages a time-varying effect. This analysis extends \citet{Strampe2021-factors-associated-progression-death}, who did not model time to death, and is hypothesis-generating given the small number of events.}
+    \caption[Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).]{\textbf{Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).} Time origin is the first pathogenesis specimen, and survivors are censored at discharge. Markers are the eight LASSO-retained routine variables (Figure~\ref{fig:pathogenesis}A--B) and \citet{Strampe2021-factors-associated-progression-death}'s three admission markers. The nine concentration-scale markers (BUN, AST, PAI-1, TNF-R1, soluble thrombomodulin, white-cell count, granulocytes, monocytes, total bilirubin) are expressed per doubling on a log$_2$ scale, because they span two orders of magnitude and skew heavily. On a linear per-standard-deviation scale the Cox fit for BUN and AST inverts. CT is expressed per 5-cycle decrease, age per decade, and days since onset per week, each on its own clinical unit, so that every marker's point moves in the same direction as increasing risk (days since onset excepted, which shows none). Units are stated beside each label. Markers flagged with an asterisk breach the proportional-hazards assumption (Schoenfeld $p < 0.05$), so their hazard ratio averages a time-varying effect. This analysis extends \citet{Strampe2021-factors-associated-progression-death}, who did not model time to death, and is hypothesis-generating given the small number of events.}
     \label{fig:patho_survival}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_collinearity}
-    \caption{\textbf{Collinearity of the pathogenesis biomarkers at admission, shown as Spearman rank correlations among the twelve predictors carried by the time-to-death forest (Figure~\ref{fig:patho_survival}).} The predictors are the eight LASSO-retained routine markers (BUN, AST, total bilirubin, white-cell count, granulocytes, monocytes, age, days since onset), \citet{Strampe2021-factors-associated-progression-death}'s three admission markers (PAI-1, soluble TNF receptor 1, soluble thrombomodulin), and viral load (CT). Correlations use the earliest specimen per patient ($n = 862$), the input to the biomarker screen. The host-response and organ-damage markers form one correlated block (pairwise $\rho$ 0.34--0.74) and all correlate negatively with CT, so higher values track higher viral load. The three cell counts form a second, tighter block (white-cell count, granulocytes, and monocytes, $\rho$ 0.70--0.90), while age and days since onset are nearly independent of the rest. This shared structure is why the random forest cannot credit each marker separately (Figure~\ref{fig:pathogenesis}B) and why a multivariable Cox cannot isolate their individual hazards.}
+    \caption[Collinearity of the pathogenesis biomarkers at admission, shown as Spearman rank correlations among the twelve predictors carried by the time-to-death forest (Figure~\ref{fig:patho_survival}).]{\textbf{Collinearity of the pathogenesis biomarkers at admission, shown as Spearman rank correlations among the twelve predictors carried by the time-to-death forest (Figure~\ref{fig:patho_survival}).} The predictors are the eight LASSO-retained routine markers (BUN, AST, total bilirubin, white-cell count, granulocytes, monocytes, age, days since onset), \citet{Strampe2021-factors-associated-progression-death}'s three admission markers (PAI-1, soluble TNF receptor 1, soluble thrombomodulin), and viral load (CT). Correlations use the earliest specimen per patient ($n = 862$), the input to the biomarker screen. The host-response and organ-damage markers form one correlated block (pairwise $\rho$ 0.34--0.74) and all correlate negatively with CT, so higher values track higher viral load. The three cell counts form a second, tighter block (white-cell count, granulocytes, and monocytes, $\rho$ 0.70--0.90), while age and days since onset are nearly independent of the rest. This shared structure is why the random forest cannot credit each marker separately (Figure~\ref{fig:pathogenesis}B) and why a multivariable Cox cannot isolate their individual hazards.}
     \label{fig:patho_collinearity}
 \end{figure}
 

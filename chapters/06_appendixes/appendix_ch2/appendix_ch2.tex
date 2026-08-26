@@ -45,13 +45,13 @@ We observe an almost linear correlation between reference similarity and consens
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.5\textwidth]{supplfig2}
-    \caption{\textbf{Distribution of diagnostic viral loads.} The distribution of diagnostic PCR Ct values for the available Lassa virus samples. Samples are classified into empirical categories (Very low, Low, Mid, High, Very high) based on their Ct values. Up to 3 random samples were selected from each category to ensure a diverse representation of viral loads.}
+    \caption[Distribution of diagnostic viral loads.]{\textbf{Distribution of diagnostic viral loads.} The distribution of diagnostic PCR Ct values for the available Lassa virus samples. Samples are classified into empirical categories (Very low, Low, Mid, High, Very high) based on their Ct values. Up to 3 random samples were selected from each category to ensure a diverse representation of viral loads.}
     \label{fig:ct-distribution}
 \end{figure}
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{supplfig3}
-    \caption{\textbf{Selection of scaffolding reference genomes across a similarity gradient.} To assess how reference divergence affects scaffolding, we compared all available NCBI \textit{Mammarenavirus lassaense} genomes against the baseline consensus (generated with U-RVDB as a reference library supplied with \texttt{--reference\_pool}) for 7 Lassa virus samples. The y-axis displays the similarity (\% ANI) of these candidate references towards the baseline consensus. For the benchmarking experiment, specific references were selected at $\sim$2\% ANI intervals, highlighted in full dots, to establish a gradient of similarity ranging from 64\% to 100\%.}
+    \caption[Selection of scaffolding reference genomes across a similarity gradient.]{\textbf{Selection of scaffolding reference genomes across a similarity gradient.} To assess how reference divergence affects scaffolding, we compared all available NCBI \textit{Mammarenavirus lassaense} genomes against the baseline consensus (generated with U-RVDB as a reference library supplied with \texttt{--reference\_pool}) for 7 Lassa virus samples. The y-axis displays the similarity (\% ANI) of these candidate references towards the baseline consensus. For the benchmarking experiment, specific references were selected at $\sim$2\% ANI intervals, highlighted in full dots, to establish a gradient of similarity ranging from 64\% to 100\%.}
     \label{fig:reference-selection}
 \end{figure}
 
@@ -60,7 +60,7 @@ We observe an almost linear correlation between reference similarity and consens
 
 \ifdim\textwidth<140mm\begin{landscape}\fi
 \begin{longtable}{p{2cm}p{1.8cm}p{1.8cm}p{8.5cm}p{2cm}}
-\caption{\textbf{Overview of computational tools and methods used in the nf-core/viralmetagenome pipeline.} The pipeline integrates multiple bioinformatics tools across different stages of viral metagenomic analysis, from preprocessing to consensus calling. Each tool was selected for its specific capabilities and performance characteristics relevant to viral sequence analysis.}
+\caption[Overview of computational tools and methods used in the nf-core/viralmetagenome pipeline.]{\textbf{Overview of computational tools and methods used in the nf-core/viralmetagenome pipeline.} The pipeline integrates multiple bioinformatics tools across different stages of viral metagenomic analysis, from preprocessing to consensus calling. Each tool was selected for its specific capabilities and performance characteristics relevant to viral sequence analysis.}
 \label{table:S1} \\
 \toprule
 \textbf{Stage} & \textbf{Step} & \textbf{Tool} & \textbf{Explanation} & \textbf{Reference} \\
@@ -125,7 +125,7 @@ Variant \& consensus calling & Variant \& consensus calling & iVar & A computati
 
 \begin{table}[htbp]
     \centering
-    \caption{\textbf{Overview of the used references for the used sample mixtures} (Figure~\ref{fig:mixture-resolution} in the main text). Every 0.5\% ANI interval was represented by a single reference (representative reference genome), spanning a gradient of similarity to the constant reference genome (MN090277.1).}
+    \caption[Overview of the used references for the used sample mixtures]{\textbf{Overview of the used references for the used sample mixtures} (Figure~\ref{fig:mixture-resolution} in the main text). Every 0.5\% ANI interval was represented by a single reference (representative reference genome), spanning a gradient of similarity to the constant reference genome (MN090277.1).}
     \label{table:mixture}
     \begin{tabular}{lccc}
         \toprule

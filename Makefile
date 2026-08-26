@@ -42,7 +42,7 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
-.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast word comments \
+.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast word comments acr \
         release diff track jury major minor patch 1.0.0 0.1.0 0.0.1
 
 # A version-style word passed on the command line (e.g. `make release 0.1.0`)
@@ -126,6 +126,17 @@ fast:
 force: clean all
 
 references: allpapers.bib
+
+# Audit the List of Abbreviations: how often every \newacronym short form is
+# really used in running prose, which ones only ever appear inside a figure or
+# an analysis notebook, and which are never used at all.
+#   make acr                       the report
+#   make acr ARGS="--first-use"    + chapters that never spell the full form out
+#   make acr ARGS="--undefined"    + capitals with no \newacronym entry
+#   make acr ARGS="--all"          contexts for every abbreviation, not just flagged
+#   make acr ARGS="--strict"       exit non-zero when something is flagged
+acr:
+	@.venv/bin/python scripts/check-acronyms.py $(ARGS)
 
 # Cut a versioned release: bump vX.Y.Z, clean build, tag, push, publish on GitHub.
 # Bump level from the argument (default patch): `make release`, `make release minor`,
