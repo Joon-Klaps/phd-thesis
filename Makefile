@@ -43,7 +43,7 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
 .PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast word comments acr \
-        release diff track jury major minor patch 1.0.0 0.1.0 0.0.1
+        release diff track jury turnitin major minor patch 1.0.0 0.1.0 0.0.1
 
 # A version-style word passed on the command line (e.g. `make release 0.1.0`)
 # arrives as an extra goal, not an argument. Grab it here and expose it to the
@@ -162,6 +162,14 @@ track: diff
 # opening the result.
 jury:
 	@bash scripts/make-tothejury.sh
+
+# Build a Turnitin-safe copy: rasterises the dense vector figures that stall
+# Turnitin's report generation and downsamples the oversized rasters. Writes
+# thesis-turnitin-<tag>.pdf; thesis.tex, thesis.pdf and the figure sources are
+# untouched. MAXOPS=/PXWIDTH=/DPI= tune it, NOGS=1 skips the Ghostscript pass,
+# NOOPEN=1 skips opening the result, KEEP=1 keeps the work dir.
+turnitin:
+	@bash scripts/make-turnitin.sh
 
 word:
 	@.venv/bin/python scripts/tex-to-docx.py $(PARTS) $(if $(SPLIT),--split,)
