@@ -48,3 +48,6 @@ example/
 # Word review round-trip (scripts/tex-to-docx.py): generated, never source
 reviews/word/
 .docx-cache/
+
+# API keys (Elsevier/Scopus)
+.env

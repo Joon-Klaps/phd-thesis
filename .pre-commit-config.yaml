@@ -1,0 +1,11 @@
+# Run with prek (https://github.com/j178/prek): `prek install` once, `prek run --all-files` to try it.
+repos:
+  - repo: local
+    hooks:
+      - id: thesis-index
+        name: literature-rag thesis index is current
+        description: Fails when a chapter paragraph differs from the literature-rag index, so that search_thesis line ranges stay valid.
+        entry: scripts/check-thesis-index.sh
+        language: system
+        files: ^chapters/.*\.tex$
+        pass_filenames: false
