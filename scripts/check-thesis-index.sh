@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run check-thesis-index.py inside the literature-rag environment. Set LITERATURE_RAG_REPO if the repository lives elsewhere.
+# Check that the literature-rag thesis index matches the chapters. With --refresh, reindex when it is behind and check again; without it the script only reports. Set LITERATURE_RAG_REPO if the repository lives elsewhere.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 rag="${LITERATURE_RAG_REPO:-$HOME/Desktop/School/PhD/git_repos/literature-rag}"
@@ -8,4 +8,16 @@ if [ ! -d "$rag" ]; then
   exit 0
 fi
 unset VIRTUAL_ENV
-THESIS_REPO="$(dirname "$here")" exec uv --directory "$rag" run python "$here/check-thesis-index.py"
+export THESIS_REPO="$(dirname "$here")"
+
+run() { uv --directory "$rag" run "$@"; }
+
+if run python "$here/check-thesis-index.py"; then
+  exit 0
+fi
+[ "${1:-}" = "--refresh" ] || exit 1
+
+echo "thesis-index: reindexing (literature-rag-chunk && literature-rag-build)"
+run literature-rag-chunk
+run literature-rag-build
+run python "$here/check-thesis-index.py"

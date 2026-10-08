@@ -42,7 +42,7 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
-.PHONY: 2 3.1 3.2 3.3 4 5 chapter-build force watch draft fast word comments acr \
+.PHONY: 2 3.1 3.2 3.3 4 5 6 appendix chapter-build force watch draft fast word comments acr \
         release diff track jury turnitin major minor patch 1.0.0 0.1.0 0.0.1
 
 # A version-style word passed on the command line (e.g. `make release 0.1.0`)
@@ -95,6 +95,15 @@ chapter-build:
 	@echo "Building ONLY Conclusion (chapter 05_conclusion)..."
 	@$(MAKE) --no-print-directory chapter-build INCLUDE=chapters/05_conclusion/05_conclusion OPEN_PDF=$(OPEN_PDF)
 
+# Chapter 6 is every appendix (ch1-3, statements, AI declaration); `make appendix` is the alias
+APPENDIX_INC=chapters/06_appendixes/appendix_ch1/appendix_ch1,chapters/06_appendixes/appendix_ch2/appendix_ch2,chapters/06_appendixes/appendix_ch3/appendix_ch3,chapters/06_appendixes/appendix_statements/appendix_statements,chapters/06_appendixes/appendix_ai/appendix_ai
+
+6:
+	@echo "Building ONLY Appendices (chapter 06_appendixes)..."
+	@$(MAKE) --no-print-directory chapter-build INCLUDE=$(APPENDIX_INC) OPEN_PDF=$(OPEN_PDF)
+
+appendix: 6
+
 # Draft mode - no figures, but full document with bibliography
 draft:
 	@echo "Building draft (no figures, full bib)..."
@@ -115,7 +124,8 @@ fast:
 		3.3) inc='chapters/03_chapters/chapter3/chapter3' ;; \
 		4)   inc='chapters/04_discussion/04_discussion' ;; \
 		5)   inc='chapters/05_conclusion/05_conclusion' ;; \
-		*)   echo "Error: specify CH=2|3.1|3.2|3.3|4|5" >&2; exit 1 ;; \
+		6|appendix) inc='$(APPENDIX_INC)' ;; \
+		*)   echo "Error: specify CH=2|3.1|3.2|3.3|4|5|6" >&2; exit 1 ;; \
 	esac; \
 	printf "\\\\PassOptionsToPackage{draft}{graphicx}\n\\\\includeonly{$$inc}\n\\\\input{$(MAIN)}\n" > _fast_build.tex
 	$(LATEXMK) -pdf -pdflatex="$(LATEX) -interaction=nonstopmode" -jobname=$(MAIN) _fast_build.tex

@@ -4,11 +4,11 @@
 \chapter{Statement on the use of generative AI}
 \label{app:genai}
 
-This thesis was written with help from generative artificial intelligence (GenAI), and I want to describe that assistance openly rather than leave it implied. KU Leuven asks doctoral candidates to set out how they used GenAI and to take full responsibility for the result, in keeping with the ALLEA European Code of Conduct for Research Integrity and its principles of honesty and accountability.\footnote{KU Leuven guidance on transparency about the use of generative AI: \url{https://research.kuleuven.be/en/integrity-ethics/integrity/practices/genai/transparency}.}. My use was sophisticated and more integrated than pasting prompts into a chat window, and asking for a rewrite. Below I name the tools, list what I used them for, mark what I kept for myself, and show an example of what a typical working session looked like.
+This thesis was written with help from generative artificial intelligence (GenAI), and I want to describe that assistance openly rather than leave it implied. KU Leuven asks doctoral candidates to set out how they used GenAI and to take full responsibility for the result, in keeping with the ALLEA European Code of Conduct for Research Integrity and its principles of honesty and accountability.\footnote{KU Leuven guidance on transparency about the use of generative AI: \url{https://research.kuleuven.be/en/integrity-ethics/integrity/practices/genai/transparency}.} My use was sophisticated and more integrated than pasting prompts into a chat window, and asking for a rewrite. Below I name the tools, list what I used them for, mark what I kept for myself, and show an example of what a typical working session looked like.
 
 \section*{Declaration}
 
-I did use generative AI assistance tools during the research and writing of this thesis. The main tool was Claude Code, an agentic command-line assistant from Anthropic that reads and edits project files directly and runs commands inside my terminal; it ran Anthropic's Claude large language models (LLM), chiefly Claude Opus~4.6-8 and 5, Claude Sonnet 4.6 and 5 as well as Claude Haiku 4.5. I also used GitHub Copilot for inline code/text completion.\footnote{Claude Code and the Claude models, Anthropic (\url{https://www.anthropic.com/claude-code}); GitHub Copilot, GitHub, Inc. (\url{https://github.com/features/copilot}).}
+I did use generative AI assistance tools during the research and writing of this thesis. The main tool was Claude Code, an agentic command-line assistant from Anthropic that reads and edits project files directly and runs commands inside my terminal; it ran Anthropic's Claude large language models (LLM), chiefly Claude Opus~4.6 to 4.8, 5 and 5.5, Claude Sonnet 4.6, 5 and 5.5, and Claude Haiku 4.5. I also used GitHub Copilot for inline code/text completion.\footnote{Claude Code and the Claude models, Anthropic (\url{https://www.anthropic.com/claude-code}); GitHub Copilot, GitHub, Inc. (\url{https://github.com/features/copilot}).}
 
 I used these tools in the following ways.
 
@@ -20,21 +20,22 @@ I used these tools in the following ways.
   \item \emph{Generative AI was used for generating programming code}: figure code, analysis notebooks, helper scripts, and parts of the nf-core/viralmetagenome pipeline developed in Chapter~\ref{ch:viralmetagenome}.
   \item \emph{Generative AI was used to generate new research ideas.} No.
   \item \emph{Generative AI was used to generate visuals}: first-draft versions of explanatory schematics, including the seed-and-extend reference-mapping figure (Figure~\ref{fig:seed_and_extend_reference_mapping}), together with the plotting code behind several data figures. I redrew and finalised each figure myself.
-  \item \emph{Other, development of a custom GenAI tool}: I used custom build and public skills that can be used in conjunction with the generative AI tools, these are described in the next section, that every draft had to pass through.
+  \item \emph{Other, development of a custom GenAI tool}: I used custom-built and public skills that can be used in conjunction with the generative AI tools, and a literature retrieval-augmented generation (RAG) database that these tools query through the Model Context Protocol (MCP); these are described in the next section.
 \end{itemize}
 
 The text, code, and images in this thesis are my own (unless otherwise specified) and generative AI has only been used in accordance with the KU Leuven guidelines and appropriate references have been added. I have reviewed and edited the content as needed and I take full responsibility for the content of the thesis.
 
 \section*{How I used it, and the limits I set}
 
-Heavy use of a drafting assistant is only defensible if the assistant is held to a standard, so I encoded my writing standards as tooling that every draft had to pass through before I accepted it. Each is a small review agent with one job:
+Heavy use of a drafting assistant is only defensible if the assistant is held to a standard, so I encoded my writing standards as tooling that every draft had to pass through before I accepted it. Each skill is a small review agent with one job:
 
 \begin{itemize}
-  \item \texttt{citation-tracer} checks that every claim is credited to the paper that first reported it, not to a review that merely mentioned it, and flags any number left without a citation, used during the summarisation of literature.
-  \item \texttt{flow} checks that paragraphs connect and that transitions within a section are not abrupt.
-  \item \texttt{repetition-check} finds results or conclusions that are announced more than once across the thesis.
-  \item \texttt{deslop} strips the phrasings that mark machine-written prose, so that no block of text reads as though a model produced it, taken from \url{https://github.com/stephenturner/skill-deslop}
-  \item \texttt{academic-research-skills/academic-paper-reviewer} is a peer-review agent that reads a finished chapter as a panel of reviewers (1 editor, 3 reviewers with distinct expertise and a Devil's advocate) and leaves a review report, taken from \url{https://github.com/imbad0202/academic-research-skills}
+  \item The \texttt{citation-tracer} skill checks that every claim is credited to the paper that first reported it, not to a review that merely mentioned it, and flags any number left without a citation, used during the summarisation of literature.
+  \item The \texttt{flow} skill checks that paragraphs connect and that transitions within a section are not abrupt.
+  \item The \texttt{repetition-check} skill finds results or conclusions that are announced more than once across the thesis.
+  \item The \texttt{deslop} skill strips the phrasings that mark machine-written prose, so that no block of text reads as though a model produced it, taken from \url{https://github.com/stephenturner/skill-deslop}
+  \item The \texttt{academic-research-skills/academic-paper-reviewer} skill is a peer-review agent that reads a finished chapter as a panel of reviewers (1 editor, 3 reviewers with distinct expertise and a Devil's advocate) and leaves a review report, taken from \url{https://github.com/imbad0202/academic-research-skills}
+  \item \texttt{literature-rag-mcp}: During the writing of this thesis, I built a local RAG database of approximately 300 papers I had collected, together with the thesis text itself, and exposed it to AI agents through an MCP server. Text embedding and reranking were performed with open-weight models running locally (Qwen3-Embedding-0.6B and the bge-reranker-v2-m3 cross-encoder, respectively). The database served three purposes: identifying which paper answered a given question, locating where in the thesis that answer belonged, and keeping the thesis internally consistent. Because the thesis was indexed alongside the literature, any change in one chapter could be traced to every section that depended on it. Retrieved passages served only as leads: no number or citation entered the thesis before I verified the context in which the passage was written in the original paper. The code used to build and query the RAG database is available at \url{https://github.com/Joon-Klaps/literature-rag}
 \end{itemize}
 
 Two rules mattered most, because KU Leuven's policy draws two hard lines: no block of assistant-generated text was left in the thesis unedited, and the assistant was never used to paraphrase someone else's published writing and pass it off as mine.
@@ -45,32 +46,35 @@ The assistant did not choose or extend the research questions, collect or clean 
 
 \section*{A typical session}
 
-I have used GenAI heavily enough that a worked example is more honest than a description. The exchange below is representative of how I most often used it for the scholarly text: the paragraph already existed, and I asked the assistant to find the literature I had overlooked and to check the references already in it. Instructions and actions are shown as they happened; only file paths and obvious noise have been trimmed.
+I have used GenAI heavily enough that a worked example is more honest than a description. The exchange below is representative of how I most often used it for the scholarly text: the paragraph already existed, and I asked the assistant to find the literature I had overlooked and to check the references already in it. It is a condensed reconstruction, not a verbatim transcript, and shows each step as it runs with \texttt{literature-rag-mcp}.
 
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,xleftmargin=0.5em,xrightmargin=0.5em,aboveskip=1em,belowskip=1em]
-Me:  Help me strengthen the paragraph on Lassa's clinical course. Which papers are we overlooking that are heavily cited by the ones we already cite?
+% Transcript layout, set like a code block: monospaced, framed, speaker in a fixed-width margin, a blank gap between thoughts. \chat{speaker}{text} is one thought; \chatitem{text} is a hanging bullet inside it.
+\newlength{\chatmargin}\setlength{\chatmargin}{4.6em}
+\newcommand{\chat}[2]{\par\vspace{1.1em}\noindent\hangindent=\chatmargin\hangafter=1\makebox[\chatmargin][l]{#1}#2\par}
+\newcommand{\chatitem}[1]{\par\vspace{0.15em}\noindent\hangindent=\dimexpr\chatmargin+1.2em\relax\hangafter=1\hspace{\chatmargin}-\ #1\par}
 
-claude> reading chapters/02_introduction/02_introduction.tex
-claude> reading the six papers the paragraph cites; scanning their
-        reference lists for works they cite in common
-claude> most co-cited works absent from our paragraph:
-        - McCormick 1987, prospective epidemiology study   (5/6)
-        - McCormick & Fisher-Hoch 2002, review chapter     (4/6)
-claude> running skill: citation-tracer on the paragraph
-        - the "9-26% illness-to-infection ratio" is cited to McCormick 1986 (ribavirin trial), but that figure is in McCormick 1987, the study we were missing -> FLAG
-claude> fetch_pubmed_pdf.py ...   -> added Mccormick1987 to allpapers.bib
-claude> editing 02_introduction.tex
-        \citep{Mccormick1987}   illness-to-infection ratio
+\begin{center}
+\fbox{\begin{minipage}{0.96\textwidth}
+\ttfamily\footnotesize\raggedright\setlength{\parindent}{0pt}\vspace{-0.5em}
+\chat{Joon:}{Help me strengthen the paragraph on Lassa's clinical course. Which papers are we overlooking that are heavily cited by the ones we already cite?}
+\chat{claude>}{Reading \texttt{chapters/02\_introduction/02\_introduction.tex}.}
+\chat{claude>}{Running \texttt{search\_library} on each claim of the paragraph, and tallying the references cited by the passages of the six papers that come back.}
+\chat{claude>}{The most co-cited works absent from our paragraph are:}
+\chatitem{McCormick 1987, a prospective epidemiology study (cited by 5 of 6)}
+\chatitem{McCormick \& Fisher-Hoch 2002, a review chapter (cited by 4 of 6)}
+\chat{claude>}{Running the \texttt{citation-tracer} skill on the paragraph. The claim that the original Sierra Leone serosurvey put the ratio of illness to infection at 9--26\% cites McCormick 1986, a ribavirin treatment trial. FLAG.}
+\chat{claude>}{Running \texttt{search\_library} on that serosurvey: passages in Basinski 2021, Arruda 2023 and Clark 2021 credit it to McCormick 1987, for example ``McCormick et al.\ (1987) used seroconversion data \dots'' (Basinski 2021).}
+\chat{claude>}{McCormick 1987 is not in the library. Running \texttt{literature-rag-add 10.1093/infdis/155.3.437}: fetched and indexed, and \texttt{Mccormick1987} added to \texttt{allpapers.bib}.}
+\chat{claude>}{Reading the McCormick 1987 manuscript: ``the ratio of illness to infection ranged from 9\% to 26\%''. Confirmed.}
+\chat{claude>}{Running \texttt{search\_thesis} on ``the Sierra Leone serosurvey of McCormick 1987''. In the Introduction, the burden paragraph takes the 100\,000--300\,000 infections and 5\,000 deaths a year from the same serosurvey and also cites McCormick 1986. FLAG.}
+\chat{claude>}{Editing \texttt{02\_introduction.tex} in two paragraphs: \texttt{\textbackslash citep\{Mccormick1987\}} now supports the illness-to-infection ratio and the annual infections and deaths.}
+\chat{Joon:}{Ok, I verified and updated the references. Please help me tighten this paragraph, then run the deslop skill.}
+\chat{claude>}{Editing \texttt{02\_introduction.tex}: merged the two incubation sentences and cut a redundant clause on non-specific symptoms (31 words fewer).}
+\chat{claude>}{Running the \texttt{deslop} skill:}
+\chatitem{removed ``it is important to note'' and ``plays a key role''}
+\chatitem{split a 44-word sentence and replaced one em dash}
+\vspace{0.5em}
+\end{minipage}}
+\end{center}
 
-Me:  Ok. Now help me tighten this paragraph, then run the deslop
-     skill.
-
-claude> editing 02_introduction.tex
-        merged the two incubation sentences; cut a redundant
-        clause on non-specific symptoms   (-31 words)
-claude> running skill: deslop
-        - removed "it is important to note" and "plays a key role"
-        - split a 44-word sentence; replaced one em-dash
-\end{lstlisting}
-
-The flag is the kind of error I would rarely have catched: two old papers by the same author a year apart, one on therapy and one on epidemiology. I checked the claim against both before accepting it, and I read the tightening and the deslop edits line by line, keeping only edits I agreed with, modifying them as needed. My wording stayed mine; the assistant found the paper I had overlooked, corrected the attribution that came with it. What reaches the final thesis is text I have written, checked, and take responsibility for.
+The flag is the kind of error I would rarely have caught: two old papers by the same author a year apart, one on therapy and one on epidemiology. I checked the claim against both before accepting it, and I read the tightening and the deslop edits line by line, keeping only edits I agreed with, modifying them as needed. My wording stayed mine; the assistant found the paper I had overlooked and a second paragraph that leaned on it, and corrected the attribution in both. What reaches the final thesis is text I have written, checked, and take responsibility for.
