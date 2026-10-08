@@ -124,6 +124,7 @@ class ArticleRecord:
     number: str | None = None
     pages: str | None = None
     publisher: str | None = None
+    bib_authors: list[str] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -665,7 +666,7 @@ def parse_pubmed_article(article: ET.Element) -> ArticleRecord | None:
 
     journal = clean_text(article.findtext("./MedlineCitation/Article/Journal/Title") or "") or None
     year = extract_publication_year(article)
-    authors, lead_author_surname = extract_authors(article)
+    authors, bib_authors, lead_author_surname = extract_authors(article)
     volume = clean_text(article.findtext("./MedlineCitation/Article/Journal/JournalIssue/Volume") or "") or None
     number = clean_text(article.findtext("./MedlineCitation/Article/Journal/JournalIssue/Issue") or "") or None
     pages = clean_text(article.findtext("./MedlineCitation/Article/Pagination/MedlinePgn") or "") or None
@@ -679,6 +680,7 @@ def parse_pubmed_article(article: ET.Element) -> ArticleRecord | None:
         journal=journal,
         year=year,
         authors=authors,
+        bib_authors=bib_authors,
         lead_author_surname=lead_author_surname,
         volume=volume,
         number=number,
@@ -704,14 +706,20 @@ def extract_publication_year(article: ET.Element) -> str | None:
     return None
 
 
-def extract_authors(article: ET.Element) -> tuple[list[str], str | None]:
+def extract_authors(article: ET.Element) -> tuple[list[str], list[str], str | None]:
+    """Return display names, BibTeX names and the lead surname.
+
+    The BibTeX names are unambiguous for the bibliography style: "Surname, Forename" for people, and a braced name for a collective author so that it is never split into forename and surname.
+    """
     authors: list[str] = []
+    bib_authors: list[str] = []
     lead_author_surname: str | None = None
 
     for author_node in article.findall("./MedlineCitation/Article/AuthorList/Author"):
         collective_name = clean_text(author_node.findtext("CollectiveName") or "")
         if collective_name:
             authors.append(collective_name)
+            bib_authors.append("{" + bibtex_escape(collective_name) + "}")
             if lead_author_surname is None:
                 lead_author_surname = collective_name
             continue
@@ -722,15 +730,18 @@ def extract_authors(article: ET.Element) -> tuple[list[str], str | None]:
 
         if surname and fore_name:
             authors.append(f"{fore_name} {surname}")
+            bib_authors.append(f"{bibtex_escape(surname)}, {bibtex_escape(fore_name)}")
         elif surname and initials:
             authors.append(f"{initials} {surname}")
+            bib_authors.append(f"{bibtex_escape(surname)}, {bibtex_escape(initials)}")
         elif surname:
             authors.append(surname)
+            bib_authors.append("{" + bibtex_escape(surname) + "}")
 
         if lead_author_surname is None and surname:
             lead_author_surname = surname
 
-    return authors, lead_author_surname
+    return authors, bib_authors, lead_author_surname
 
 
 def choose_best_record(records: list[ArticleRecord], query: str, mode: str) -> ArticleRecord | None:
@@ -1173,7 +1184,6 @@ def record_exists_in_bib(record: ArticleRecord, bib_state: BibState) -> bool:
 def render_bibtex_entry(record: ArticleRecord, citation_key: str) -> str:
     fields: list[tuple[str, str | None]] = [
         ("title", record.title),
-        ("author", " and ".join(record.authors) if record.authors else None),
         ("journal", record.journal),
         ("year", record.year),
         ("volume", record.volume),
@@ -1191,6 +1201,8 @@ def render_bibtex_entry(record: ArticleRecord, citation_key: str) -> str:
         for name, value in fields
         if value
     ]
+    if record.bib_authors:
+        rendered_fields.insert(1, f"  author = {{{' and '.join(record.bib_authors)}}},")
     return "\n".join([f"@article{{{citation_key},", *rendered_fields, "}"])
 
 
