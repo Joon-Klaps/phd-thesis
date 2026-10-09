@@ -160,9 +160,7 @@ Lassa virus belongs to the family \textit{Arenaviridae}, a group of ambisense ri
 
 Mammarenaviruses carry two ambisense RNA segments. The L segment (about 7.3~kb) encodes the RNA-dependent RNA polymerase (L) and matrix protein Z; the S segment (about 3.4~kb) encodes nucleoprotein (NP) and the glycoprotein precursor (GPC), which is cleaved into GP1, GP2, and stable signal peptide (SSP; Figure \ref{fig:lassa-genome}) \citep{Jan2025-lassa-virus-protein-protein}. Both segments are flanked by complementary 5' and 3' untranslated regions that can form panhandle structures, and each contains a structured intergenic region that functions in transcription termination \citep{Jan2025-lassa-virus-protein-protein}.
 
-LASV enters host cells when GP1 binds $\alpha$-dystroglycan ($\alpha$DG) on the cell surface and is internalised through clathrin-independent macropinocytosis; endosomal acidification then triggers a receptor switch from $\alpha$DG to lysosomal-associated membrane protein 1 (LAMP1), after which GP2 mediates membrane fusion and releases the ribonucleoprotein (RNP) complexes into the cytoplasm \citep{Hallam2018-review-mammarenavirus-biology-replication}. Replication follows an ambisense logic: L protein transcribes NP and L as early gene products via cap-snatching from host mRNAs, while GPC and Z are expressed only after a first replication round produces antigenomic templates \citep{Radoshitzky2023-ictv-virus-taxonomy-profile,Hallam2018-review-mammarenavirus-biology-replication}.
-
-
+LASV enters host cells when GP1 binds $\alpha$-dystroglycan ($\alpha$DG) on the cell surface and is internalised through clathrin-independent macropinocytosis; endosomal acidification then triggers a receptor switch from $\alpha$DG to lysosomal-associated membrane protein 1 (LAMP1), after which GP2 mediates membrane fusion and releases the ribonucleoprotein (RNP) complexes into the cytoplasm \citep{Hallam2018-review-mammarenavirus-biology-replication}.
 The bipartite genome has direct consequences for genomic surveillance. The L and S segments are routinely analysed separately because reassortment between segments can distort combined evolutionary summaries; LASV surveillance efforts therefore maintain separate L-, S-, and GPC-based phylogenies \citep{Daodu2026-lassa-virus-live-tracking}. GPC warrants separate tracking as the only surface-exposed protein and the principal target of neutralising antibodies and antibody-based therapeutics.
 
 
@@ -202,6 +200,7 @@ A molecular clock model rescales branch lengths from substitutions per site into
 
 When sequences carry geographic metadata, phylogenetic methods can reconstruct the spatial history of pathogen spread. Discrete-trait phylogeography treats location as a categorical variable evolving along branches via a CTMC, estimating transition rates between predefined geographic units and inferring the most probable location of ancestral nodes \citep{Lemey2009-bayesian-phylogeography-finds-its}. Continuous phylogeography instead models each lineage's geographic position as a two-dimensional coordinate diffusing through space under a relaxed random walk (Figure~\ref{fig:continous-phylogeo}), jointly estimating dispersal rates and spatial trajectories \citep{Lemey2010-phylogeography-takes-relaxed-random}. Both approaches have traced the origins and migration routes of viruses including HIV-1, rabies, Ebola, and SARS-CoV-2 \citep{Pybus2009-evolutionary-analysis-dynamics-viral,Faria2014-hiv-epidemiology-early-spread, Lemey2020-accommodating-individual-travel-history, Talbi2010-phylodynamics-human-mediated-dispersal}, and recent extensions test whether environmental or epidemiological covariates accelerate or retard spread, as applied to West Nile virus and other arboviruses \citep{Dellicour2020-epidemiological-hypothesis-testing-using,Dellicour2026-seraphim-2-0-extended,Hill2026-phylogenetic-insights-into-transmission}.
 \subsection{One kilometre a year, two thousand kilometres west}
+\label{sec:one-km-year}
 
 \citet{Andersen2015-clinical-sequencing-uncovers-origins} generated the first large LASV genomic dataset, sequencing approximately 200 clinical and rodent samples collected in Nigeria and Sierra Leone. Before that study, only 12 complete, bi-segmented LASV genome sequences had been published \citep{Djavani1997-completion-lassa-fever-virus,Vieth2004-sequence-analysis-l-rna}. Pairwise nucleotide divergence in that catalogue reached 32\% on the L segment and 25\% on S \citep{Andersen2015-clinical-sequencing-uncovers-origins}, a range comparable to HIV-1 group diversity (25--35\%; \citealp{Taylor2008-challenge-hiv-1-subtype-diversity}) and far exceeding the 3\% observed across Zaire Ebola virus (EBOV) strains sequenced during the concurrent West African epidemic.
 
@@ -347,21 +346,41 @@ The reads that remain after trimming are good-quality sequence, but most of them
 
 Once the viral reads are clean, we can reconstruct the original genome. To do this, we can either align the reads to an existing reference or assemble them \textit{de novo} without one.
 
-BWA-MEM2 \citep{Vasimuddin2019-rb}, Bowtie2 \citep{Langmead2012-fast-gapped-read-alignment} and Minimap2 \citep{Li2018-gi,Li2021-new-strategies-improve-minimap2} are among the most widely used read mappers in viral genomics \citep{Hu2021-bioinformatics-resources-sars-cov, Southgate2020-influenza-classification-short-reads, Borozan2013-evaluation-alignment-algorithms-discovery}. They all work in the same three steps (Figure~\ref{fig:seed_and_extend_reference_mapping}): (I) each tool finds short segments of a read that match the reference exactly (seeds), (II) resolves those raw hits into the few candidate locations worth aligning in full, and then (III) does a full base-by-base alignment that allows mismatches and short gaps, recorded in sequence alignment map (SAM) or binary alignment map (BAM) format \citep{Li2009-sequence-alignment-map-format} and compressible to the smaller compressed reference-oriented alignment map (CRAM) format \citep{HsiYangFritz2011-efficient-storage-high-throughput}. They differ at every one of these steps, in how they index, resolve, and extend. The split is clearest at the index, where the three tools fall into two families.
+BWA-MEM2 \citep{Vasimuddin2019-rb}, Bowtie2 \citep{Langmead2012-fast-gapped-read-alignment} and Minimap2 \citep{Li2018-gi,Li2021-new-strategies-improve-minimap2} are among the most widely used read mappers in viral genomics \citep{Hu2021-bioinformatics-resources-sars-cov, Southgate2020-influenza-classification-short-reads, Borozan2013-evaluation-alignment-algorithms-discovery}. They all work in the same three steps (Figure~\ref{fig:seed_and_extend_reference_mapping}): (I) each tool finds short segments of a read that match the reference exactly (seeds), (II) resolves those raw hits into the few candidate locations worth aligning in full, and then (III) does a full base-by-base alignment that allows mismatches and short gaps, recorded in sequence alignment map (SAM) or binary alignment map (BAM) format \citep{Li2009-sequence-alignment-map-format} and compressible to the smaller compressed reference-oriented alignment map (CRAM) format \citep{HsiYangFritz2011-efficient-storage-high-throughput}. They differ at every one of these steps, in how they index, resolve, and extend (Table~\ref{tab:mappers}). The split is clearest at the index, where the three tools fall into two families.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{seed_and_extend_reference_mapping}
-  \caption[The three steps of reference mapping.]{\textbf{The three steps of reference mapping.} Shown for one read aligned to a reference. \textbf{(1) Seeding:} short segments of the read that match the reference exactly (green) are found through the index, whether an FM-index or a hash table of minimizers; a seed can also hit an off-target position elsewhere in the reference (red). \textbf{(2) Resolving hits:} the raw hits are narrowed to the few that mark a genuine candidate alignment, and off-target hits are discarded (red cross). BWA-MEM2 and Minimap2 do this by chaining, joining up runs of hits that fall in the same order along read and reference (collinear hits); Bowtie2 instead keeps the hits that fall in the fewest places. \textbf{(3) Extension:} the kept hits are joined and the bases between and around them are aligned base by base, allowing mismatches and short gaps (yellow), until the alignment score stops improving. Drawn in Inkscape.
+  \caption[The three steps of reference mapping.]{\textbf{The three steps of reference mapping.} Shown for one read aligned to a reference. \textbf{(1) Seeding:} short segments of the read that match the reference exactly (green) are found through the index, whether an FM-index or a hash table of minimizers; a seed can also hit an off-target position elsewhere in the reference (red). \textbf{(2) Resolving hits:} the raw hits are narrowed to the few that mark a genuine candidate alignment, and off-target hits are discarded (red cross). BWA-MEM2 and Minimap2 do this by chaining, joining up sets of hits that fall in the same order along read and reference (collinear hits); Bowtie2 instead picks hits at random, favouring those that fall in the fewest places. \textbf{(3) Extension:} the kept hits are joined and the bases between and around them are aligned base by base, allowing mismatches and short gaps (yellow), until the alignment score stops improving. Drawn in Inkscape.
   }
   \label{fig:seed_and_extend_reference_mapping}
 \end{figure}
 
 BWA-MEM2 and Bowtie2 build the Ferragina-Manzini index (FM-index) from the Burrows-Wheeler transform of the reference, a reversible reordering of the genome's characters that lets any substring be located in time set by the length of the query rather than the size of the genome \citep{Burrows1994-block-sorting-lossless,Ferragina2000-opportunistic-data-structures,Li2009-fast-accurate-short-read}. They use that index in opposite ways but with the same goal: a seed specific enough to place the read. BWA-MEM2 \citep{Li2013-pp} makes each seed as long as it can, taking the longest exact match at each position (a supermaximal exact match \citep{Li2012-exploring-single-sample-snp}); the longer the match, the fewer times it occurs in the genome, so a few long seeds locate the read. Bowtie2 \citep{Langmead2012-fast-gapped-read-alignment} keeps its seeds short and fixed-length, so each one has many matches, then uses weighted sampling to choose which to extend, weighting a seed more heavily the fewer matches it has. Both finish with extension through dynamic programming.
 
-Instead of indexing every position, minimap2 reduces the reference to a sparse set of anchor $k$-mers called minimizers (a $k$-mer being a subsequence of length $k$) \citep{Roberts2004-reducing-storage-requirements-biological}. Because that choice is deterministic, any two sequences sharing a long enough stretch are guaranteed to keep the same minimizer in it. These minimizers are stored in a hash table and serve as seeds \citep{Li2018-gi}. Such fixed-length seeds are, in principle, less sensitive than the variable-length exact seeds of an FM-index, but they are far cheaper to compute and to store, and the most repetitive can be skipped without measurably losing accuracy; at low sequence identity long exact seeds are scarce in any case, so little is given up where it counts \citep{Li2018-gi}. The payoff is speed on long, error-rich reads: minimap2 maps kilobase reads even at around 15\% per-base error and runs over 30 times faster than earlier long-read mappers, at higher accuracy \citep{Li2018-gi}, which makes it well suited to nanopore data and to references a sample has drifted away from.
+Instead of indexing every position, minimap2 reduces the reference to a sparse set of anchor $k$-mers called minimizers (a $k$-mer being a subsequence of length $k$) \citep{Roberts2004-reducing-storage-requirements-biological}. Because that choice is deterministic, any two sequences sharing a long enough stretch are guaranteed to keep the same minimizer in it. These minimizers are stored in a hash table and serve as seeds \citep{Li2018-gi}. Such fixed-length seeds are, in principle, less sensitive than the variable-length exact seeds of an FM-index, but they are far cheaper to compute and to store, and the most repetitive can be skipped without measurably losing accuracy; at low sequence identity long exact seeds are scarce in any case, so little is given up where it counts \citep{Li2018-gi}. The payoff is speed on long, error-rich reads: minimap2 maps kilobase reads even at around 15\% per-base error and runs over 30 times faster than earlier long-read mappers, at higher accuracy \citep{Li2018-gi}, which makes it well suited to nanopore data.
 
-However, reference mapping shares one limit, and for a virus as variable as LASV it is decisive. Because they seed on exact matches, a read can be placed only where it still closely resembles the reference: each substitution between the two breaks the seeds that would span it and leaves that stretch of read unanchored. LASV lineages diverge by up to 32\% on the L segment and 25\% on S \citep{Andersen2015-clinical-sequencing-uncovers-origins}, far beyond what any single reference can accurately map, so a reference-mapped consensus would miss too much of the genome to trust. The genome then has to be built from the reads themselves.
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption[Key characteristics of three read mappers.]{\textbf{Summary of key characteristics of the read mappers BWA-MEM2, Bowtie2 and Minimap2.}}
+\label{tab:mappers}
+\makebox[\textwidth][c]{%
+\begin{tabular}{L{2.0cm} L{3.3cm} L{3.3cm} L{3.3cm}}
+\toprule
+ & \textbf{BWA-MEM2} \citep{Vasimuddin2019-rb,Li2013-pp} & \textbf{Bowtie2} \citep{Langmead2012-fast-gapped-read-alignment} & \textbf{Minimap2} \citep{Li2018-gi,Li2021-new-strategies-improve-minimap2} \\
+\midrule
+Index & FM-index & FM-index & Hash table of reference minimizers \\ \addlinespace[9pt]
+Seeding & Supermaximal exact matches, the longest exact match over each read position & Fixed-length seeds (22 nt default) & Exact matches of minimizers \\ \addlinespace[9pt]
+Resolving hits & Retain longest chains of collinear seeds & Picks seeds randomly, weighted by seed uniqueness & Retain longest chains of collinear seeds\\ \addlinespace[9pt]
+Extension & Banded dynamic programming outward from each seed, stopped at a score drop & Dynamic programming over the whole read, around each seed hit & Banded dynamic programming along each chain \\ \addlinespace[9pt]
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+However, reference mapping shares one limit, and for a virus as variable as LASV it is decisive. Because they seed on exact matches, a read can be placed only where it still closely resembles the reference: each substitution between the two breaks the seeds that would span it and leaves that stretch of read unanchored. LASV lineages diverge by up to 32\% on the L segment and 25\% on S \citep{Andersen2015-clinical-sequencing-uncovers-origins}, far beyond what any single reference can accurately map (Table~\ref{tab:mappers}), so a reference-mapped consensus would miss too much of the genome to trust. The genome then has to be built from the reads themselves.
 
 \subsection{Assembly without a reference}
 
@@ -432,7 +451,7 @@ The \texttt{long} loop already breaks the idealized story. The graph alone canno
 
 The first lever is $k$. Its size sets a tradeoff between sensitivity and specificity \citep{Chikhi2014-informed-automated-k-mer}. A small $k$ raises connectivity, since more reads share a $(k{-}1)$-base overlap, but it lets the same $k$-mer recur at unrelated positions and invites spurious edges. A large $k$ reduces those recurrences, yet it needs higher depth for every $k$-mer to appear and more readily carries a sequencing error \citep{Chikhi2014-informed-automated-k-mer}. No single $k$ serves both ends, which is why iterative assemblers such as SPAdes and MEGAHIT sweep a range of values rather than commit to one \citep{Bankevich2012-spades-new-genome-assembly,Li2015-megahit-ultra-fast-single}.
 
-The second lever is graph cleaning, which rests on a few standard moves first formalised in early short-read assemblers \citep{Zerbino2008-velvet-algorithms-de-novo} (Figure~\ref{fig:cleaning}): trimming dead-ends, popping bubbles, and cutting low-coverage edges that fall far below their neighbours \citep{Bankevich2012-spades-new-genome-assembly}. For a variable virus like Lassa, the move that matters most is what to do with a bubble \citep{Meleshko2021-gb}. The choice is whether to collapse its two sides into a single consensus or to keep both as alternatives, since one side may be a sequencing error and the other a real co-circulating variant. The three assemblers build and prune their graphs by different policies, and what is noise in one assembler can be a signal in another.
+The second lever is graph cleaning, which rests on a few standard moves first formalised in early short-read assemblers \citep{Zerbino2008-velvet-algorithms-de-novo} (Figure~\ref{fig:cleaning}): trimming dead-ends, popping bubbles, and cutting low-coverage edges that fall far below their neighbours \citep{Bankevich2012-spades-new-genome-assembly}. For a variable virus like Lassa, the move that matters most is what to do with a bubble \citep{Meleshko2021-gb}. The choice is whether to collapse its two sides into a single consensus or to keep both as alternatives, since one side may be a sequencing error and the other a real co-circulating variant. The three assemblers build and prune their graphs by different policies (Table~\ref{tab:assemblers}), and what is noise in one assembler can be a signal in another.
 
 \begin{figure}[htbp]
 \centering
@@ -494,9 +513,29 @@ The second lever is graph cleaning, which rests on a few standard moves first fo
 \label{fig:cleaning}
 \end{figure}
 
-MEGAHIT and SPAdes both build a single de Bruijn graph, but they optimise for different things. MEGAHIT is built for scale: it stores the graph in \emph{succinct} form, compact enough (about four bits per edge, independent of $k$) to assemble hundreds of gigabases on one node, and cleans mostly on coverage while sparing genuinely low-abundance edges with ``mercy'' $k$-mers so that rare species are not discarded as errors \citep{Bowe2012-kr, Li2015-megahit-ultra-fast-single}. SPAdes instead spends memory on graph cleaning tuned to the data type: it is a single assembler whose mode presets clean the graph differently for a single clonal genome (the isolate preset) or a bacterial metagenome (metaSPAdes) \citep{Bankevich2012-spades-new-genome-assembly, Nurk2017-metaspades-new-versatile-metagenomic}. For a variable RNA virus, rnaviralSPAdes is the appropriate mode: it collapses quasispecies by merging near-identical parallel edges and strips the chimeric joins typical of RNA-seq \citep{Meleshko2021-gb}.
+MEGAHIT and SPAdes both build a single de Bruijn graph, but they optimise for different things. MEGAHIT is built for scale: it stores the graph in \emph{succinct} form, compact enough (about four bits per edge, independent of $k$) to assemble hundreds of gigabases on one node, and cleans mostly on coverage while sparing genuinely low-abundance edges with ``mercy'' $k$-mers so that rare species are not discarded as errors \citep{Bowe2012-kr, Li2015-megahit-ultra-fast-single}. SPAdes instead spends memory on graph cleaning tuned to the data type: it is a single assembler whose mode presets clean the graph differently for a single clonal genome (the isolate preset) or a bacterial metagenome (metaSPAdes) \citep{Bankevich2012-spades-new-genome-assembly, Nurk2017-metaspades-new-versatile-metagenomic}. For a variable RNA virus, rnaviralSPAdes is the appropriate mode: it collapses quasispecies by merging parallel edges that are over 90\% identical and strips the chimeric joins typical of RNA-seq \citep{Meleshko2021-gb}.
 
-Trinity, a transcriptome assembler, differs on both counts. It does not begin from a single global graph but first assembles reads into draft contigs, clusters those contigs into components, and builds a separate de Bruijn graph for each \citep{Grabherr2011-ef}. Rather than collapse variation, it enumerates the alternative paths through each graph, which in a viral sample keeps the co-circulating variants that the consensus modes of MEGAHIT and SPAdes could merge \citep{Grabherr2011-ef}.
+Trinity, a transcriptome assembler, differs on both counts. It does not begin from a single global graph but first assembles reads into draft contigs, clusters those contigs into components, and builds a separate de Bruijn graph for each \citep{Grabherr2011-ef}. Rather than collapse variation, it reports the paths through each graph that reads or read pairs support, which in a viral sample can keep variants that the consensus modes of MEGAHIT and SPAdes could merge \citep{Grabherr2011-ef}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption[Key characteristics of three \textit{de novo} assemblers.]{\textbf{Summary of key characteristics of the assemblers SPAdes, MEGAHIT and Trinity.}}
+\label{tab:assemblers}
+\makebox[\textwidth][c]{%
+\begin{tabular}{L{2.0cm} L{3.3cm} L{3.3cm} L{3.3cm}}
+\toprule
+ & \textbf{SPAdes} \citep{Bankevich2012-spades-new-genome-assembly,Meleshko2021-gb} & \textbf{MEGAHIT} \citep{Li2015-megahit-ultra-fast-single,Bowe2012-kr} & \textbf{Trinity} \citep{Grabherr2011-ef} \\
+\midrule
+Graph & Single de Bruijn graph & Single, succinct de Bruijn graph & One de Bruijn graph per cluster of greedy contigs \\ \addlinespace[9pt]
+k-mer sweep & Iterative, multiple $k$ & Iterative, multiple $k$ & Single $k$ (default 25) \\ \addlinespace[9pt]
+Optimised for & Data type, via modes such as rnaviralSPAdes & Scale: hundreds of gigabases, very memory lean & Transcriptomes \\ \addlinespace[9pt]
+Variation & Collapsed to a consensus & Collapsed to a consensus & Kept in separate graphs \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 %Skip flow for now, it's not necessary, especially noy when we are going to talk about combining these assemblers.
 
@@ -505,7 +544,27 @@ Trinity, a transcriptome assembler, differs on both counts. It does not begin fr
 
 Every step described so far involves decisions that change the output, such as which assembler to run or which values of $k$ to sweep, yet nothing so far guarantees that two complete analysis runs over the same set of reads agree. A surveillance result is interpretable only if those decisions are recorded and the analysis can be run again, by another person and on another machine, sometimes in a field laboratory rather than a sequencing centre. The gap between pipelines is wide enough to matter: given identical reads, 13 clinical metagenomic pipelines all recovered high-load viruses, but only 3 detected the low-abundance and mixed infections, and per-virus read counts ranged across two to three orders of magnitude \citep{de_Vries2021-po}. Because such decision points run through every stage from nucleic-acid extraction to taxonomic assignment or genome reconstruction, the STROBE-metagenomics reporting standard now asks studies to record software, versions, parameters, and where possible a version-controlled container of the complete pipeline, so a result can be reproduced and critically appraised \citep{VonElm2008-strengthening-reporting-observational-studies,Bharucha2020-strobe-metagenomics-strobe-extension}.
 
-Workflow managers are built to make exactly that recording and re-running automatic. Instead of a script that calls tools in a fixed order, a workflow manager has the developer declare each step with its inputs and outputs, and the engine works out which step must run before which, representing the workflow as a directed acyclic graph (DAG) of steps that it then schedules execution from. Snakemake infers this ordering from the filenames, matching the output one step produces to the input another requests, in the style of GNU Make \citep{Koster2012-snakemake-scalable-bioinformatics-workflow}; Nextflow instead connects steps through dataflow channels, so a process runs as soon as its inputs become available \citep{Di-Tommaso2017-nz}. Both have become standard in bioinformatics (Figure~\ref{fig:nextflow-growth}) because they solve problems a bash script cannot handle \citep{Wratten2021-reproducible-scalable-shareable-analysis}. They also bring practical conveniences a bash script lacks: a failed run resumes from the last completed step, and the same pipeline scales unchanged from a laptop to an institution's high-performance cluster or the cloud \citep{Molder2021-sustainable-data-analysis-snakemake, Di-Tommaso2017-nz}.
+Workflow managers are built to make exactly that recording and re-running automatic (Table~\ref{tab:workflow-managers}). Instead of a script that calls tools in a fixed order, a workflow manager has the developer declare each step with its inputs and outputs, and the engine works out which step must run before which, representing the workflow as a directed acyclic graph (DAG) of steps that it then schedules execution from. Snakemake infers this ordering from the filenames, matching the output one step produces to the input another requests, in the style of GNU Make \citep{Koster2012-snakemake-scalable-bioinformatics-workflow}; Nextflow instead connects steps through dataflow channels, so a process runs as soon as its inputs become available \citep{Di-Tommaso2017-nz}. Both have become standard in bioinformatics (Figure~\ref{fig:nextflow-growth}) because they solve problems a bash script cannot handle \citep{Wratten2021-reproducible-scalable-shareable-analysis}. They also bring practical conveniences a bash script lacks: a failed run resumes from the last completed step, and the same pipeline scales unchanged from a laptop to an institution's high-performance cluster or the cloud \citep{Molder2021-sustainable-data-analysis-snakemake, Di-Tommaso2017-nz}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption[Key characteristics of two workflow managers.]{\textbf{Summary of key characteristics of the workflow managers Snakemake and Nextflow.}}
+\label{tab:workflow-managers}
+\makebox[\textwidth][c]{%
+\begin{tabular}{L{2.4cm} L{4.2cm} L{4.2cm}}
+\toprule
+ & \textbf{Snakemake} \citep{Koster2012-snakemake-scalable-bioinformatics-workflow,Molder2021-sustainable-data-analysis-snakemake} & \textbf{Nextflow} \citep{Di-Tommaso2017-nz,Langer2025-va,Ewels2020-kk} \\
+\midrule
+Steps linked by & Matching file names & Dataflow channels \\ \addlinespace[9pt]
+Re-running & Re-runs rules with missing or outdated output & Resumes from cached tasks \\ \addlinespace[9pt]
+Software & Conda or container per rule & Container or Conda per process \\ \addlinespace[9pt]
+Community pipelines & Snakemake Workflow Catalog & nf-core \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \begin{figure}[htbp]
   \centering
@@ -515,7 +574,28 @@ Workflow managers are built to make exactly that recording and re-running automa
   \label{fig:nextflow-growth}
 \end{figure}
 
-Reproducibility also depends on what it runs with. A tool's output can depend on the exact versions of its dependencies, down to the system libraries, and those differ between machines. \citet{Di-Tommaso2017-nz} quantified the effect: the same genome-annotation pipeline run natively on macOS, Amazon Linux, and Debian produced three different gene counts (7\,771, 7\,781, and 7\,783 genes), whereas the same pipeline inside one Docker image gave identical output on all three. A container packages a tool with its full dependency tree as an immutable image referenced by a content hash, so the software environment is pinned rather than rebuilt on each host \citep{Merkel2014-hn}. Singularity gives the same isolation on shared HPC systems, where users cannot be granted root \citep{Kurtzer2017-iw}, and Conda with the Bioconda channel offers a lighter, package-level alternative spanning more than 10\,000 bioinformatics tools \citep{Gruning2018-bioconda-sustainable-comprehensive-software, Gruning2018-practical-computational-reproducibility-life}. A workflow manager typically attaches a specific container or Conda environment to each step, so version pinning becomes part of the pipeline definition rather than a matter of what happens to be installed on the machine that runs it.
+Reproducibility also depends on what it runs with. A tool's output can depend on the exact versions of its dependencies, down to the system libraries, and those differ between machines. \citet{Di-Tommaso2017-nz} quantified the effect: the same genome-annotation pipeline run natively on macOS, Amazon Linux, and Debian produced three different gene counts (7\,771, 7\,781, and 7\,783 genes), whereas the same pipeline inside one Docker image gave the same 7\,783 genes on macOS and on Amazon Linux. A container packages a tool with its full dependency tree as an immutable image referenced by a content hash, so the software environment is pinned rather than rebuilt on each host \citep{Merkel2014-hn}. Singularity gives the same isolation on shared HPC systems, where users cannot be granted root \citep{Kurtzer2017-iw}, and Conda with the Bioconda channel offers a lighter, package-level alternative that held over 4\,000 tool packages in 2018 \citep{Gruning2018-bioconda-sustainable-comprehensive-software, Gruning2018-practical-computational-reproducibility-life}. A workflow manager typically attaches a specific container or Conda environment to each step, so version pinning becomes part of the pipeline definition rather than a matter of what happens to be installed on the machine that runs it (Table~\ref{tab:software-environments}).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption[Key characteristics of three software environments.]{\textbf{Summary of key characteristics of the software environments Docker, Singularity and Conda.}}
+\label{tab:software-environments}
+\makebox[\textwidth][c]{%
+\begin{tabular}{L{2.0cm} L{3.3cm} L{3.3cm} L{3.3cm}}
+\toprule
+ & \textbf{Docker} \citep{Merkel2014-hn,Kurtzer2017-iw,Di-Tommaso2017-nz} & \textbf{Singularity} \citep{Kurtzer2017-iw} & \textbf{Conda} \citep{Gruning2018-bioconda-sustainable-comprehensive-software,Gruning2018-practical-computational-reproducibility-life} \\
+\midrule
+Type & Container & Container & Package manager \\ \addlinespace[9pt]
+Pins & Full dependency tree & Full dependency tree & Package versions \\ \addlinespace[9pt]
+Privileges & Root-owned daemon & No privileged daemon (necessary for High Performance Computing) & No administrator rights \\ \addlinespace[9pt]
+Reproducibility & Image fixed by content hash & Image fixed by content hash & Exact versions in exported file \\ \addlinespace[9pt]
+Trade-off & More isolation, less flexibility & More isolation, less flexibility & More flexibility, less isolation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 nf-core builds these practices into a community framework of curated Nextflow pipelines. Each pipeline ships with a version-pinned container and a \texttt{test} profile that runs the whole workflow on a minimal dataset, and every release is checked against a shared template by continuous integration and archived under a Zenodo DOI \citep{Ewels2020-kk}. The collection has grown from 35 pipelines in 2019 to 198 by 2026, assembled from more than 1\,900 shared modules and validated on full-size datasets in the cloud before each release  \citep{Langer2025-va, Ewels2020-kk}. \citet{Grayson2023-automatic-reproduction-workflows} tested whether this machinery improves reproducibility: they re-ran 589 published release revisions and reproduced crash-free executions for 51\% of the nf-core revisions, against 11\% for pipelines in the Snakemake Workflow Catalog, with a median crash-free lifespan of 2.81 versus 0.81 years.
 
