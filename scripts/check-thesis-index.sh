@@ -8,7 +8,7 @@ if [ ! -d "$rag" ]; then
   exit 0
 fi
 unset VIRTUAL_ENV
-export THESIS_REPO="$(dirname "$here")"
+export LITERATURE_RAG_PROJECT="$(dirname "$here")"
 
 run() { uv --directory "$rag" run "$@"; }
 
