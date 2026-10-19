@@ -315,5 +315,9 @@ This thesis works from a frozen snapshot of the database rather than a live syst
 
 SORMAS is also where the harmonised records could be stored long term and analysed as part of a national cohort rather than a single hospital. The ISTH entries in it hold the linelist, which is what case notification and the weekly Lassa fever situation reports draw on \citep{Dalhat2022-epidemiological-trends-lassa-fever}. Because those entries already exist, the cleaned laboratory and sequencing records could be added to them, although matching the two would mean reconciling identifiers again, the step that took most of the manual effort in this chapter. Whether the pathogenesis and follow-up records can move depends on the informed consent under which those studies collected them (Appendix~\ref{app:ch1}). Sequences would be stored only as accession numbers pointing to GenBank or the European Nucleotide Archive. As SORMAS is open source \citep{Silenou2020-use-surveillance-outbreak-response}, additional Lassa fever modules could store these records in the national system itself instead of a separate database. During the 2017 monkeypox outbreak, a new module went from decision to deployment in 14 days \citep{Silenou2020-use-surveillance-outbreak-response}, indicating that extending the system is feasible within a short timeframe.
 
+\section*{Code and data availability}
+
+The patient-level records are identifiable clinical data held by ISTH and BNITM under the approvals in \autoref{app:ch1}, and they are not publicly available. The notebooks that produce the tables, figures and numbers of the Results are in the thesis repository at \url{https://github.com/Joon-Klaps/phd-thesis}, in \path{chapters/03_chapters/chapter1/analyses}, and they run only where a local export of the database is available.
+
 % \includebibliography
 % \bibliography{./chapters/03_chapters/chapter1/reference.bib}

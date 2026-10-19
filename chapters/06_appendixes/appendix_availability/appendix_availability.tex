@@ -1,0 +1,35 @@
+% !TeX root = ../../../thesis.tex
+% Added for jury ticket J-CH3-02: one place that lists every repository, archive and accession of the thesis. Each research chapter also carries its own short availability statement.
+%
+% Like the statements appendix, this one supplements no particular chapter, so it opens without a tree.
+\nextchaptermotif{\chapternomotif}
+\chapter{Code and data availability}
+\label{app:availability}
+
+The research chapters each end with a short availability statement, and this appendix collects the addresses in one place. The patient-level records of \autoref{ch:harmonization} are not public.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Repositories, archives and accessions of the thesis.]{\textbf{Repositories, archives and accessions of the thesis.}}
+\label{tab:availability}
+\makebox[\textwidth][c]{%
+\begin{tabular}{L{1.1cm} L{3.4cm} L{7.4cm}}
+\toprule
+\textbf{Chapter} & \textbf{Resource} & \textbf{Address} \\
+\midrule
+All & Thesis source & \url{https://github.com/Joon-Klaps/phd-thesis} \\[4pt]
+\ref{ch:harmonization} & Analysis notebooks & \url{https://github.com/Joon-Klaps/phd-thesis/chapters/03_chapters/chapter1/analyses} \\[4pt]
+\ref{ch:viralmetagenome} & Pipeline & \url{https://github.com/nf-core/viralmetagenome} \\[4pt]
+\ref{ch:viralmetagenome} & Archive of all releases & \url{https://doi.org/10.5281/zenodo.17524074} \\[4pt]
+\ref{ch:viralmetagenome} & Documentation & \url{https://nf-co.re/viralmetagenome} \\[4pt]
+\ref{ch:viralmetagenome} & Supplementary repository & \url{https://github.com/Joon-Klaps/nf-core-viralmetagenome-manuscript} \\[4pt]
+\ref{ch:viralmetagenome} & Forced-reference version & \url{https://github.com/Joon-Klaps/viralmetagenome/releases/tag/v1.0.0-force-external-centroid} \\[4pt]
+\ref{ch:guinea} & Consensus genomes & GenBank, PV847661 to PV847668 and PX115263 to PX115312 \\[4pt]
+\ref{ch:guinea} & Supplementary repository & \url{https://github.com/Joon-Klaps/lasv-guinea-genomic-surveillance} \\[4pt]
+\ref{ch:guinea} & ViMOP & \url{https://github.com/opr-group-bnitm/vimop} \\[4pt]
+\ref{ch:guinea} & ggphylogeo v0.1.2 & \url{https://github.com/Joon-Klaps/ggphylogeo}, \url{https://doi.org/10.5281/zenodo.18507142} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

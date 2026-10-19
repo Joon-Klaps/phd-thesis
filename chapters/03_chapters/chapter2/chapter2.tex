@@ -28,4 +28,10 @@
 % It will integrate seamlessly into the thesis structure
 \input{chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/manuscript-content.tex}
 
+\section*{Code and data availability}
+
+nf-core/viralmetagenome is open source under the MIT licence at \url{https://github.com/nf-core/viralmetagenome}. Every release is archived on Zenodo, and \url{https://doi.org/10.5281/zenodo.17524074} always resolves to the latest one. The analyses of this chapter ran on a development build (v1.0.0-g0430440, June 2025) that precedes release 1.0.0, which is archived at \url{https://doi.org/10.5281/zenodo.17524075}. The documentation is at \url{https://nf-co.re/viralmetagenome}, with the usage instructions at \url{https://nf-co.re/viralmetagenome/docs/usage} and the description of every output file at \url{https://nf-co.re/viralmetagenome/docs/output}.
+
+The command \texttt{nextflow run nf-core/viralmetagenome -profile test,docker --outdir results} runs the pipeline on a minimal dataset, and \url{https://nf-co.re/viralmetagenome/results} holds the output of the full-size test. The supplementary repository \url{https://github.com/Joon-Klaps/nf-core-viralmetagenome-manuscript} holds the scripts, parameters and results of the three benchmarking analyses, with a README for each. The modified version used for the forced-reference experiment (\autoref{app:ch2}) is release v1.0.0-force-external-centroid of \url{https://github.com/Joon-Klaps/viralmetagenome}.
+
 \input{chapters/03_chapters/chapter2/nf-core-viralmetagenome-manuscript/supplementary-methods-content.tex}
