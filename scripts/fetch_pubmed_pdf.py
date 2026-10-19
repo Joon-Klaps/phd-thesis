@@ -40,6 +40,7 @@ from rich.table import Table
 
 try:
     from pypdf import PdfReader
+    from pypdf.generic import ArrayObject, IndirectObject, NameObject
 except ImportError as exc:
     raise SystemExit(
         "Missing dependency 'pypdf'. Install it in the thesis virtualenv before running this script."
@@ -1031,6 +1032,36 @@ def extract_title_candidates_from_page(first_page_text: str) -> list[str]:
     return unique_strings(candidates, normalizer=normalize_title)
 
 
+def resolve_font_widths(page) -> None:
+    """Replace indirect references inside each font's /Widths array by their values.
+
+    The PDF specification allows the entries of /Widths to be indirect references, and some publishers (J Virol, via Antenna House) write them that way. pypdf then sums a float and an IndirectObject and raises a TypeError while extracting text from the page.
+    """
+    fonts = page.get("/Resources", {}).get_object().get("/Font")
+    if fonts is None:
+        return
+    for font_ref in fonts.get_object().values():
+        font = font_ref.get_object()
+        widths = font.get("/Widths")
+        if widths is None:
+            continue
+        widths = widths.get_object()
+        if any(isinstance(width, IndirectObject) for width in widths):
+            font[NameObject("/Widths")] = ArrayObject([width.get_object() for width in widths])
+
+
+def extract_page_text(page, page_number: int) -> str:
+    try:
+        return clean_text(page.extract_text() or "")
+    except TypeError:
+        resolve_font_widths(page)
+    try:
+        return clean_text(page.extract_text() or "")
+    except Exception as exc:  # noqa: BLE001
+        warnings.warn(f"Skipped page {page_number}: text extraction failed ({exc})", stacklevel=1)
+        return ""
+
+
 def extract_pdf_text_and_title_candidates(pdf_path: Path) -> tuple[str, list[str], str | None]:
     reader = PdfReader(str(pdf_path))
     page_sections: list[str] = []
@@ -1038,7 +1069,7 @@ def extract_pdf_text_and_title_candidates(pdf_path: Path) -> tuple[str, list[str
     metadata_title = clean_text(getattr(reader.metadata, "title", "") or "")
 
     for page_number, page in enumerate(reader.pages, start=1):
-        page_text = clean_text(page.extract_text() or "")
+        page_text = extract_page_text(page, page_number)
         if page_number == 1:
             first_page_text = page_text
         if page_text:
