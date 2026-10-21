@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.ticker import MaxNLocator
 
-from .config import IMAGE_DIR, FIGURE_FORMATS, PALETTE_OUTCOME, SNS_RC, SAVE_DPI
+from .config import IMAGE_DIR, FIGURE_FORMATS, PALETTE_OUTCOME, SNS_RC, SAVE_DPI, PRINT_RC
 from .naming import DISPLAY_NAMES
 
 
@@ -31,6 +31,30 @@ def set_publication_style() -> None:
     )
 
 
+# Sizes that finalize_axes and add_panel_label use; use_print_style() lowers them to print size.
+_STYLE = {"tick": 9, "panel": 13}
+
+
+_SAVED: dict = {}
+
+
+def use_print_style() -> None:
+    """Switch to text sizes that stay legible when the figure prints at the text width (J-FIG-01).
+
+    Call restore_style() after saving the figure, so the cells that follow keep their own sizes.
+    """
+    _SAVED.update(rc={k: mpl.rcParams[k] for k in PRINT_RC}, style=dict(_STYLE))
+    mpl.rcParams.update(PRINT_RC)
+    _STYLE.update(tick=6, panel=9)
+
+
+def restore_style() -> None:
+    """Undo use_print_style()."""
+    if _SAVED:
+        mpl.rcParams.update(_SAVED["rc"])
+        _STYLE.update(_SAVED["style"])
+
+
 def save_figure(fig, name: str, formats: tuple[str, ...] = FIGURE_FORMATS) -> None:
     """Save *fig* to IMAGE_DIR in the requested formats."""
     IMAGE_DIR.mkdir(exist_ok=True)
@@ -47,17 +71,17 @@ def finalize_axes(ax, *, xlabel: str | None = None, ylabel: str | None = None) -
         ax.set_ylabel(ylabel)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.tick_params(labelsize=9)
+    ax.tick_params(labelsize=_STYLE["tick"])
 
 
-def add_panel_label(ax, label: str) -> None:
-    """Add a bold panel label in axes coordinates."""
+def add_panel_label(ax, label: str, x: float = -0.12) -> None:
+    """Add a bold panel label in axes coordinates; pass x to clear wide tick labels or a long title."""
     ax.text(
-        -0.12,
+        x,
         1.05,
         label,
         transform=ax.transAxes,
-        fontsize=13,
+        fontsize=_STYLE["panel"],
         fontweight="bold",
         va="bottom",
         ha="left",

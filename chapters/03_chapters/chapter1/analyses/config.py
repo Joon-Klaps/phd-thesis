@@ -109,3 +109,25 @@ SNS_RC = {
     "axes.grid": False,
     "legend.frameon": False,
 }
+
+
+# ---------------------------------------------------------------------------
+# Print-size figures (J-FIG-01). The text block is 341.4 pt (4.74 in) wide, so a figure
+# drawn TEXT_WIDTH_IN wide prints at 1:1 and its fonts keep the size set here.
+# ---------------------------------------------------------------------------
+TEXT_WIDTH_IN = 4.74
+PRINT_RC = {
+    "font.size": 6.5,
+    "axes.titlesize": 7,
+    "axes.labelsize": 6.5,
+    "xtick.labelsize": 6,
+    "ytick.labelsize": 6,
+    "legend.fontsize": 6,
+    "axes.linewidth": 0.6,
+    "xtick.major.width": 0.5,
+    "ytick.major.width": 0.5,
+    "xtick.major.size": 2.5,
+    "ytick.major.size": 2.5,
+    "lines.linewidth": 1.0,
+    "patch.linewidth": 0.5,
+}

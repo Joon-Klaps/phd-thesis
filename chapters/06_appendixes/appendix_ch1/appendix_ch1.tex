@@ -326,29 +326,29 @@ Deafness / tinnitus          & \texttt{D[EA]+F+[NE]+S|BU+Z} \\
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.8\textwidth]{chapters/03_chapters/chapter1/image/fig_completeness}
+    \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_completeness}
     \caption[Variable completeness in the confirmed-positive diagnostic cohort ($n = 3\,391$ patients).]{\textbf{Variable completeness in the confirmed-positive diagnostic cohort ($n = 3\,391$ patients).} Bars show the fraction of patients with a non-missing value, annotated with the count. Core presentation-time variables (outcome, sex, state of origin, age, occupation, days since symptom onset) are near-complete; CT value and date of outcome are the only important variables that carry missingness. Completeness is shown for this positive diagnostic cohort alone because laboratory variables were measured only within specific study arms, so archive-wide completeness would mix true gaps with out-of-scope variables.}
     \label{fig:completeness}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth]{chapters/03_chapters/chapter1/image/fig_state_map}
+    \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_state_map}
     \caption[Geographic distribution of the diagnostic cohort across Nigerian states.]{\textbf{Geographic distribution of the diagnostic cohort across Nigerian states.} Case counts are dominated by Edo, the location of ISTH, and reflect the hospital catchment and referral pattern rather than population incidence.}
     \label{fig:state_map}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories}
-    \caption[Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.]{\textbf{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.} Thin transparent lines are individual patient trajectories; bold lines are LOWESS-smoothed group means. Log-transformed markers (AST, ALT, creatinine, LDH) are shown on a log$_{10}$ scale. These trajectories are descriptive and are subject to survivorship bias and selective serial sampling.}
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{chapters/03_chapters/chapter1/image/fig_patho_trajectories}
+    \caption[Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.]{\textbf{Biomarker trajectories over days from symptom onset in the pathogenesis subgroup, stratified by outcome.} Thin transparent lines are individual patient trajectories; bold lines are LOWESS-smoothed group means. Shaded bands mark the healthy interval (2.5th to 97.5th percentiles), one source per panel: Nigerian adults for platelets, white blood cells and granulocytes \citep{Ayemoba2019-establishment-reference-values-selected}; Nigerian adults for creatinine \citep{Okonkwo2015-reference-intervals-serum-cystatin}; Ghanaian adults for monocytes, BUN, AST, ALT, LDH and total bilirubin \citep{Dosoo2012-haematological-biochemical-reference-values}; and 31 healthy controls (16 European, 15 Nigerian) for PAI-1, soluble thrombomodulin and sTNFR-1 \citep{Strampe2021-factors-associated-progression-death}. Log-transformed markers (AST, ALT, LDH, creatinine, total bilirubin and sTNFR-1) are shown on a log$_{10}$ scale. These trajectories are descriptive and are subject to survivorship bias and selective serial sampling.}
     \label{fig:patho_trajectories}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=\textwidth]{chapters/03_chapters/chapter1/image/fig_patho_survival}
-    \caption[Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).]{\textbf{Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).} Time origin is the first pathogenesis specimen, and survivors are censored at discharge. Markers are the eight LASSO-retained routine variables (Figure~\ref{fig:pathogenesis}A--B) and \citet{Strampe2021-factors-associated-progression-death}'s three admission markers. The nine concentration-scale markers (BUN, AST, PAI-1, TNF-R1, soluble thrombomodulin, white-cell count, granulocytes, monocytes, total bilirubin) are expressed per doubling on a log$_2$ scale, because they span two orders of magnitude and skew heavily. On a linear per-standard-deviation scale the Cox fit for BUN and AST inverts. CT is expressed per 5-cycle decrease, age per decade, and days since onset per week, each on its own clinical unit, so that every marker's point moves in the same direction as increasing risk (days since onset excepted, which shows none). Units are stated beside each label. Markers flagged with an asterisk breach the proportional-hazards assumption (Schoenfeld $p < 0.05$), so their hazard ratio averages a time-varying effect. This analysis extends \citet{Strampe2021-factors-associated-progression-death}, who did not model time to death, and is hypothesis-generating given the small number of events.}
+    \caption[Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).]{\textbf{Univariable Cox hazard ratios for time from admission to death in the pathogenesis subgroup ($n = 379$ with a datable admission-to-outcome interval, 52 deaths).} Time origin is the first pathogenesis specimen, and survivors are censored at discharge. Markers are the eight LASSO-retained routine variables (Figure~\ref{fig:pathogenesis}A--B) and \citet{Strampe2021-factors-associated-progression-death}'s three admission markers. The nine concentration-scale markers (BUN, AST, PAI-1, sTNFR-1, soluble thrombomodulin, white-cell count, granulocytes, monocytes, total bilirubin) are expressed per doubling on a log$_2$ scale, because they span two orders of magnitude and skew heavily. On a linear per-standard-deviation scale the Cox fit for BUN and AST inverts. CT is expressed per 5-cycle decrease, age per decade, and days since onset per week, each on its own clinical unit, so that every marker's point moves in the same direction as increasing risk (days since onset excepted, which shows none). Units are stated beside each label. Markers flagged with an asterisk breach the proportional-hazards assumption (Schoenfeld $p < 0.05$), so their hazard ratio averages a time-varying effect. This analysis extends \citet{Strampe2021-factors-associated-progression-death}, who did not model time to death, and is hypothesis-generating given the small number of events.}
     \label{fig:patho_survival}
 \end{figure}
 
