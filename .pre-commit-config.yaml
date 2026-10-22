@@ -4,7 +4,7 @@ repos:
     hooks:
       - id: thesis-index
         name: literature-rag thesis index is current
-        description: Reindexes the thesis for literature-rag (literature-rag-chunk && literature-rag-build) when a chapter paragraph differs from the index, so that search_thesis line ranges stay valid. The index lives outside this repository, so the commit is never blocked by the reindex itself, only by a reindex that fails.
+        description: Reindexes the thesis for literature-rag (literature-rag-chunk && literature-rag-build) when a chapter paragraph differs from the index.
         entry: scripts/check-thesis-index.sh --refresh
         language: system
         files: ^chapters/.*\.tex$
