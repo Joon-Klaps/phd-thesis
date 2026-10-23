@@ -58,6 +58,9 @@ ENTREZ_EMAIL = os.environ.get("ENTREZ_EMAIL")
 PUBMED_SEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 PUBMED_FETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 EUROPE_PMC_SEARCH_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+# PMC Cloud Service: NCBI's open S3 bucket with the PDF, XML and text of every article PMC may redistribute (open-access subset and author manuscripts). It is the only PMC route a script can still use; the PDF links on pmc.ncbi.nlm.nih.gov and europepmc.org now sit behind a reCAPTCHA or Cloudflare browser challenge.
+PMC_CLOUD_URL = "https://pmc-oa-opendata.s3.amazonaws.com"
+S3_XML_NAMESPACE = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
 CROSSREF_WORKS_URL = "https://api.crossref.org/works"
 TOOL_NAME = "phd-thesis-pubmed-fetcher"
 USER_AGENT = f"{TOOL_NAME}/1.1 (+https://github.com/Joon-Klaps/phd-thesis)"
@@ -750,11 +753,12 @@ def choose_best_record(records: list[ArticleRecord], query: str, mode: str) -> A
         return None
 
     if mode == "doi":
+        # Only an exact DOI match counts: the free-text fallback search returns unrelated papers for a DOI PubMed does not hold.
         query_lower = query.lower().strip()
         for record in records:
             if record.doi and record.doi.lower() == query_lower:
                 return record
-        return records[0]
+        return None
 
     normalized_query = normalize_title(query)
     scored: list[tuple[float, bool, ArticleRecord]] = []
@@ -842,6 +846,34 @@ def europe_pmc_results(
     )
     payload = response.json()
     return payload.get("resultList", {}).get("result", [])
+
+
+def discover_pmc_cloud_pdf_urls(
+    session: requests.Session,
+    record: ArticleRecord,
+    *,
+    timeout: float,
+) -> list[str]:
+    if not record.pmcid:
+        return []
+
+    # Each article version is a folder named PMC<id>.<version>/; the trailing dot keeps PMC123 from matching PMC1234.
+    response = get_with_retry(
+        session,
+        PMC_CLOUD_URL,
+        params={"list-type": "2", "prefix": f"{record.pmcid}."},
+        timeout=timeout,
+    )
+    keys = [key.text or "" for key in ET.fromstring(response.content).findall("s3:Contents/s3:Key", S3_XML_NAMESPACE)]
+
+    # Author manuscripts come as XML and text only, so an article in the bucket can still lack a PDF.
+    pdf_pattern = re.compile(rf"^{re.escape(record.pmcid)}\.(\d+)/{re.escape(record.pmcid)}\.\1\.pdf$")
+    versions = [(int(match.group(1)), key) for key in keys if (match := pdf_pattern.match(key))]
+    if not versions:
+        return []
+
+    _, latest_key = max(versions)
+    return [f"{PMC_CLOUD_URL}/{latest_key}"]
 
 
 def discover_europe_pmc_pdf_urls(
@@ -938,7 +970,12 @@ def discover_pdf_urls(
     *,
     timeout: float,
 ) -> list[str]:
-    urls = discover_europe_pmc_pdf_urls(session, record, timeout=timeout)
+    urls: list[str] = []
+    try:
+        urls.extend(discover_pmc_cloud_pdf_urls(session, record, timeout=timeout))
+    except (requests.RequestException, ET.ParseError) as exc:
+        LOGGER.debug("PMC Cloud Service PDF discovery failed: %s", exc)
+    urls.extend(discover_europe_pmc_pdf_urls(session, record, timeout=timeout))
     if record.doi:
         try:
             urls.extend(discover_doi_pdf_urls(session, record.doi, timeout=timeout))
@@ -1569,10 +1606,19 @@ def process_remote_query(
         citation_key = bib_state.pmid_to_key.get(record.pmid)
 
     def _citation_only_result(reason: str) -> ProcessResult:
+        # A free-to-read article outside PMC's open-access dataset can only be downloaded by a person in a browser.
+        if record.pmcid:
+            manual_url = f"https://pmc.ncbi.nlm.nih.gov/articles/{record.pmcid}/"
+        elif record.doi:
+            manual_url = f"https://doi.org/{record.doi}"
+        else:
+            manual_url = f"https://pubmed.ncbi.nlm.nih.gov/{record.pmid}/"
         console.print(
             f"[yellow]⚠  PDF unavailable for PMID {record.pmid}[/yellow] — "
             f"[dim]{reason}[/dim]\n"
-            f"   Citation [cyan]{citation_key or '(already in library)'}[/cyan] added to library."
+            f"   Citation [cyan]{citation_key or '(already in library)'}[/cyan] added to library.\n"
+            f"   Download it in a browser from {manual_url} and run: "
+            f"[cyan]python scripts/fetch_pubmed_pdf.py <saved>.pdf[/cyan]"
         )
         return ProcessResult(success=True, bib_added=bib_added, pdf_downloaded=False, citation_key=citation_key)
 
