@@ -731,6 +731,10 @@
 \includeabstract{01_abstract}
 
 \tableofcontents
+% The lists of figures, tables and abbreviations follow one another without a blank verso:
+% \cleardoublepage is relaxed to \clearpage until the glossary has been printed (restored below).
+\let\kulcleardoublepage\cleardoublepage
+\let\cleardoublepage\clearpage
 \listoffigures
 \listoftables
 
@@ -744,6 +748,7 @@
 % is written by hand in prose instead of via \gls{}) -- see CLAUDE.md.
 \glsaddall
 \myprintglossary
+\let\cleardoublepage\kulcleardoublepage
 
 % To create a list of symbols, there are 2 options
 % 1. include a manually created nomenclature as a chapter

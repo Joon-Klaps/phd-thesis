@@ -172,6 +172,8 @@ for path in "${subpaths[@]:-}"; do
   [[ -n "$path" ]] && prune+=(-path "./$path" -prune -o)
 done
 
+cp "$new/thesis.tex" "$work/thesis.new-before-latexdiff.tex"
+
 cd "$new"
 diff_fail=0
 while IFS= read -r -d '' f; do
@@ -197,12 +199,39 @@ done < <(find . "${prune[@]}" -type f -name '*.tex' ! -name '_*_build.tex' -prin
 #  3. Drop blank lines wedged between latexdiff's %DIFDELCMD (deleted-source)
 #     lines. When a figure is deleted/merged next to a caption, such a blank line
 #     can land inside a still-open \caption{...} and end its paragraph early.
+#  4. Mark the short caption in \caption[short]{long}. latexdiff only marks the
+#     long argument, but the short one is what the List of Figures and List of
+#     Tables print, so a new or retitled float stayed black there. When the bold
+#     title that opens the long argument carries added text, wrap the short one
+#     in \DIFaddFL as well (skipped if it is already marked).
 find . "${prune[@]}" -type f -name '*.tex' ! -name '_*_build.tex' -print0 |
   xargs -0 perl -0777 -pi -e '
     s/\\uwave\{#1\}/#1/g;
     s/\\DIF(?:add|del)(?:FL)?\{\s*\\chapteropenermotif\s*\}/\\chapteropenermotif/g;
     s/(^%DIFDELCMD[^\n]*\n)(?:[ \t]*\n)+(?=%DIFDELCMD)/$1/gm;
+    s#\\caption\[((?:[^\[\]{}]|(\{(?:[^{}]|(?2))*\}))*)\]\{(\\textbf(\{(?:[^{}]|(?4))*\}))#
+      my ($short, $long) = ($1, $3);
+      ($long =~ /\\DIFadd/ and $short !~ /\\DIF/)
+        ? "\\caption[\\DIFaddFL{$short}]{$long" : "\\caption[$short]{$long"
+    #ge;
   '
+
+# latexdiff only sees text, so a figure whose image file was redrawn without a
+# caption change would go unmarked. Frame in blue every figure whose file differs
+# (by MD5) from the base release, or is new.
+# Gitignored (generated) images are absent from the release, so only tracked
+# files can count as new; the list says which those are.
+if [[ -n "$target" ]]; then
+  git -C "$root" ls-tree -r --name-only "$target" >"$work/tracked.txt"
+else
+  git -C "$root" ls-files >"$work/tracked.txt"
+fi
+python3 -I "$root/scripts/frame-changed-graphics.py" "$old" "$new" "$work/tracked.txt" "${subpaths[@]:-}"
+
+# The List of Abbreviations is built from \newacronym entries in the preamble of
+# thesis.tex, which latexdiff does not mark: colour the added entries, strike the
+# removed ones.
+python3 -I "$root/scripts/mark-changed-acronyms.py" "$old/thesis.tex" "$work/thesis.new-before-latexdiff.tex" "$new/thesis.tex"
 
 echo ">> compiling marked-up thesis ..."
 # -f (force): latexdiff markup can still trip an occasional LaTeX error in a
