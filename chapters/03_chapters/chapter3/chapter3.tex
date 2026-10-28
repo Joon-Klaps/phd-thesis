@@ -1,12 +1,12 @@
 \chapterpubinfo
-  {Genomic surveillance of Lassa virus in Guinea through in-country sequencing}
+  {Genomic Surveillance of Lassa Virus through In-Country Sequencing, Guinea}
   % Short form only: the full author list and affiliations follow overleaf.
   {Jacob Camara*, Giuditta Annibaldis*, \textbf{Joon Klaps*}, K\'ekoura Ifono* et al.}
   {Emerging Infectious Diseases}
   {2026}
   {10.3201/eid3205.260386}
 
-\chapter{Genomic surveillance of Lassa virus in Guinea through in-country sequencing}
+\chapter{Genomic Surveillance of Lassa Virus through In-Country Sequencing, Guinea}
 \label{ch:guinea}
 
 
@@ -81,7 +81,7 @@ EDTA-blood was collected from suspected VHF cases. Real-time reverse transcripti
 \subsection{Metagenomic nanopore sequencing}
 
 Leftover or newly extracted RNAs were used for nanopore sequencing on the MinION platform (Oxford Nanopore Technologies, ONT, United Kingdom). RNA extracts and sequencing libraries were prepared at CRV-LFHVG as described previously \citep{Kafetzopoulou2018-metagenomic-nanopore, Kafetzopoulou2019-lassa-metagenomics, Koundouno2022-marburg-guinea}. Briefly, viral RNA was digested with DNase (TURBO DNase, Thermo Fisher Scientific), then randomly reverse-transcribed and amplified using a Sequence-Independent Single-Primer Amplification (SISPA) approach. Libraries were prepared with the Ligation Sequencing Kit (SQK-LSK109) following manufacturer instructions, loaded onto R9.4.1 flow cells (FLO-MIN106D, ONT), and run on the Mk1C device (ONT). Flow cells were reloaded with leftover libraries after 24~h and runs were stopped after ${\sim}$48~h, after which fast5 files were transferred to a laptop for basecalling and demultiplexing. Before 2025, fastq files were generated from fast5 files using Guppy v5.0.16 and consensus genomes were obtained using minimap2 v.2.17 and CANU v1.9 \citep{Kafetzopoulou2019-lassa-metagenomics}.
-For this work, consensus genomes were re-generated using Dorado v0.7.2 and the upgraded metagenomic nanopore pipeline ViMOP \citep{Petersen2026-vimop}. The majority consensus sequence consisted of bases called at a minimum depth of 20$\times$ and 70\% base predominance per nucleotide position. The complete sequences were submitted to GenBank (GenBank IDs PV847661--68 and PX115263--PX115312).
+For this work, consensus genomes were re-generated using Dorado v0.7.2 and the upgraded metagenomic nanopore pipeline ViMOP \citep{Petersen2026-vimop}. The majority consensus sequence consisted of bases called at a minimum depth of 20$\times$ and 70\% base predominance per nucleotide position. The complete sequences were submitted to GenBank (GenBank IDs PV847661--66 and PX115263--PX115312).
 
 \subsection{Sequence dataset and phylogenetic analysis}
 
@@ -94,6 +94,7 @@ We assigned lineages and sublineages from the phylogeny as LASV has no formal cl
 Time-calibrated phylogenies were estimated in Bayesian evolutionary analysis by sampling trees (BEAST) X v10.5.0 \citep{Baele2025-beastx} with two independent chains of 500 million states each, sampled every 100\,000 states, using a general time reversible (GTR)$+\Gamma_4$ substitution model with codon partitions, an uncorrelated lognormal relaxed molecular clock, and a Bayesian SkyGrid coalescent prior for population dynamics. Spatial diffusion was modelled with a relaxed random walk. Convergence was assessed for the combined runs in Tracer v1.7.2 \citep{Rambaut2018-posterior-summarization-bayesian-phylogenetics}, after discarding the first 10 million states as burn-in and retaining 4\,901 samples per run. All relevant parameters exhibited proper statistical mixing, reporting ESS values over 200 in both segments, with the exception of locationLikelihood in the S segment reaching an ESS of 194. The post-burn-in tree samples were then combined and summarised as maximum clade credibility (MCC) trees with 80\% highest posterior density (HPD) location polygons using TreeAnnotator v10.5.0 \citep{Baele2025-beastx}. The spatiotemporal dispersal history was visualised with the \texttt{ggphylogeo} v0.1.2 and \texttt{ggtree} v4.0.4 R packages \citep{Klaps2026-ggphylogeo, Yu2020-using-ggtree-visualize-data}.
 
 \subsection{Reassortment analysis}
+\label{sec:ch4-reassortment}
 
 Reassortment between the concatenated L and S segments was assessed in RDP4 \citep{Martin2015-rdp4-detection-analysis-recombination} using a full exploratory recombination scan. Samples G0795, G0796, and G0797 were identified as significant recombinants, strongly supported by five of nine algorithms: Bootscan ($p = 1.65 \times 10^{-3}$), MaxChi ($p = 4.70 \times 10^{-12}$), Chimaera ($p = 3.33 \times 10^{-7}$), SiScan ($p = 4.42 \times 10^{-50}$), and 3Seq ($p = 2.83 \times 10^{-19}$), but not by RDP, GENECONV, PhylPro, or LARD \citep{Weiller1998-phylopro, Smith1992-mosaic, Posada2001-recombination, Padidam1999-geneconv, Martin2005-bootscan, Martin2000-rdp, Lam2018-3seq, Holmes1999-recombination-dengue, Gibbs2000-siscan}.
 
@@ -116,14 +117,14 @@ Spatial viral diversity in Guinea is organised into three predominant geographic
 
 \subsection{A reassortant nosocomial cluster in Conakry}
 
-Four Lassa fever cases were sequenced from Conakry (capital city, western part of Guinea), all associated with a previously identified nosocomial transmission chain linked to a travel case from an endemic area \citep{Annibaldis2026-nosocomial-outbreak-lassa-fever}. The LASV sequences recovered (G0780, G0795, G0796, G0797) show minimal between-sequence variation (L segment: 0--4 mutations, S segment: 0--1 mutations), consistent with a single transmission event. All four genomes were identified as a reassortant LASV variant, with their two segments clustering in significantly different positions (supplementary methods). Their S segments cluster with sequences previously identified in Gu\'eck\'edou and their L segments with sequences previously identified in Faranah (Figure~\ref{fig:phylo}, Lineage IVb, marked with a star [*]).
+Four Lassa fever cases were sequenced from Conakry (capital city, western part of Guinea), all associated with a previously identified nosocomial transmission chain linked to a travel case from an endemic area \citep{Annibaldis2026-nosocomial-outbreak-lassa-fever}. The LASV sequences recovered (G0780, G0795, G0796, G0797) show minimal between-sequence variation (L segment: 0--4 mutations, S segment: 0--1 mutations), consistent with a single transmission event. All four genomes were identified as a reassortant LASV variant, with their two segments clustering in significantly different positions. Their S segments cluster with sequences previously identified in Gu\'eck\'edou and their L segments with sequences previously identified in Faranah (Figure~\ref{fig:phylo}, Lineage IVb, marked with a star [*]).
 
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{chapters/03_chapters/chapter3/image/phylogeo_LS_with_S_zooms}
     \caption[Phylogeographic reconstruction of the dispersal history of Lassa virus lineage IV.]{\textbf{Phylogeographic reconstruction of the dispersal history of Lassa virus lineage IV.}
-    We here report the result of the continuous phylogeographic inference based on L \textbf{(A)} and S \textbf{(B)} segment sequences. For each analysis, we map the corresponding maximum clade credibility tree with internal and tip nodes coloured according to their estimated time of occurrence and sampling date, respectively. Tip nodes corresponding to newly sequenced cases from this study are highlighted in red. Shaded polygons represent the 80\% highest posterior density (HPD) regions, reflecting uncertainty in internal node location inference. The estimated root of lineage IV, dating to the 17\textsuperscript{th}--18\textsuperscript{th} centuries, is indicated by a dashed circle in the south-eastern (forested) region of Guinea. Zoomed map insets highlight specific transmission dynamics in \textbf{(C)}~Gu\'eck\'edou and \textbf{(D)}~N'Z\'er\'ekor\'e, illustrating the dense local clustering and the cross-border introductions from Liberia (Ganta) into the N'Z\'er\'ekor\'e region. Plotted in R with \texttt{ggphylogeo} and \texttt{ggtree}.}
+    We here report the result of the continuous phylogeographic inference based on L \textbf{(A)} and S \textbf{(B)} segment sequences. For each analysis, we map the corresponding maximum clade credibility tree with internal and tip nodes coloured according to their estimated time of occurrence and sampling date, respectively. Tip nodes corresponding to newly sequenced cases from this study are highlighted in red. Shaded polygons represent the 80\% highest posterior density (HPD) regions, reflecting uncertainty in internal node location inference. Zoomed map insets highlight specific transmission dynamics in \textbf{(C)}~Gu\'eck\'edou and \textbf{(D)}~N'Z\'er\'ekor\'e, illustrating the dense local clustering and the cross-border introductions from Liberia (Ganta) into the N'Z\'er\'ekor\'e region. Plotted in R with \texttt{ggphylogeo} and \texttt{ggtree}.}
     \label{fig:phylogeo}
 \end{figure}
 

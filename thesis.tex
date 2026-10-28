@@ -88,9 +88,10 @@
 \newcommand{\myprintglossary}{%
   \renewcommand{\glossaryname}{\glossname}
   \cleardoublepage%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\glossname} %% comment to exclude from TOC
   \printglossary[title=\glossname]
   \chaptermark{\glossname}
-  \addcontentsline{toc}{chapter}{\glossname} %% comment to exclude from TOC
 }
 \makeglossaries%
 
@@ -803,7 +804,6 @@
 \newacronym{HGB}{HGB}{Haemoglobin}
 \newacronym{HIV}{HIV}{Human immunodeficiency virus}
 \newacronym{HPD}{HPD}{Highest posterior density}
-\newacronym{IFN}{IFN}{Interferon}
 \newacronym{IGR}{IGR}{Intergenic region}
 \newacronym{ORF}{ORF}{Open reading frame}
 \newacronym{IQR}{IQR}{Interquartile range}
@@ -841,7 +841,6 @@
 \newacronym{RTPCR}{RT-PCR}{Reverse transcription polymerase chain reaction}
 \newacronym{RVDB}{RVDB}{Reference Viral Database}
 \newacronym{SSP}{SSP}{Stable signal peptide}
-\newacronym{UTR}{UTR}{Untranslated region}
 \newacronym{SAM}{SAM}{Sequence alignment map}
 \newacronym{SARSCoV2}{SARS-CoV-2}{Severe acute respiratory syndrome coronavirus 2}
 \newacronym{SISPA}{SISPA}{Sequence-independent, single-primer amplification}
