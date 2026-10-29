@@ -119,8 +119,10 @@ populate_submodules() {
   done
 }
 
-# OLD: exactly the tagged source.
+# OLD: exactly the tagged source, plus each submodule at the commit the tag pins, so
+# the chapter text that lives in a submodule can be diffed like the rest.
 git archive "$base" | tar -x -C "$old"
+populate_submodules "$base" "$old"
 
 if [[ -n "$target" ]]; then
   # NEW: the other tagged release, plus submodule content so it can compile.
@@ -164,9 +166,10 @@ ldopts=(
 empty="$work/empty.tex"
 : >"$empty"
 
-# Submodules are versioned independently and are absent from `git archive` of the
-# main repo, so diffing them against the tag would mark every line as added.
-# Prune them: their content is kept as-is (unmarked).
+# Submodules are absent from `git archive` of the main repo (populate_submodules
+# restores them on both sides). The main loop prunes them: a submodule holds scripts,
+# archives and old drafts that are not part of the thesis. Only the files the thesis
+# \input{}s from a submodule are diffed, in the second loop below.
 prune=()
 for path in "${subpaths[@]:-}"; do
   [[ -n "$path" ]] && prune+=(-path "./$path" -prune -o)
@@ -175,6 +178,18 @@ done
 cp "$new/thesis.tex" "$work/thesis.new-before-latexdiff.tex"
 
 cd "$new"
+# The chapter text that lives in a submodule (chapter 3 pulls its abstract and body in
+# with \input{}) is diffed against the same file at the commit the base tag pins. The
+# list is collected first, while the \input lines are still unmarked.
+sub_inputs=()
+for path in "${subpaths[@]:-}"; do
+  [[ -n "$path" ]] || continue
+  while IFS= read -r name; do
+    rel="${name%.tex}.tex"
+    [[ -f "$new/$rel" ]] && sub_inputs+=("./$rel")
+  done < <(find . "${prune[@]}" -type f -name '*.tex' -print0 |
+    xargs -0 grep -hoE '\\input\{'"$path"'/[^}]+\}' 2>/dev/null | sed -E 's/^\\input\{//; s/\}$//' | sort -u)
+done
 diff_fail=0
 while IFS= read -r -d '' f; do
   rel="${f#./}"
@@ -188,6 +203,22 @@ while IFS= read -r -d '' f; do
     rm -f "$f.__diff__"
   fi
 done < <(find . "${prune[@]}" -type f -name '*.tex' ! -name '_*_build.tex' -print0)
+
+# Second loop: the submodule inputs found above.
+for f in "${sub_inputs[@]:-}"; do
+  [[ -n "$f" ]] || continue
+  rel="${f#./}"
+  src="$old/$rel"
+  [[ -f "$src" ]] || src="$empty"
+  if latexdiff "${ldopts[@]}" "$src" "$f" >"$f.__diff__" 2>>"$work/latexdiff.log"; then
+    mv "$f.__diff__" "$f"
+    echo ">> diffed submodule input $rel"
+  else
+    echo "warning: latexdiff failed on $rel (keeping current version)" >&2
+    diff_fail=1
+    rm -f "$f.__diff__"
+  fi
+done
 
 # Post-process the marked-up sources:
 #  1. Added text is blue only -- drop ulem's wavy underline (\uwave) from the
@@ -204,7 +235,8 @@ done < <(find . "${prune[@]}" -type f -name '*.tex' ! -name '_*_build.tex' -prin
 #     Tables print, so a new or retitled float stayed black there. When the bold
 #     title that opens the long argument carries added text, wrap the short one
 #     in \DIFaddFL as well (skipped if it is already marked).
-find . "${prune[@]}" -type f -name '*.tex' ! -name '_*_build.tex' -print0 |
+{ find . "${prune[@]}" -type f -name '*.tex' ! -name '_*_build.tex' -print0
+  for f in "${sub_inputs[@]:-}"; do [[ -n "$f" ]] && printf '%s\0' "$f"; done; } |
   xargs -0 perl -0777 -pi -e '
     s/\\uwave\{#1\}/#1/g;
     s/\\DIF(?:add|del)(?:FL)?\{\s*\\chapteropenermotif\s*\}/\\chapteropenermotif/g;
@@ -226,7 +258,7 @@ if [[ -n "$target" ]]; then
 else
   git -C "$root" ls-files >"$work/tracked.txt"
 fi
-python3 -I "$root/scripts/frame-changed-graphics.py" "$old" "$new" "$work/tracked.txt" "${subpaths[@]:-}"
+python3 -I "$root/scripts/frame-changed-graphics.py" "$old" "$new" "$work/tracked.txt"
 
 # The List of Abbreviations is built from \newacronym entries in the preamble of
 # thesis.tex, which latexdiff does not mark: colour the added entries, strike the
