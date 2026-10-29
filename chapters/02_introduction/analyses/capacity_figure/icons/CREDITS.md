@@ -1,4 +1,4 @@
-# Icon sources for Figure 1.20 (the graphical summary, J-INTEG-01)
+# Icon sources for the graphical summary (J-INTEG-01)
 
 Every imported icon is recoloured into the thesis palette by `figlib.py`; the files in this folder are the unmodified downloads (2026-10-27).
 

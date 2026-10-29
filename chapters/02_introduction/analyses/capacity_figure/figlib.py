@@ -1,4 +1,4 @@
-"""Drawing kit for the Introduction's capacity figure (Figure 1.20, J-INTEG-01).
+"""Drawing kit for the Introduction's capacity figure (J-INTEG-01).
 
 Everything is drawn in millimetres on a 120 mm wide canvas (the thesis text width), so a figure
 included at \\textwidth prints at the size drawn here: a 2.3 mm label prints at 6.5 pt.
@@ -127,10 +127,14 @@ def text(x, y, s, size=FS, bold=False, anchor="start", fill=INK, limit=None, whe
     if limit is not None and tw(s, size, bold) > limit + 0.01:
         WARNINGS.append(f"{where}: {tw(s, size, bold):.1f} mm > {limit:.1f} mm -- {s!r}")
     style = ' font-style="italic"' if italic else ""
+    attrs = (f'x="{f(x)}" y="{f(y)}" font-family="{FONT}" font-size="{f(size)}" '
+             f'font-weight="{"bold" if bold else "normal"}" text-anchor="{anchor}"{style}')
     if halo:
-        style += f' stroke="{halo}" stroke-width="0.7" stroke-linejoin="round" paint-order="stroke"'
-    return (f'<text x="{f(x)}" y="{f(y)}" font-family="{FONT}" font-size="{f(size)}" '
-            f'font-weight="{"bold" if bold else "normal"}" text-anchor="{anchor}" fill="{fill}"{style}>{s}</text>')
+        # the halo is its own text under the ink: with paint-order="stroke" Inkscape's PDF export strokes
+        # glyph by glyph, so each letter's halo covered the end of the letter before it (Joon 2026-10-28)
+        return (f'<g><text {attrs} fill="{halo}" stroke="{halo}" stroke-width="0.7" stroke-linejoin="round">{s}</text>'
+                f'<text {attrs} fill="{fill}">{s}</text></g>')
+    return f'<text {attrs} fill="{fill}">{s}</text>'
 
 
 def block(x, y, s, size=FS, limit=30.0, bold=False, anchor="start", fill=CHAR, lead=1.2):
