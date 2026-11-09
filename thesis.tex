@@ -213,8 +213,11 @@
 \usepackage{graphicx}%
 \usepackage{pgffor}
 \PassOptionsToPackage{hyphens}{url}\usepackage{hyperref}
-% Capitalise \autoref chapter references so they read "Chapter N" anywhere, including sentence-initial.
+% Capitalise \autoref references so they read "Chapter N" / "Section N" anywhere, including sentence-initial.
 \renewcommand{\chapterautorefname}{Chapter}
+\renewcommand{\sectionautorefname}{Section}
+\renewcommand{\subsectionautorefname}{Section}
+\renewcommand{\subsubsectionautorefname}{Section}
 
 \usepackage{changepage}
 \usepackage[page,toc,titletoc,title]{appendix}
@@ -782,7 +785,6 @@
 \newacronym{CEPI}{CEPI}{Coalition for Epidemic Preparedness Innovations}
 \newacronym{CFR}{CFR}{Case fatality rate}
 \newacronym{CI}{CI}{Confidence interval}
-\newacronym{CNERS}{CNERS}{Comité National d'Éthique pour la Recherche en Santé}
 \newacronym{COVID}{COVID-19}{Coronavirus disease 2019}
 \newacronym{CRAM}{CRAM}{Compressed reference-oriented alignment map}
 \newacronym{CRVLFHVG}{CRV-LFHVG}{Center for Virology Research -- Laboratory for Viral Hemorrhagic Fevers in Guinea}
@@ -795,7 +797,6 @@
 \newacronym{EBOV}{EBOV}{Ebola virus}
 \newacronym{EDTA}{EDTA}{Ethylenediaminetetraacetic acid}
 \newacronym{ELISA}{ELISA}{Enzyme-linked immunosorbent assay}
-\newacronym{ESS}{ESS}{Effective sample size}
 \newacronym{FACS}{FACS}{Fluorescence-activated cell sorting}
 \newacronym{FM}{FM-index}{Ferragina-Manzini index}
 \newacronym{FUID}{FUID}{Follow-Up ID}
@@ -824,7 +825,6 @@
 \newacronym{MCMC}{MCMC}{Markov chain Monte Carlo}
 \newacronym{MCP}{MCP}{Model Context Protocol}
 \newacronym{MICE}{MICE}{Multiple imputation by chained equations}
-\newacronym{mRNA}{mRNA}{Messenger RNA}
 \newacronym{NCBI}{NCBI}{National Center for Biotechnology Information}
 \newacronym{NCDC}{NCDC}{Nigeria Centre for Disease Control}
 \newacronym{NGN}{NGN}{Nigerian naira}
@@ -845,10 +845,8 @@
 \newacronym{ROC}{ROC}{Receiver operating characteristic}
 \newacronym{RTPCR}{RT-PCR}{Reverse transcription polymerase chain reaction}
 \newacronym{RVDB}{RVDB}{Reference Viral Database}
-\newacronym{SSP}{SSP}{Stable signal peptide}
 \newacronym{SAM}{SAM}{Sequence alignment map}
 \newacronym{SARSCoV2}{SARS-CoV-2}{Severe acute respiratory syndrome coronavirus 2}
-\newacronym{SISPA}{SISPA}{Sequence-independent, single-primer amplification}
 \newacronym{SORMAS}{SORMAS}{Surveillance Outbreak Response Management and Analysis System}
 \newacronym{SMRT}{SMRT}{Single-molecule real-time}
 \newacronym{ss}{ss}{Single-stranded}

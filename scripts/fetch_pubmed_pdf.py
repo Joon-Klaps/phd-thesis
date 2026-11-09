@@ -1222,6 +1222,19 @@ def bibtex_escape(value: str) -> str:
     return escaped.strip()
 
 
+# custom-plainnat.bst renders doi and url verbatim through \Url, which takes an underscore
+# literally. Escaping it there puts a backslash on the printed page (Springer's 10.1007/82_2020_212).
+VERBATIM_FIELDS = {"doi", "url"}
+
+
+def bibtex_escape_field(name: str, value: str) -> str:
+    """Escape a field value, leaving the underscore alone in verbatim-rendered fields."""
+    escaped = bibtex_escape(value)
+    if name in VERBATIM_FIELDS:
+        escaped = escaped.replace(r"\_", "_")
+    return escaped
+
+
 def build_citation_key(record: ArticleRecord, existing_keys: set[str]) -> str:
     author_part = "".join(token.capitalize() for token in ascii_tokens(record.lead_author_surname or "Unknown")) or "Unknown"
     year_part = record.year or "nd"
@@ -1265,7 +1278,7 @@ def render_bibtex_entry(record: ArticleRecord, citation_key: str) -> str:
     ]
 
     rendered_fields = [
-        f"  {name} = {{{bibtex_escape(value)}}},"
+        f"  {name} = {{{bibtex_escape_field(name, value)}}},"
         for name, value in fields
         if value
     ]
@@ -1317,7 +1330,7 @@ def patch_missing_bib_fields(entry_text: str, record: ArticleRecord) -> tuple[st
             continue
         if extract_simple_bib_field(entry_text, field_name):
             continue
-        new_lines.append(f"  {field_name} = {{{bibtex_escape(value)}}},")
+        new_lines.append(f"  {field_name} = {{{bibtex_escape_field(field_name, value)}}},")
         added.append(field_name)
 
     if not new_lines:
