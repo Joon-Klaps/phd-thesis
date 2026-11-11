@@ -452,7 +452,10 @@
 \newcommand{\comotifunit}{0.72mm}
 \newcommand{\comotifroot}{\draw[comotifb,line width=0.9pt,fill=white] (0,0) circle (1.5);}
 \newcommand{\comotiftip}[2]{\fill[comotift] (#1,#2) circle (1.8);}
-\newcommand{\comotifnode}[2]{\fill[comotifb] (#1,#2) circle (1.4);}
+% Internal nodes are left undrawn: the branches meet at a bare joint. Set
+% \comotifnodestrue to bring the charcoal dots back.
+\newif\ifcomotifnodes
+\newcommand{\comotifnode}[2]{\ifcomotifnodes\fill[comotifb] (#1,#2) circle (1.4);\fi}
 \newcommand{\chapteropenermotif}[1][\value{chapter}]{%
   \par\nopagebreak\vspace{4mm}%
   \ifcomotiffaded
@@ -722,13 +725,19 @@
   {\begin{textblock}{160}(17.5,142.5)}%
   {}{\PackageWarning{thesis}{Could not reposition the examination committee
      block on the title page -- check its coordinates in kulphd.cls}}
+% The committee column is 7.32cm wide, which broke the longer affiliation of an external jury member over two lines.
+\patchcmd{\maketitle}%
+  {\\\name \\ \rule{0.25cm}{0pt}(\affiliation)}%
+  {\\\name \\ \makebox[0pt][l]{\rule{0.25cm}{0pt}(\affiliation)}}%
+  {}{\PackageWarning{thesis}{Could not put the external jury affiliations
+     on one line on the title page -- check the externaljury loop in kulphd.cls}}
 \makeatother
 
 {\linespread{1}\selectfont\maketitle}
 
 \frontmatter % to get \pagenumbering{roman}
 
-% \includepreface{00_preface}
+\includepreface{00_preface}
 
 \input{chapters/00_preface/crossword/crossword}
 % Dutch popularized one-pager comes FIRST, before the English summary.
