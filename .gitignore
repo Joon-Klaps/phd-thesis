@@ -51,3 +51,9 @@ reviews/word/
 
 # API keys (Elsevier/Scopus)
 .env
+
+# Online reading site (make site): generated output and the cached web PDFs
+# site/_build/
+# site/_cache/
+site/*
+*site*

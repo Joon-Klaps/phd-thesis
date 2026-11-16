@@ -43,7 +43,7 @@ allpapers.bib: scripts/combine-references.py $(CHAPTER_BIB_FILES)
 # Quick build targets for individual chapters
 # These now use a temporary wrapper file so latexmk receives a real TeX input.
 .PHONY: 2 3.1 3.2 3.3 4 5 6 appendix chapter-build force watch draft fast word comments acr \
-        release diff track jury turnitin major minor patch 1.0.0 0.1.0 0.0.1
+        release diff track jury turnitin site site-publish major minor patch 1.0.0 0.1.0 0.0.1
 
 # A version-style word passed on the command line (e.g. `make release 0.1.0`)
 # arrives as an extra goal, not an argument. Grab it here and expose it to the
@@ -180,6 +180,15 @@ jury:
 # NOOPEN=1 skips opening the result, KEEP=1 keeps the work dir.
 turnitin:
 	@bash scripts/make-turnitin.sh
+
+# Build the online reading site into site/_build/ (landing page, web-sized PDF, one PDF per chapter) from the latest release, or from a named one with `make site v2.1.3`. PDF=thesis.pdf previews the working-tree build instead, labelled draft (it cannot be published). NOOPEN=1 skips opening the page. Settings live in site/config.json.
+site:
+	@.venv/bin/python scripts/build-site.py $(TAG_ARGS) $(if $(PDF),--pdf $(PDF),)
+	@if [ "$(NOOPEN)" != "1" ]; then open site/_build/index.html; fi
+
+# Push site/_build/ (and nothing else) to the public repository named in site/config.json, served by GitHub Pages. DRY_RUN=1 lists what would be pushed.
+site-publish:
+	@bash scripts/publish-site.sh
 
 word:
 	@.venv/bin/python scripts/tex-to-docx.py $(PARTS) $(if $(SPLIT),--split,)
