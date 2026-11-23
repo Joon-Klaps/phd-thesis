@@ -57,3 +57,7 @@ reviews/word/
 # site/_cache/
 site/*
 *site*
+cover/*
+!cover/cover300.png
+!cover/cover.svg
+!cover/cover-acco.pdf
