@@ -21,6 +21,35 @@ GREY_ANYWAY = {64, 93}  # black-and-white drawing and form scan with a faint tin
 TINT = 19               # max(R,G,B) - min(R,G,B) of the brown-black running heads; anything above is real colour
 
 
+def ranges(pages):
+    """[9, 46, 47, 176, 177, 178] -> '9, 46-47, 176-178', the form an order desk wants."""
+    out, pages = [], sorted(pages)
+    i = 0
+    while i < len(pages):
+        j = i
+        while j + 1 < len(pages) and pages[j + 1] == pages[j] + 1:
+            j += 1
+        out.append(str(pages[i]) if j == i else f"{pages[i]}-{pages[j]}")
+        i = j + 1
+    return ", ".join(out)
+
+
+def as_literal(pages, name="COLOUR"):
+    """The set written the way this file writes it, ready to paste over the constant above."""
+    out, pages = [], sorted(pages)
+    i = 0
+    while i < len(pages):
+        j = i
+        while j + 1 < len(pages) and pages[j + 1] == pages[j] + 1:
+            j += 1
+        if j - i >= 2:                       # a run of three or more
+            out.append(f"*range({pages[i]}, {pages[j] + 1})")
+        else:                                # one page, or a pair
+            out.extend(str(n) for n in pages[i:j + 1])
+        i = j + 1
+    return f"{name} = {{" + ", ".join(out) + "}"
+
+
 def tints(pdf, tmp, dpi=100):
     """Page number -> largest channel difference, for pages 1 to LAST."""
     subprocess.run(["pdftoppm", "-r", str(dpi), "-l", str(LAST), "-png", pdf, f"{tmp}/p"], check=True)
@@ -50,7 +79,13 @@ def grey_groups(obj):
 with tempfile.TemporaryDirectory() as t:
     found = {n for n, v in tints(SRC, t).items() if v > TINT}
     if found != COLOUR | GREY_ANYWAY:
-        sys.exit(f"pages moved, update COLOUR: newly coloured {sorted(found - COLOUR - GREY_ANYWAY)}, no longer coloured {sorted((COLOUR | GREY_ANYWAY) - found)}")
+        sys.exit(
+            f"pages moved, update COLOUR:\n"
+            f"  newly coloured    {sorted(found - COLOUR - GREY_ANYWAY)}\n"
+            f"  no longer coloured {sorted((COLOUR | GREY_ANYWAY) - found)}\n\n"
+            f"Paste over the constant above, after checking the two GREY_ANYWAY pages are still right:\n"
+            f"{as_literal(found - GREY_ANYWAY)}"
+        )
     ghostscript(f"{t}/colour.pdf")
     ghostscript(f"{t}/grey.pdf", "-sColorConversionStrategy=Gray", "-sProcessColorModel=DeviceGray")
     colour, grey, w = PdfReader(f"{t}/colour.pdf"), PdfReader(f"{t}/grey.pdf"), PdfWriter()
@@ -67,3 +102,12 @@ with tempfile.TemporaryDirectory() as t:
     bad = [n for n, v in tints(OUT, t).items() if v > 0 and n not in COLOUR]
     assert not bad, f"colour left on pages {bad}"
 print(f"wrote {OUT.name}: {LAST} pages, {len(COLOUR)} in colour")
+print()
+print(f"Colour pages for the Acco order form ({len(COLOUR)} of {LAST}) - copy the line below:")
+print(ranges(COLOUR))
+print()
+print(f"Greyscale pages: {LAST - len(COLOUR)}")
+print(f"Forced to greyscale despite a faint tint: {ranges(GREY_ANYWAY)}")
+print()
+print("Current constant, for reference:")
+print(as_literal(COLOUR))
