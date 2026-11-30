@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """thesis.pdf -> thesis-print.pdf, the text block for Acco (shop.acco.be/en/doctorate-print).
 
 Drops the template back cover, embeds every font, keeps the COLOUR pages as they are and makes all other pages true greyscale, so an automatic colour count gives the number on the order form. Page labels (a, b, i, ii) and links are left out: the PDF counts from 1.
