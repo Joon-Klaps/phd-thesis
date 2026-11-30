@@ -227,6 +227,9 @@
 \usepackage{etoolbox} % block quotes
 \AtBeginEnvironment{quote}{\par\singlespacing\small}
 
+% Binding offset: the glue at the spine swallows a few mm, so the text block sits 4 mm further from it than the equal 20 mm margins of kulphd.cls (inner 24 mm, outer 16 mm).
+\geometry{bindingoffset=4mm}
+
 % ---------------------------------------------------------------
 % Chapter-opener pages stand alone: title, motif, abstract, and (for
 % published chapters) the publication credit. Nothing else. The body of
